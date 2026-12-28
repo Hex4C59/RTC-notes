@@ -1,0 +1,7 @@
+id,metric,status,src_before_ms,src_seen_ms,dst_before_ms,dst_seen_ms
+a,display,valid,100,108,167,175
+b,display,valid,210,218,254,271
+c,display,timeout,,,,
+d,display,unreadable,,,,
+e,response,valid,512,521,670,679
+f,response,failed,,,,

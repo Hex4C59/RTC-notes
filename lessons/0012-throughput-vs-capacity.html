@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>12 · 收到多少，不等于最多能传多少</title>
+  <link rel="stylesheet" href="../assets/rtc-teach.css">
+  <script src="../assets/rtc-quiz.js" defer></script>
+<script src="../assets/rtc-drill.js" defer></script>
+</head>
+<body><main>
+  <p class="eyebrow"><a href="index.html">演示目录</a> · 课 12 · 初读约 5 分钟</p>
+  <h1>每秒收到 32 kbit，网络就只能传这么多吗？</h1>
+  <p>手机给电脑发送语音，程序目前每秒只发出 32 kbit 数据。电脑也稳定地每秒收到 32 kbit，没有持续增加的等待。这个结果能证明网络最多只能传 32 kbit/s 吗？</p>
+  <p>不能。如果程序没有发送更多数据，就还没有检验网络能否承受更高的发送速率。<strong>实际传了多少，与最多能稳定传多少，是两个不同的问题。</strong></p>
+
+  <h2 id="key">先分清观察值与估计值</h2>
+  <p><strong>接收吞吐率</strong>是某段时间内实际收到的数据量除以这段时间。例如 1 秒收到 4000 字节，吞吐率就是 4000 × 8 = 32000 bit/s，也就是 32 kbit/s。</p>
+  <p><strong>当前可用发送能力</strong>是当前条件下，这条流大致能稳定使用多少发送速率；它会受到网络路径和其他流量影响。<strong>带宽估计（BWE，Bandwidth Estimation）</strong>利用发送、到达和反馈信息推断它，为调整发送速率提供参考。估计不是永久准确的容量数值。</p>
+  <p>本课统一按同一范围的数据字节计数，不把编码负载的速率与包含额外头部的速率直接比较。下表采用持续稳定、无丢包、无积压的简化模型，数值仅供教学。</p>
+  <table>
+    <caption>同样的接收结果，可以对应不同的可用能力</caption>
+    <thead><tr><th scope="col">假设情况</th><th scope="col">可用能力</th><th scope="col">实际发送</th><th scope="col">实际收到</th></tr></thead>
+    <tbody>
+      <tr><td>甲</td><td>40 kbit/s</td><td>32 kbit/s</td><td>32 kbit/s</td></tr>
+      <tr><td>乙</td><td>100 kbit/s</td><td>32 kbit/s</td><td>32 kbit/s</td></tr>
+    </tbody>
+  </table>
+  <p>表中的能力值是为了说明区别而给出的假设，这里的程序没有能直接读出这两个能力值的仪表。仅凭“收到 32 kbit/s”，无法判断是甲还是乙。</p>
+  <section class="quiz" data-quiz data-right="对，这次统计只直接给出接收吞吐率。要判断还能否发送更多，还需结合发送情况、排队、到达时序等信息。" data-wrong="如果程序只发送 32 kbit/s，40 与 100 kbit/s 的路径都可能收到同样的数据量；不能由此认定容量上限。">
+    <p><strong>只看某 1 秒收到 4000 字节：</strong>直接知道的是什么？</p>
+    <div class="quiz-options">
+      <button type="button" data-correct="false" aria-pressed="false">已知容量上限</button>
+      <button type="button" data-correct="true" aria-pressed="false">只知实际吞吐</button>
+    </div>
+    <p data-feedback aria-live="polite"></p>
+  </section>
+
+  <h2>程序还需要观察什么？</h2>
+  <ol>
+    <li><strong>发送端：</strong>编码器产生多少数据、实际发出多少、有没有数据在本机排队。先确认是不是本来就没有更多数据要发。</li>
+    <li><strong>接收端反馈：</strong>哪些包到了、什么时候到、是否出现缺口，以及等待时间有没有持续增加。当前缺口仍不能直接当作永久丢包。</li>
+    <li><strong>变化后的结果：</strong>根据条件受控地调整发送量，再观察反馈。若持续增加等待或出现其他拥塞迹象，需要重新评估，不能无限提高发送量。</li>
+  </ol>
+  <p><a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-2">RFC 8836 §2</a> 第 4 项要求适应初始网络条件，第 7 项列出到达时间、反馈、时间戳和丢包等可用信息。具体如何结合这些信息取决于算法，本课只建立判断原则。</p>
+  <div class="callout">收到得少，可能是网络限制，也可能只是发送端发得少。反过来，一段时间内没丢包，也不能证明继续提高发送量就一定安全。</div>
+  <p>例如等待时间已经增长，但网络队列尚未装满，可能还没有丢包。只盯丢包会漏掉排队信号；这也是 <a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-3">RFC 8836 §3</a>讨论只依赖丢包信号的局限时强调的问题。</p>
+
+  <h2>用自己的话解释</h2>
+  <p>程序主动把实际发送量从 32 kbit/s 降为 16 kbit/s。稳定后，接收端也从每秒收到 32 kbit 变为 16 kbit；没有观察到新增丢包或等待增长，统计范围一致。</p>
+  <p><strong>能仅凭接收量减半，就断定网络可用发送能力也减半了吗？为什么？</strong></p>
+  
+
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/12%20%E5%AE%9E%E6%94%B6%E5%90%9E%E5%90%90%E4%B8%8E%E5%8F%AF%E7%94%A8%E5%8F%91%E9%80%81%E8%83%BD%E5%8A%9B.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>不能。若主动把发送量从 32 降到 16 kbit/s，接收量随之下降，可能只是没有再发送更多数据；路径可能仍支持 40 或 100 kbit/s。实收量是观测，能力上限是需要其他信号支持的估计。</p></details>
+<section hidden class="change-case" data-change="12" id="try-another">
+  <h2>换一个条件再试</h2>
+  <p data-question></p>
+  <label for="choice"></label>
+  <div class="change-actions">
+    <select id="choice"></select>
+    <button type="button">想好后核对</button>
+  </div>
+  <output for="choice" aria-live="polite"></output>
+  <p class="read-again">换一项会收起答案。答错时回看<a href="#key">先分清观察值与估计值</a>。</p>
+</section>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0011-throughput-vs-capacity.html">本课速查卡</a> · <a href="../05-网络质量/带宽估计.md">原笔记：带宽估计</a>
+<p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-2">RFC 8836 §2 第 7 项</a>，先看算法可以利用哪些反馈，不要求本课实现估计算法。</p></aside>
+<nav><a href="index.html">自学课程目录</a> · <a href="0011-audio-bitrate.html">上一课</a> · <a href="0013-delay-change.html">下一课</a></nav></section>
+</main></body></html>

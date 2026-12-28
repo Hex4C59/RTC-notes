@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(count_examples LANGUAGES CXX)
+add_executable(count_demo main.cpp count.cpp)
+target_compile_features(count_demo PRIVATE cxx_std_17)
+enable_testing()
+add_test(NAME result COMMAND count_demo)
+set_tests_properties(result PROPERTIES PASS_REGULAR_EXPRESSION "^5 -1")

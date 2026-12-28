@@ -1,0 +1,13 @@
+{"id":"open-1","actor":"host","action":"start","session":1}
+{"id":"watch","actor":"a","action":"join","session":1}
+{"id":"apply","actor":"a","action":"ask","session":1}
+{"id":"permit","actor":"host","action":"approve","target":"a","session":1,"fault":"reply_lost"}
+{"id":"permit","actor":"host","action":"approve","target":"a","session":1}
+{"id":"leave-mic","actor":"a","action":"down","target":"a","grant":1,"session":1,"fault":"gate_down"}
+{"id":"new-worker","fault":"restart"}
+{"id":"repair-1","actor":"system","action":"repair","session":1,"fault":"gate_up"}
+{"id":"leave-mic","actor":"a","action":"down","target":"a","grant":1,"session":1}
+{"id":"watch-again","actor":"a","action":"resume","session":1,"fault":"cache_down"}
+{"id":"stop-1","actor":"host","action":"stop","session":1}
+{"id":"open-2","actor":"host","action":"start","session":2}
+{"id":"late","actor":"host","action":"down","target":"a","session":1,"grant":1}

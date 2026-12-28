@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>13 · 用间隔比较延迟变化</title><link rel="stylesheet" href="../assets/rtc-teach.css"><script src="../assets/rtc-quiz.js" defer></script><script src="../assets/rtc-drill.js" defer></script>
+</head><body><main><p class="eyebrow"><a href="index.html">演示目录</a> · 课 13 · 初读约 5 分钟</p>
+<h1>发出时相隔 20 ms，收到时为什么相隔 25 ms？</h1>
+<p>手机依次向电脑发送三个包。手机记录实际发包时刻，电脑记录对应包的到达时刻。比较这两组记录，可以观察后面的包是否比前面的包经历了更长的传输时间。</p>
+<p>本例只看等大、按序到达的包，忽略时间记录误差，假设两个时钟走得一样快、期间没有跳变，但它们显示的时间可以不同。所有数值单位均为 ms，都是教学设定。</p>
+<table><thead><tr><th>包</th><th>手机发出时刻</th><th>电脑到达时刻</th></tr></thead><tbody><tr><td>400</td><td>0</td><td>100</td></tr><tr><td>401</td><td>20</td><td>125</td></tr><tr><td>402</td><td>40</td><td>150</td></tr></tbody></table>
+<h2 id="key">先在各自的时钟内求间隔</h2>
+<p>400 → 401 的发送间隔是 20 − 0 = <strong>20 ms</strong>；到达间隔是 125 − 100 = <strong>25 ms</strong>。接收时两个包之间多隔了 5 ms，因此在上述假设下，401 比 400 的传输耗时多了 5 ms。</p>
+<div class="callout">后一包相对前一包的传输耗时变化 = 到达间隔 − 发送间隔。</div>
+<p>401 → 402 也是 25 − 20 = 5 ms。两次相加，402 比 400 的传输耗时多了 10 ms。注意：到达间隔始终都是 25 ms，但每次都比发送间隔长，所以延迟仍在逐步增加；不要求到达间隔本身越来越大。</p>
+<section class="quiz" data-quiz data-right="对，402 比 400 多经历了 10 ms 传输时间；不是说 402 的总传输时间就是 10 ms。" data-wrong="400 到 402 的到达间隔为 50 ms，发送间隔为 40 ms，两者相差 10 ms。"><p><strong>402 与 400 相比，传输耗时增加多少？</strong></p><div class="quiz-options"><button type="button" data-correct="false" aria-pressed="false">五毫秒</button><button type="button" data-correct="true" aria-pressed="false">十毫秒</button><button type="button" data-correct="false" aria-pressed="false">零毫秒</button></div><p data-feedback aria-live="polite"></p></section>
+<h2>为什么不能直接用 100 − 0 算单向延迟？</h2>
+<p>手机和电脑的时钟没有对准，电脑显示的 100 ms 可能包含一个固定的时钟差，所以不能直接认定第一个包传了 100 ms。但电脑把自己的两次读数相减时，固定差值就消掉了。手机也在自己的时钟内求间隔，再比较两个间隔，就能观察相对变化。</p>
+<p><strong>相对变化不是绝对延迟。</strong>如果两个时钟走速不同、发生校时跳变，或者软件很晚才记录收包时间，计算就会受到影响。这里的发送时刻指实际发包记录，不是 RTP 中表示媒体采样时间的时间戳。</p>
+<h2>“总传输时间”具体指哪一段？</h2>
+<p>本课指一个包从所记录的实际发送位置，到所记录的接收位置的耗时；它不是从麦克风采集到扬声器播放的全部时间。若把边界放在源端开始向链路发送、目的端完整接收，常见耗时包括：</p>
+<ul><li><strong>把数据发上链路：</strong>包里的比特要按链路速率陆续发送，不是瞬间全部发完。</li><li><strong>信号传播：</strong>电、光或无线信号从一个设备传播到下一个设备需要时间。</li><li><strong>中间设备处理：</strong>路由器等设备检查包并决定往哪里转发。</li><li><strong>中间设备排队：</strong>出口正忙时，包等待前面的数据发完。</li></ul>
+<p>路径有多段链路时，上述过程可能重复发生。若记录点在应用程序内，还可能包含本机协议栈、网卡排队或接收线程等待；所以要先说清测量边界。<a href="https://www.rfc-editor.org/rfc/rfc7679.html#section-3.4">RFC 7679 §3.4</a>提供了按线上首比特发出到末比特收到定义单向延迟的例子。</p>
+<p><strong>不能确定绝对耗时，直接原因是只知道差值，不知道前一包的耗时。</strong>现在换一对包。只告诉你发送间隔 20 ms、到达间隔 30 ms。后一包多花 30 − 20 ＝ 10 ms。它总共花了多久？下面是两种假设情况，不是题目中的测量结果：假如前一包花 30 ms，后一包就花 40 ms；假如前一包花 80 ms，后一包就花 90 ms。两种情况都满足“多花 10 ms”，仅凭题目条件无法选定其中一种。即使把传输过程视作一个整体，只有这个差值也无法确定绝对值。编码、播放缓冲和解码等额外环节属于第五课讨论的媒体整体耗时，不应混入本课定义。</p>
+<section id="same-time-example">
+<h2>另一个假设例子：明确给出发送与到达时刻</h2>
+<p>这是独立的教学例子，不是上面题目补出的测量结果。假设手机和电脑的时钟完全同步，使用同一时间基准，忽略记录误差。此时可以直接用到达时刻减去发出时刻。单位均为 ms。</p>
+<table><thead><tr><th>包</th><th>发出时刻</th><th>到达时刻</th><th>传输耗时</th></tr></thead><tbody><tr><td>A</td><td>0</td><td>50</td><td>50 − 0 = 50</td></tr><tr><td>B</td><td>20</td><td>80</td><td>80 − 20 = 60</td></tr></tbody></table>
+<p>两个包相隔 20 ms 发出，相隔 30 ms 到达；B 比 A 多花 10 ms。B 的传输耗时是 60 ms。这里能算出 60 ms，是因为另给了可直接比较的发送、到达时刻；原题仅有间隔，条件更少。</p>
+<section class="quiz" data-quiz data-right="对，间隔差是 20 − 20 = 0 ms，说明两包传输耗时相同。共同耗时是多少，只有这两个间隔仍不知道。" data-wrong="间隔差为零表示两包耗时的差为零，不能推出每个包的耗时都为零。"><p><strong>回到只知道间隔的题目：发送间隔与到达间隔都是 20 ms，能判断什么？</strong></p><div class="choices"><button type="button" data-correct="false" aria-pressed="false">没有延迟</button><button type="button" data-correct="true" aria-pressed="false">耗时相同</button><button type="button" data-correct="false" aria-pressed="false">无法比较</button></div><p data-feedback aria-live="polite"></p></section>
+</section>
+<h2>看到增长，还不能直接确定原因</h2>
+<p>网络中的排队增长可能让后面的包更慢，但单个异常间隔也可能来自无线传输波动、路径变化或记录误差。需要结合连续趋势、实际发送量、队列与其他反馈来判断；不能凭一次正值就确定某台路由器拥堵。</p>
+<p>上面的间隔差思想见 <a href="https://www.ietf.org/archive/id/draft-ietf-rmcat-gcc-02.html#section-5.1">Google 提出的拥塞控制方法（GCC）草案第 02 版 §5.1</a>。该文是 <strong>2016 年的历史草案，不是现行 WebRTC 实现说明</strong>，原文按包组建模。本课仅用逐包例子解释差值关系，不采用其中的默认参数或完整算法。</p>
+<h2>用自己的话解释</h2>
+<p>另一个相邻包对，实际发送间隔为 <strong>20 ms</strong>，到达间隔为 <strong>30 ms</strong>，沿用本课的时钟与记录假设。</p>
+<p><strong>后一包比前一包多经历了多少传输时间？这个结果能不能说明后一包的总传输时间就是这个数？</strong></p>
+
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/13%20%E7%94%A8%E5%8F%91%E9%80%81%E9%97%B4%E9%9A%94%E5%92%8C%E5%88%B0%E8%BE%BE%E9%97%B4%E9%9A%94%E6%AF%94%E8%BE%83%E8%80%97%E6%97%B6.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>在记录点一致、两端时钟走速一致且无跳变等教学条件下，到达间隔 30 ms 减去实际发送间隔 20 ms，得到后一包比前一包多耗时 10 ms。绝对耗时仍未知，不能说后一包只用了 10 ms。</p></details>
+<section hidden class="change-case" data-change="13" id="try-another">
+  <h2>换一个条件再试</h2>
+  <p data-question></p>
+  <label for="choice"></label>
+  <div class="change-actions">
+    <select id="choice"></select>
+    <button type="button">想好后核对</button>
+  </div>
+  <output for="choice" aria-live="polite"></output>
+  <p class="read-again">换一项会收起答案。答错时回看<a href="#key">先在各自的时钟内求间隔</a>。</p>
+</section>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0012-delay-change.html">本课速查卡</a> · <a href="../05-网络质量/延迟趋势与过载检测.md">原笔记：延迟趋势与过载检测</a><p>原始资料选读：<a href="https://www.ietf.org/archive/id/draft-ietf-rmcat-gcc-02.html#section-5.1">GCC 草案第 02 版 §5.1</a>，只看间隔差定义和公式即可。</p></aside>
+<nav><a href="index.html">自学课程目录</a> · <a href="0012-throughput-vs-capacity.html">上一课</a> · <a href="0014-delay-trend.html">下一课</a></nav></section>
+</main></body></html>

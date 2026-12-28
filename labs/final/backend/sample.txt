@@ -1,0 +1,9 @@
+0 r8 a x t
+5 r8 b y t
+6 r8 c z t
+7 r8 a x w
+1000 r8 c z t
+1000 r8 c p t
+1001 r9 a x t
+2999 r8 a x t
+3000 r8 a x t

@@ -1,0 +1,174 @@
+{
+  "scope": "explicit arrays and synchronous copies; no devices, GPU or codec",
+  "pcm": {
+    "format": "s16le stereo",
+    "left": [
+      1000,
+      2000,
+      3000,
+      4000
+    ],
+    "right": [
+      -1000,
+      -2000,
+      -3000,
+      -4000
+    ],
+    "interleaved": [
+      1000,
+      -1000,
+      2000,
+      -2000,
+      3000,
+      -3000,
+      4000,
+      -4000
+    ],
+    "bytes_hex": "e80318fcd00730f8b80b48f4a00f60f0",
+    "sample_bytes": 2,
+    "left_byte_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "right_byte_offsets": [
+      2,
+      6,
+      10,
+      14
+    ],
+    "wrong_first_half_as_left": [
+      1000,
+      -1000,
+      2000,
+      -2000
+    ],
+    "first_sample_correct_little_endian": 1000,
+    "first_sample_wrong_big_endian": -6141
+  },
+  "rgb_stride": {
+    "width": 2,
+    "height": 2,
+    "pixel_bytes": 3,
+    "stride_bytes": 8,
+    "source_bytes": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      238,
+      238,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120,
+      238,
+      238
+    ],
+    "valid_row_bytes": 6,
+    "packed_bytes": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120
+    ],
+    "wrong_contiguous_12_bytes": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      238,
+      238,
+      70,
+      80,
+      90,
+      100
+    ],
+    "teaching_base_address": "0x1000",
+    "pixel_1_1_address": "0x100b"
+  },
+  "yuv420": {
+    "width": 4,
+    "height": 2,
+    "alignment": "tightly packed 8-bit",
+    "i420": [
+      16,
+      32,
+      48,
+      64,
+      80,
+      96,
+      112,
+      128,
+      90,
+      110,
+      130,
+      150
+    ],
+    "nv12": [
+      16,
+      32,
+      48,
+      64,
+      80,
+      96,
+      112,
+      128,
+      90,
+      130,
+      110,
+      150
+    ],
+    "pixel_3_1_YUV": [
+      128,
+      110,
+      150
+    ],
+    "i420_U_byte_offset": 9,
+    "i420_V_byte_offset": 11,
+    "nv12_UV_pair_byte_offset": 10
+  },
+  "blocks": {
+    "rate_hz": 48000,
+    "input_block_samples": [
+      300,
+      180,
+      480
+    ],
+    "encoded_frame_samples": 960,
+    "output_frames": 1,
+    "remaining_samples": 0,
+    "output_duration_ms": 20,
+    "first_sample_index": 0,
+    "last_sample_index": 959
+  },
+  "mix_example": {
+    "integer_inputs": [
+      30000,
+      10000
+    ],
+    "sum": 40000,
+    "chosen_hard_clip_output": 32767,
+    "float_inputs": [
+      0.7,
+      0.6
+    ],
+    "gain_each": 0.5,
+    "output": 0.65
+  }
+}

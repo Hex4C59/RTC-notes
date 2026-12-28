@@ -1,0 +1,2 @@
+struct TreeNode{int value;TreeNode* left;TreeNode* right;TreeNode(int v):value(v),left(nullptr),right(nullptr){}};
+class Solution { public: TreeNode* lowestCommonAncestor(TreeNode* root,TreeNode* first,TreeNode* second){if(!root||root==first||root==second)return root;TreeNode* left=lowestCommonAncestor(root->left,first,second);TreeNode* right=lowestCommonAncestor(root->right,first,second);if(left&&right)return root;return left?left:right;} };

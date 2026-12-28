@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>音频链路的三种数据形态</title>
+  <link rel="stylesheet" href="../assets/rtc-teach.css">
+</head>
+<body><main>
+  <p class="eyebrow">RTC 教学速查 · 音频</p>
+  <h1>声音从样本到压缩数据，再到传输包</h1>
+  <table><thead><tr><th>位置</th><th>手里的数据</th><th>这一步做什么</th></tr></thead><tbody>
+    <tr><td>采集 / 预处理后</td><td>PCM 采样块</td><td>保存随时间变化的数字声音样本，尚未压缩成 Opus</td></tr>
+    <tr><td>Opus 编码后</td><td>Opus packet</td><td>得到压缩音频数据；packet 是编解码格式的名称，尚无 RTP 头</td></tr>
+    <tr><td>RTP 打包后</td><td>RTP 包</td><td>把完整 Opus packet 放入 RTP payload，并加入序列号、时间戳等头字段</td></tr>
+  </tbody></table>
+  <div class="callout">判断故障位置：内容听起来失真，先查采集、处理与编码；序号不连续，先查打包后的发送与接收路径。单一现象不能直接证明根因。</div>
+  <p>边界：这里说的是 <a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-4">RFC 7587 §4</a> 定义的 Opus RTP 负载格式。一个 Opus packet 可含多个 Opus frame；一个 RTP payload 恰好承载一个完整 Opus packet。继续发出时还可能加上媒体保护、端口和地址所需的字节。</p>
+  <section class="card-recall" data-card-recall><h2>合上讲义试一次</h2><p>每次编码输出 55 字节，只有 12 字节的 RTP 头，没有填充。10 包一共多少 RTP 字节？</p><details><summary>看看理由</summary><p>每包 55 + 12 = 67 字节，10 包 670 字节。其中编码数据只有 550 字节。更外层的传输开销还没算。</p></details></section>
+<nav><a href="../lessons/0004-encode-then-packetize.html">返回第四课</a> · <a href="../01-%E5%9F%BA%E7%A1%80/%E5%AE%9E%E6%97%B6%E5%AA%92%E4%BD%93%E9%93%BE%E8%B7%AF.md">知识库：实时媒体链路</a></nav>
+</main></body></html>

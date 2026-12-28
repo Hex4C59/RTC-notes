@@ -1,0 +1,2 @@
+#include <mutex>
+class Singleton { public: static Singleton& instance(){static Singleton value;return value;} Singleton(const Singleton&)=delete;Singleton& operator=(const Singleton&)=delete;private:Singleton()=default;};

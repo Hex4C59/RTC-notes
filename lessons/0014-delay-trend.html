@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>14 · 一次变慢与连续变慢</title><link rel="stylesheet" href="../assets/rtc-teach.css"><script src="../assets/rtc-quiz.js" defer></script><script src="../assets/rtc-drill.js" defer></script>
+</head>
+<body><main>
+<p class="eyebrow"><a href="index.html">演示目录</a> · 课 14 · 初读约 5 分钟</p>
+<h1>一次变慢，和连续变慢有什么区别？</h1>
+<p>手机向电脑发送通话音频。某两个包收到时的间隔，比发出时多了 5 ms。此时先继续查看后面的记录：只是这个包临时变慢，还是后面的包越来越慢？这会影响我们对持续排队的判断。</p>
+<h2 id="key">比较两组教学记录</h2>
+<p><strong>以下都是假设数据，不是实际测量。</strong>每组各有 5 个等大的包，实际发送间隔始终为 20 ms，包按顺序到达且没有丢失。比较范围为实际发送记录点到接收记录点；假设时间记录准确，两端时钟走速相同且没有跳变，但不要求显示相同时间。</p>
+<table><thead><tr><th>相邻包</th><th>甲组到达间隔</th><th>乙组到达间隔</th></tr></thead><tbody>
+<tr><td>1 → 2</td><td>25 ms</td><td>25 ms</td></tr>
+<tr><td>2 → 3</td><td>15 ms</td><td>25 ms</td></tr>
+<tr><td>3 → 4</td><td>20 ms</td><td>25 ms</td></tr>
+<tr><td>4 → 5</td><td>20 ms</td><td>25 ms</td></tr>
+</tbody></table>
+<p>沿用<a href="0013-delay-change.html">第十三课</a>：后一包相对前一包的传输耗时变化 = 到达间隔 − 发送间隔。</p>
+<h2>甲组：先变慢，随后恢复</h2>
+<p>甲组的相邻耗时变化依次是 <strong>+5、−5、0、0 ms</strong>。第 2 个包比第 1 个多花 5 ms；第 3 个包又比第 2 个少花 5 ms，之后耗时保持。</p>
+<p>以第 1 个包为比较基准，五个包的耗时变化是 <strong>0、+5、0、0、0 ms</strong>。这组记录没有表现出持续增长；也不能说明整个网络没有排队或没有延迟。</p>
+<h2>乙组：每次都多花一些时间</h2>
+<p>乙组的相邻耗时变化是 <strong>+5、+5、+5、+5 ms</strong>。以第 1 个包为基准，耗时变化依次为 <strong>0、+5、+10、+15、+20 ms</strong>。</p>
+<div class="callout">乙组每次到达间隔都是 25 ms，但后面的包持续比前面的包耗时更长。观察的是传输耗时的累积变化，不要求到达间隔本身越来越大。</div>
+<section class="quiz" data-quiz data-right="对，乙组相邻耗时变化连续为 +5 ms，第 5 个包比第 1 个多花 20 ms。它比甲组更值得关注持续排队的可能，但还不能确定具体原因。" data-wrong="两组最初都多花 5 ms；甲组随后少花 5 ms，把增量抵消。乙组没有恢复，增量不断累积。"><p><strong>哪组提供了更强的持续变慢证据？</strong></p><div class="quiz-options"><button type="button" data-correct="false" aria-pressed="false">甲组更强</button><button type="button" data-correct="true" aria-pressed="false">乙组更强</button><button type="button" data-correct="false" aria-pressed="false">两组相同</button></div><p data-feedback aria-live="polite"></p></section>
+<h2>趋势能提醒我们，不能直接确定原因</h2>
+<p><strong>延迟趋势</strong>指一段时间内传输耗时如何变化。持续增长与队列不断积压相符，应结合实际发送量、其他网络反馈和记录位置继续检查；只凭这张表，不能断定某台路由器拥堵。若接收时间在应用线程里记录，线程处理变慢也可能影响结果。</p>
+<p>实际检测会结合一段记录、变化幅度和持续时间，降低偶尔一次波动带来的误判。<a href="https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02#section-5.4">Google 提出的拥塞控制方法（GCC）历史草案第 02 版 §5.4</a>展示了这种思路。它是 <strong>2016 年的草案，不是现行 WebRTC 实现说明</strong>；本课的 5 个包与 5 ms 均为教学设定，不是通用判定条件。</p>
+<p>即使还没丢包，也不能忽略持续增长的耗时。<a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-3">RFC 8836 §3</a>说明只依赖丢包信号可能无法及时处理排队延迟。回看<a href="0012-throughput-vs-capacity.html">第十二课</a>：实收量和是否丢包，不能单独代表剩余发送能力。</p>
+<h2>用自己的话解释</h2>
+<p><strong>甲、乙两组最初都多花了 5 ms，为什么乙组更值得关注持续排队的可能？没有丢包，能否因此认定乙组可以继续加大发送量？</strong></p>
+
+
+
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/14%20%E4%BB%8E%E8%BF%9E%E7%BB%AD%E8%AE%B0%E5%BD%95%E5%88%A4%E6%96%AD%E5%BB%B6%E8%BF%9F%E8%B6%8B%E5%8A%BF.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>甲的相邻变化为 +5、−5、0、0 ms，累计为 0、5、0、0、0 ms。乙连续 +5 ms，累计为 0、5、10、15、20 ms。乙持续增长更值得检查排队。没有丢包不能证明仍有余量；这些教学数字也不是 WebRTC 的统一阈值。</p></details>
+<section hidden class="change-case" data-change="14" id="try-another">
+  <h2>换一个条件再试</h2>
+  <p data-question></p>
+  <label for="choice"></label>
+  <div class="change-actions">
+    <select id="choice"></select>
+    <button type="button">想好后核对</button>
+  </div>
+  <output for="choice" aria-live="polite"></output>
+  <p class="read-again">换一项会收起答案。答错时回看<a href="#key">比较两组教学记录</a>。</p>
+</section>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0013-delay-trend.html">本课速查卡</a> · <a href="../05-网络质量/延迟趋势与过载检测.md">原笔记：延迟趋势与过载检测</a><p>原始资料选读：<a href="https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02#section-5.4">GCC 历史草案 §5.4</a>，先看它为什么结合持续时间与后续记录，不必记参数。</p></aside>
+<nav><a href="index.html">自学课程目录</a> · <a href="0013-delay-change.html">上一课</a> · <a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/%E9%80%9A%E8%AF%9D%E5%AE%9E%E9%AA%8C%E5%89%8D%E7%9A%84%E8%BF%9E%E6%8E%A5%E5%9F%BA%E7%A1%80.md">下一步：连接基础</a></nav></section>
+</main></body></html>

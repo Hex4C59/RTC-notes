@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-13",
+  "host_os": "macOS 27.0.1 (26A434)",
+  "architecture": "arm64",
+  "browser": "Chrome 155.0.8059.40 headless",
+  "python_runtime": "3.9.6",
+  "additional_python_check": "3.14.4",
+  "webrtc_revision": "9639bc0eecccaae35eeb43f16c3ce3118262a7e0",
+  "pion_rtcp": "v1.2.19",
+  "program_sha256": {
+    "labs/rtc-models/rtcp_reports.py": "2829e63d8f5e176f6745d5932565f0abec73f6ba985fda642c96fbcf42ee3fde",
+    "labs/rtc-network/turn_proxy.py": "b5c06ec0643c14c403a1e458b9b54b8f0e69997b9ff2435d75c8f751c3eeb64a",
+    "labs/rtc-network/control.py": "654b9679a91809267ab7abae93b8383e2b208528f6bf91905e8f37fceddccef8",
+    "labs/rtc-two-tabs/app.js": "066e9b86a78622bd7b1d17c098a8460cdc87582f4cf0a17875d2a8f597e5a69c",
+    "labs/rtc-two-tabs/evidence.js": "99f882475ed6c538261bfeb8c74e46c177241b81c8ae7b440a8e9ba573ddef46",
+    "labs/rtc-evidence/make_sync_media.py": "47650e6a26bf5d3d3d662a42133afcc27f5440cbcf66a161926a6590d238aba9",
+    "labs/rtc-evidence/analyze.py": "4b498b34683ec76013f4bca1a5196c8ef3ef49fae9614c3fe279d78626c292b3",
+    "labs/native-webrtc/run_practice.py": "946d36b58c777d6c6b2ac380806015f25aeeb8321cff69640f0fbb6cd4211023",
+    "labs/native-webrtc/practice_cases.inc": "b84e8345e1618a7adbf1184397c8b32d46b1009479563f74a19ab9a4f935e354",
+    "labs/rtc-local-server/cmd/rtcp-check/main.go": "ed59540b9442da22d72063b6ea989113c04445d33bca587aa73fa8ad35169682"
+  },
+  "av_zero_pairs": 9,
+  "av_late_pairs": 8,
+  "av_zero_median_ms": 47.09999990463257,
+  "av_late_median_ms": 248.54999995231628,
+  "av_median_change_ms": 201.45000004768372,
+  "positive_native_tests": 2,
+  "restored_baseline_tests": 8,
+  "deliberate_negative_native_case": "StudyVideoOnlyTwoWay/1"
+}

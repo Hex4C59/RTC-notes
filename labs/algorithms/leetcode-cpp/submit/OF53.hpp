@@ -1,0 +1,2 @@
+#include <vector>
+class Solution { public: int findDuplicate(std::vector<int>& numbers){for(int i=0;i<(int)numbers.size();++i)while(numbers[i]!=i){int j=numbers[i];if(j<0||j>=(int)numbers.size())return -1;if(numbers[j]==j)return j;std::swap(numbers[i],numbers[j]);}return -1;} };

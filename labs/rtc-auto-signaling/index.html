@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自动信令双端视频实验</title>
+  <style>
+    body { font-family: sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    video { width: 45%; min-width: 260px; background: #111; margin-right: 1rem; }
+    button { margin: .3rem; padding: .5rem .8rem; }
+    pre { background: #f3f3f3; padding: .8rem; min-height: 8rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>自动信令双端视频实验</h1>
+  <p>当前角色 <strong id="side"></strong>，房间 <strong id="room"></strong>。A 创建 Offer，B 自动生成 Answer。</p>
+  <button id="prepare">1. 准备合成画面</button>
+  <button id="connect">2. 建立连接</button>
+  <button id="stop">停止</button>
+  <p id="state">尚未准备</p>
+  <video id="local" autoplay muted playsinline></video>
+  <video id="remote" autoplay playsinline></video>
+  <pre id="log"></pre>
+  <script src="app.js"></script>
+</body>
+</html>

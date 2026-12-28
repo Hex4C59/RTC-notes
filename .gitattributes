@@ -4,3 +4,4 @@
 *.json text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
+labs/ffmpeg-decode/build_reader.sh text eol=lf

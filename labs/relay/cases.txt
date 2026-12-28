@@ -1,0 +1,5 @@
+# Space-separated hex bytes. Feed data AFTER the one-byte role and server reply.
+# Two valid frames. The first body is id 1 followed by "hi". The second id is 2.
+00 00
+00 06 00 00 00 01 68
+69 00 00 00 04 00 00 00 02

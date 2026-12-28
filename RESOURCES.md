@@ -1,5 +1,7 @@
 # RTC 教学资料
 
+本机工程实验已增加明确入口和固定依赖：[[11-工程实验/实验目录|工程实验操作入口]]。源码、协议与API出处写在对应实验页；实际版本与条件见 [[12-验证记录/2026-10-13 工程实验验证记录]]。
+
 ## Knowledge
 
 - [RFC 8836：交互式实时媒体的拥塞控制要求，第 1 节](https://www.rfc-editor.org/rfc/rfc8836.html#section-1)
@@ -39,6 +41,18 @@
 - [RFC 6716 §2.1.1、§2.1.8：Opus 码率](https://www.rfc-editor.org/rfc/rfc6716.html#section-2.1.1)
   用于第十一课：码率与声音质量、目标与可变输出的区别。已核对本地保存的 RFC 原文；课程中的发送能力与额外开销均为教学设定，Opus 输出内含的带内 FEC 不重复计数。
 
+- [RFC 8836 §2、§3：适应网络条件与利用反馈](https://www.rfc-editor.org/rfc/rfc8836.html#section-2)
+  用于第十二课：§2 第 4、7 项讨论初始适应与可用观测信号，§3 说明只依赖丢包信号可能忽视排队延迟。已核对原文；用不同假设能力产生同样吞吐的模型，说明实收数据量不等于容量上限，不将教学数字视为实测。
+
+- [GCC 历史草案 draft-ietf-rmcat-gcc-02 §5.1](https://www.ietf.org/archive/id/draft-ietf-rmcat-gcc-02.html#section-5.1)
+  用于第十三课的到达间隔减发送间隔关系。已核对 2016 年第 02 版原文；原文按包组建模，本课简化为逐包示例。不是现行 WebRTC 实现或默认参数的依据；实际发送时刻与 RTP 媒体时间戳分开。
+
+- [RFC 7679 §3.4：单向延迟测量边界](https://www.rfc-editor.org/rfc/rfc7679.html#section-3.4)
+  用于第十三课补充：源端线上首比特发出至目的端末比特收到的定义。强调应用记录点可能包含额外本机处理，不把网络传输时间与采集到播放总耗时混为一谈。
+
+- [GCC 历史草案 draft-ietf-rmcat-gcc-02 §5.4](https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02#section-5.4)
+  用于第十四课：检测结合变化幅度、持续时间与后续样本，避免把单次正差值直接当成拥塞结论。2026-10-10 核对 2016 年第 02 版原文；不是现行 WebRTC 实现或参数说明。两组五包时序均为教学假设；另用 RFC 8836 §3 说明只依赖丢包可能忽略排队延迟。
+
 ## Wisdom (Communities)
 
 暂未选择。待出现具体项目实践问题后再补充，不要求学习者现在加入社区。
@@ -46,3 +60,19 @@
 ## Gaps
 
 - 后续媒体链路、编解码、网络传输实验的原始资料，随课程逐步核对补充。
+
+
+## 零基础自学补充与浏览器实验（2026-10-13）
+
+- 补充讲义入口：[[10-课程/零基础自学指南]]。教学数字用于明确条件下的推导，不当作协议默认值或真实测量。
+- 连接与安全：[W3C WebRTC](https://www.w3.org/TR/webrtc/)、[RFC 3264](https://www.rfc-editor.org/rfc/rfc3264.html)、[RFC 8445](https://www.rfc-editor.org/rfc/rfc8445.html)、[RFC 5764](https://www.rfc-editor.org/rfc/rfc5764.html)。
+- 浏览器媒体源：[Media Capture and Streams](https://www.w3.org/TR/mediacapture-streams/)、[Media Capture from DOM Elements](https://www.w3.org/TR/mediacapture-fromelement/)、[Web Audio](https://www.w3.org/TR/webaudio/)、[Secure Contexts](https://www.w3.org/TR/secure-contexts/)。
+- 观测：[W3C WebRTC Statistics](https://www.w3.org/TR/webrtc-stats/)。实验按 RTP 有效负载字节、解码帧与选中候选对分开观察；候选对 RTT 不等于声音端到端延迟。
+- 本次重新核对并修正引用定位：RFC 8836 需求在 §2，只依赖丢包的局限在 §3；GCC 第 02 版过载检测在 §5.4。保留 GCC 历史草案的版本限制，不把教学时序或旧阈值写成现行实现。
+
+
+## 专题逐点讲义与工程实验
+
+- [[10-课程/专题学习入口]]：当前16个专题、64个知识组、196个学习条目的讲解、算例、独立题和答案；各讲义保留对应官方资料与版本条件。
+- [[11-工程实验/FFmpeg 媒体生成、检查与解码实验]]：2026-10-13使用FFmpeg8.1与匹配库实际生成、检查和解码合成媒体，验证send EAGAIN、EOF排空与三种失败输入。源码位于 `labs/ffmpeg-decode/decode_video.c`。
+- 另外四项实验位于 `labs/rtc-models/`，分别演示预测量化、客户端异步结果、SFU订阅与选层、统计增量与长尾。它们使用合成数据和确定性模型，不充当真实线程、设备或服务端容量验证。

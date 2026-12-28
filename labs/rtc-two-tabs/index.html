@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>本机两个标签页通话实验</title><link rel="stylesheet" href="style.css"><script defer src="evidence.js"></script><script defer src="board.js"></script><script defer src="app.js"></script></head>
+<body><main>
+<header><p class="eyebrow">RTC 零基础实验 · 手动交换连接描述</p><h1>本机两个标签页通话</h1><p>让 A 与 B 各自产生画面和测试音，通过 WebRTC 接收对方的媒体。复制粘贴是本实验的信令传递方式。</p><nav><a href="?side=A" target="_blank" rel="noopener">打开 A 页</a><a href="?side=B" target="_blank" rel="noopener">打开 B 页</a><a href="../../lessons/index.html">课程目录</a><a href="../../11-%E5%B7%A5%E7%A8%8B%E5%AE%9E%E9%AA%8C/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%8F%8C%E7%AB%AF%E9%80%9A%E8%AF%9D%E5%AE%9E%E9%AA%8C.md">完整实验讲义</a></nav></header>
+<section aria-labelledby="setup-title"><h2 id="setup-title">1. 两页都准备媒体</h2><p>当前为 <strong id="side">A</strong> 页。先在两个标签页分别点击“准备媒体”。默认生成动画与测试音，无需访问摄像头和麦克风。</p><div class="controls"><label for="source">媒体来源</label><select id="source"><option value="synthetic">合成动画与测试音</option><option value="raw">原始 YUV 与 PCM（需教学服务器）</option><option value="devices">真实摄像头与麦克风（需要授权）</option></select><p><label>传输路径 <select id="path"><option value="direct">本机直接连接</option><option value="relay">强制本机 TURN 中继</option><option value="impaired">经弱网代理的本机 TURN（3480）</option></select></label></p><p><label>TURN 用户名 <input id="turn-user" value="rtc-lab"></label> <label>实验口令 <input id="turn-password" value="local-demo-password"></label></p><p>TURN 和原始媒体需要启动工程实验中的本机教学服务器。这里的账号仅用于回环地址实验。</p><p id="board-option"><label><input type="checkbox" id="board-enable">在本次通话加入白板消息（选做，只在 A 页勾选）</label></p><button id="prepare">准备媒体</button><button id="stop" disabled>停止并释放资源</button></div><p id="message" role="status" aria-live="polite">等待准备媒体。</p><div class="videos"><figure><video id="local" autoplay muted playsinline controls></video><figcaption>本地媒体：发送给另一页，本页静音预览。</figcaption></figure><figure><video id="remote" autoplay muted playsinline controls></video><figcaption>远端媒体：来自另一页，开始时静音。</figcaption></figure></div><button id="listen" disabled>播放远端声音</button><p class="note">合成音是持续测试音。需要听声时再点击；使用真实设备时建议戴耳机。画面中的时间是生成端本地读数，不能直接当作端到端延迟。</p></section>
+<section aria-labelledby="signal-title"><h2 id="signal-title">2. 按顺序交换 Offer 与 Answer</h2><ol><li>A 页点击“生成 Offer”，将本地描述全文复制到 B 页的“对方描述”。</li><li>B 页点击“接收 Offer 并生成 Answer”，将 B 页本地描述全文复制回 A 页。</li><li>A 页点击“接收 Answer”，观察连接状态和远端画面。</li></ol><div class="controls"><button id="offer" disabled>生成 Offer（A）</button><button id="answer" disabled>接收 Offer 并生成 Answer（B）</button><button id="accept" disabled>接收 Answer（A）</button></div><div class="descriptions"><label for="outgoing">本地描述：全选后复制给对方<textarea id="outgoing" readonly spellcheck="false" placeholder="生成后显示 JSON 描述，包含 SDP 和收集到的候选信息"></textarea></label><label for="incoming">对方描述：在这里粘贴全文<textarea id="incoming" spellcheck="false" placeholder="粘贴另一页的 JSON，不能只复制 SDP 中的一行"></textarea></label></div><p class="note">页面等待 ICE 候选收集完成后再导出描述，便于一次复制；不使用增量候选交换。直接连接模式配置 <code>iceServers: []</code>；强制中继模式只使用教学服务器提供的本机 UDP TURN。两个模式均用于同机练习。</p></section>
+<section aria-labelledby="observe-title"><h2 id="observe-title">3. 检查连接和媒体证据</h2><dl class="states"><div><dt>协商状态</dt><dd id="signaling">未创建</dd></div><div><dt>ICE 状态</dt><dd id="ice">未创建</dd></div><div><dt>整体连接状态</dt><dd id="connection">未创建</dd></div></dl><div class="controls"><label>阶段备注 <input id="phase-note" maxlength="160" placeholder="例如：开始 delay/up"></label><button id="mark-phase">记录阶段备注</button><button id="export-evidence">导出本页事件与统计 JSON</button><button id="pause-remote" disabled>暂停远端显示（故障对照）</button><button id="av-probe" disabled>开始音画事件观察</button></div><p>导出保留最近 600 次统计与 600 条事件，并记录省略数量。音画观察只用于配套的绿色闪光与短音素材，记录浏览器内的事件发现时间。</p><pre id="stats">连接后每秒读取一次统计。</pre><p>接收字节持续增加，说明收到媒体数据；视频解码帧数增加，说明解码取得进展。还要观察远端画面和播放情况。候选对 RTT 是连接路径往返时间，不能代替声音从采集到播放的耗时。</p><details><summary>查看状态日志</summary><pre id="log"></pre></details><p>完成后在两页分别停止。重新实验时，两页都重新准备媒体，并重新交换新描述。</p></section>
+<section aria-labelledby="board-title" id="board">
+  <h2 id="board-title">4. 白板消息（选做）</h2>
+  <p>让对方在自己的白板上画一笔。先在接收页勾选“不回下一次确认”，再到发送页发请求。对方画完了，你能知道吗？</p>
+  <div class="controls">
+    <button type="button" id="board-new" disabled>请对方画一笔</button>
+    <button type="button" id="board-retry" disabled>重试原编号</button>
+    <label><input type="checkbox" id="board-skip" disabled>不回下一次确认</label>
+  </div>
+  <p id="board-msg" role="status">要练习时，在 A 页准备媒体前勾选白板。</p>
+  <dl class="states">
+    <div><dt>数据通道</dt><dd id="board-status">未开启</dd></div>
+    <div><dt>收到画笔请求数</dt><dd id="board-requests">0</dd></div>
+    <div><dt>本页实际画了几笔</dt><dd id="board-count">0</dd></div>
+  </dl>
+  <p class="drawing" id="strokes" aria-hidden="true"></p>
+  <p>已获对方确认的最后编号为 <b id="board-confirmed">0</b>（0 表示还没有）。<span id="board-pending">没有待确认请求</span>。</p>
+  <p class="note">最多展示最近 16 笔，计数保留本轮总数。两个方向各自从 1 编号。故障只让接收页少回一条应用消息。浏览器仍在可靠、有序地送数据。</p>
+</section>
+<footer>API 与统计口径：W3C WebRTC、Media Capture、WebRTC Statistics。完整来源、预期结果、故障判断和练习答案见实验讲义。</footer>
+</main></body></html>

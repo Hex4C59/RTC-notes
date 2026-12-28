@@ -1,0 +1,225 @@
+{
+  "ffmpeg_version": "ffmpeg version 8.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "source_sha256": "b023a9018e8ac50cbe2a52583e646f71298226ace81a42f7fbb48d03258ad2a0",
+  "program_sha256": "559baf4511c95058d1d0a6bf5dd0421928dcadffc6d2282b964a02363c31257a",
+  "scope": "synthetic source, software encoding, offline RTP packetization and decoding; no WebRTC/SRTP/network/devices",
+  "results": {
+    "baseline": {
+      "target_bitrate_bit_s": 120000,
+      "gop_frames": 10,
+      "bytes": 36559,
+      "annex_b_average_bit_s": 146236.0,
+      "nal_type_counts": {
+        "9": 20,
+        "7": 2,
+        "8": 2,
+        "6": 1,
+        "5": 2,
+        "1": 18
+      },
+      "access_unit_bytes": [
+        5078,
+        1393,
+        1549,
+        1745,
+        1532,
+        1646,
+        1501,
+        1524,
+        1585,
+        1519,
+        4478,
+        1188,
+        1297,
+        1346,
+        1416,
+        1577,
+        1538,
+        1569,
+        1547,
+        1372
+      ],
+      "decoded_frame_types": [
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "rtp": {
+        "packets": 95,
+        "payload_max_bytes": 600,
+        "reassembly_equal": true,
+        "dropped_seq": 1006,
+        "dropped_au": 0,
+        "rejected_nals": 1,
+        "decoded": {
+          "reassembled": {
+            "returncode": 0,
+            "frames": 20,
+            "bytes": 1728000
+          },
+          "damaged": {
+            "returncode": 0,
+            "frames": 10,
+            "bytes": 864000
+          }
+        },
+        "pcap_scope": "constructed offline IPv4/UDP/RTP records; no live capture; invented 1ms timestamps"
+      }
+    },
+    "lower_rate": {
+      "target_bitrate_bit_s": 60000,
+      "gop_frames": 10,
+      "bytes": 18916,
+      "annex_b_average_bit_s": 75664.0,
+      "nal_type_counts": {
+        "9": 20,
+        "7": 2,
+        "8": 2,
+        "6": 1,
+        "5": 2,
+        "1": 18
+      },
+      "access_unit_bytes": [
+        3503,
+        668,
+        685,
+        824,
+        737,
+        775,
+        644,
+        800,
+        916,
+        771,
+        2174,
+        567,
+        671,
+        669,
+        663,
+        729,
+        738,
+        637,
+        863,
+        723
+      ],
+      "decoded_frame_types": [
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    "shorter_gop": {
+      "target_bitrate_bit_s": 120000,
+      "gop_frames": 5,
+      "bytes": 37565,
+      "annex_b_average_bit_s": 150260.0,
+      "nal_type_counts": {
+        "9": 20,
+        "7": 4,
+        "8": 4,
+        "6": 1,
+        "5": 4,
+        "1": 16
+      },
+      "access_unit_bytes": [
+        5077,
+        1393,
+        1549,
+        1745,
+        1532,
+        4534,
+        1059,
+        1254,
+        1551,
+        1455,
+        4034,
+        884,
+        979,
+        1202,
+        1300,
+        3711,
+        864,
+        833,
+        1067,
+        1367
+      ],
+      "decoded_frame_types": [
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "I",
+        "P",
+        "P",
+        "P",
+        "P",
+        "I",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    }
+  },
+  "verified_date": "2026-10-13",
+  "checks": {
+    "damaged_output_equals_normal_frames_10_to_19": true,
+    "variants": [
+      {
+        "case": "missing_start",
+        "dropped_seq": 1005,
+        "incomplete_nal_not_output": true,
+        "partial_nals_seen_then_rejected": 0
+      },
+      {
+        "case": "missing_tail",
+        "dropped_seq": 1012,
+        "incomplete_nal_not_output": true,
+        "partial_nals_seen_then_rejected": 1
+      },
+      {
+        "case": "truncated_RTP_header",
+        "rejected": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{"at":0,"room":{"id":"s","actor":"host","action":"start","session":1}}
+{"at":20,"room":{"id":"j","actor":"a","action":"join","session":1}}
+{"at":50,"room":{"id":"ask","actor":"a","action":"ask","session":1}}
+{"at":80,"room":{"id":"approve","actor":"host","action":"approve","target":"a","session":1}}
+{"at":90,"video":{"id":"open","action":"on","actor":"a","version":2,"session":1,"grant":1,"seq":1}}
+{"at":100,"video":{"id":"ban1","action":"block","actor":"host","version":3,"session":1,"grant":1,"seq":1}}
+{"at":200,"video":{"id":"ban1","action":"block","actor":"host","version":3,"session":1,"grant":1,"seq":1}}
+{"at":29100,"video":{"id":"try","action":"on","actor":"a","version":3,"session":1,"grant":1,"seq":2,"epoch":1}}
+{"at":30099}
+{"at":30100}
+{"at":30101,"video":{"id":"slow","action":"on","actor":"a","version":3,"session":1,"grant":1,"seq":3,"epoch":1}}
+{"at":30102,"video":{"id":"old-app","action":"on","actor":"a","version":2,"session":1,"grant":1,"seq":4}}
+{"at":30103,"video":{"id":"fresh","action":"on","actor":"a","version":3,"session":1,"grant":1,"seq":5,"epoch":2}}
+{"at":30104,"room":{"id":"down","actor":"a","action":"down","session":1,"target":"a","grant":1}}
+{"at":30105,"video":{"id":"fresh","action":"on","actor":"a","version":3,"session":1,"grant":1,"seq":5,"epoch":2}}

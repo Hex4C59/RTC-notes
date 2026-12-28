@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTC 实时通信知识库学习台</title>
+  <!-- Flowbite 作为成熟的 Tailwind 组件基础样式，本地保存后可离线使用。 -->
+  <link rel="stylesheet" href="/static/flowbite.min.css">
+  <link rel="stylesheet" href="/static/study.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-action="home"><span class="brand-mark">RTC</span><span>实时通信知识库学习台</span></button>
+    <div class="top-search"><input id="global-search" type="search" placeholder="搜索概念、课程、实验或算法题…" autocomplete="off"><kbd>/</kbd></div>
+    <button class="ghost-button" data-action="toggle-theme" title="切换明暗主题">◐</button>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <p class="sidebar-label">学习主线</p>
+        <button class="nav-item active" data-view="home"><span>⌂</span>学习首页</button>
+        <button class="nav-item" data-view="beginner"><span>①</span>零基础路线</button>
+        <button class="nav-item" data-view="topics"><span>▦</span>16 个专题</button>
+        <p class="sidebar-label split">查阅与训练</p>
+        <button class="nav-item" data-view="concepts"><span>◈</span>概念查找</button>
+        <button class="nav-item" data-view="experiments"><span>⚗</span>工程实验</button>
+        <button class="nav-item" data-view="review"><span>▤</span>基础复习</button>
+        <button class="nav-item" data-view="algorithms"><span>⌘</span>C++ 算法训练</button>
+        <p class="sidebar-label split">快捷操作</p>
+        <button class="nav-item" data-action="continue"><span>▶</span>继续上次学习</button>
+        <button class="nav-item" data-action="clear-progress"><span>↺</span>清除本机进度</button>
+      </div>
+      <div class="sidebar-footer"><span id="doc-count">读取中…</span><span>只读本地文件</span></div>
+    </aside>
+    <main id="app" class="content"><div class="loading">正在读取学习路线…</div></main>
+  </div>
+  <script src="/static/study.js"></script>
+</body>
+</html>

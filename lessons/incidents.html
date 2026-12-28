@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';base-uri 'none';form-action 'none'">
+<title>故障排查练习</title>
+<link rel="stylesheet" href="../assets/rtc-cases.css">
+<script defer src="../assets/rtc-case-data.js"></script>
+<script defer src="../assets/rtc-cases.js"></script>
+</head>
+<body>
+<main>
+  <header><a href="index.html">← 课程演示</a><span>现场排障练习</span><span>仅在本页练习</span></header>
+  <nav aria-label="选择案例">
+    <label>主题<select id="area"><option>全部</option></select></label>
+    <label>案例<select id="cases"></select></label>
+    <div class="row"><button id="prev">上一案</button><button id="next">下一案</button></div>
+  </nav>
+  <noscript>当前未启用脚本。可直接在 Obsidian 打开《拿到第一条故障报告以后》。</noscript>
+  <p id="error" role="alert" hidden>没有读到练习内容。请同时保留 lessons 和 assets 目录，或使用知识库里的 Markdown 版本。</p>
+  <article id="content" hidden>
+    <div id="topic" class="over"></div>
+    <h1 id="title" tabindex="-1"></h1>
+    <p class="story" id="story"></p>
+    <p class="meta" id="source"></p>
+    <section class="log">
+      <h2>第一批记录</h2>
+      <pre id="logs"></pre>
+    </section>
+    <div class="desk">
+      <section aria-labelledby="asking">
+        <div class="pair"><h2 id="asking">先选一项检查</h2><span id="count" aria-live="polite"></span></div>
+        <p id="prompt"></p>
+        <div id="choices"></div>
+        <section id="evidence" aria-live="polite" aria-relevant="additions"></section>
+      </section>
+      <section class="memo">
+        <h2><label for="notes">我的判断</label></h2>
+        <p class="help" id="help">先写两种可能。查一条证据后，划掉与它矛盾的那一种。</p>
+        <textarea id="notes" rows="6" maxlength="4000" autocomplete="off" spellcheck="false" aria-describedby="help privacy" placeholder="可能的原因、已经证实的部分、还缺的证据、先做的动作"></textarea>
+        <p id="privacy" class="meta">切换案例时留在内存里，刷新或关闭后消失。需要时先复制。不在此处填写个人信息或真实日志。</p>
+        <button id="select-note">选中笔记以便复制</button>
+      </section>
+    </div>
+    <section class="answer">
+      <div class="pair"><h2>怎样处理</h2><button class="primary" id="reveal" aria-expanded="false" aria-controls="decisions">展开处理依据</button></div>
+      <div id="decisions" hidden></div>
+    </section>
+    <section class="extra">
+      <h2>换个条件独立判断</h2><p id="change"></p>
+      <details id="exam"><summary>核对新条件</summary><p id="solution"></p></details>
+    </section>
+    <footer>
+      <a id="lesson">打开 Markdown 原题</a>
+      <button id="reset">收起线索，保留笔记</button>
+      <a href="#area">回到选题</a>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

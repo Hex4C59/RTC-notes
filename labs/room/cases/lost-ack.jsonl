@@ -1,0 +1,6 @@
+{"id":"s","actor":"host","action":"start","session":1}
+{"id":"j","actor":"a","action":"join","session":1}
+{"id":"ask","actor":"a","action":"ask","session":1}
+{"id":"p","actor":"host","action":"approve","target":"a","session":1}
+{"id":"d","actor":"host","action":"down","target":"a","session":1,"grant":1,"fault":"ack_lost"}
+{"id":"fix","actor":"system","action":"repair","session":1}

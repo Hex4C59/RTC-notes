@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>下麦后谁还能听谁 · 直播间里的两条路</title>
+  <link rel="stylesheet" href="../assets/rtc-teach.css">
+  <link rel="stylesheet" href="../assets/rtc-first.css">
+  <script src="../assets/rtc-first.js" defer></script>
+</head>
+<body><main>
+  <header><a href="index.html">自学演示</a><span>第一天 · 约 5 分钟</span></header>
+  <h1>下麦后，谁还能听谁？</h1>
+  <p>主播直播切西瓜。你在电脑上看，还想开口问一句。先点“申请发言”。每走一步，看看哪一行变了。</p>
+  <noscript><p>互动要用浏览器的 JavaScript。也可以在纸上画两支箭头，直接做<a href="#check">页末练习</a>。</p></noscript>
+  <article aria-label="模拟一次发言" id="demo" hidden>
+    <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="phase"><h2 id="stage"></h2><button type="button" id="reset">从头再来</button></div>
+    <div class="routes">
+      <section class="lane enabled" id="watch">
+        <div><strong>我听主播</strong><span>可以听</span></div>
+        <ol aria-label="主播声音的传递方向">
+          <li>主播手机</li><li aria-hidden="true">→</li><li>媒体服务器</li><li aria-hidden="true">→</li><li>我的电脑</li>
+        </ol>
+      </section>
+      <section class="lane" id="say">
+        <div><strong>主播听我</strong><span id="permission"></span></div>
+        <ol aria-label="我的新声音能否送给主播">
+          <li>我的电脑</li><li aria-hidden="true">→</li><li>媒体服务器</li><li id="arrow" aria-hidden="true"></li><li>主播手机</li>
+        </ol>
+      </section>
+    </div>
+    <p class="caption">中间的程序叫媒体服务器，负责转送声音。→ 表示发送的方向，× 表示即使我发来新的声音，这里也会拦住。</p>
+    <div class="control" aria-live="polite" aria-atomic="true">
+      <b id="notice"></b><p id="reason"></p>
+    </div>
+    <div class="actions"><button type="button" id="advance"></button><button type="button" id="probe">试着发一句话</button></div>
+    <p id="heard" role="status"></p>
+    <details><summary>展开刚才的决定和试话结果</summary><ol id="record"></ol></details>
+    <p class="caption">这是一张练习图。不录音、不拨号。假设只要允许转发，声音就能送到并播出来。真实通话还要逐段查设备和网络。</p>
+  </article>
+  <section id="check">
+    <h2>合上图，再做一次</h2>
+    <button type="button" id="cover" hidden aria-controls="demo" aria-expanded="true">收起练习图</button>
+    <p>你本来可以和主播对话。下麦成功后要擦掉哪支箭头？如果只收到“正在下麦”，该向谁再确认？</p>
+    <details><summary>核对两件事</summary>
+      <p>擦掉“我 → 主播”。保留“主播 → 我”，因为还在看。请求会交给记名单、管发言资格的程序，叫业务后台。它还需要知道媒体服务器到底有没有停止转送我的新声音。</p>
+      <p>答复晚了，可能还没办完，也可能已经办完。再走一遍，在“请收回发言资格”和“收回资格后答复迟到”两步各试发一句。我的屏幕显示相同，主播收到的东西却不同。已经转出去的旧声音也可能稍后才播出来。</p>
+    </details>
+  </section>
+  <nav><a href="../10-课程/开发基础/直播间里的两条路.md">回到第一天讲义</a> · <a href="0001-why-real-time.html">试试通话中的等待</a> · <a href="index.html">所有演示</a></nav>
+</main></body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>接收吞吐率与可用发送能力</title>
+  <link rel="stylesheet" href="../assets/rtc-teach.css">
+</head>
+<body><main>
+  <p class="eyebrow">RTC 教学速查 · 带宽估计入门</p>
+  <h1>观察到的数据量不是容量上限</h1>
+  <table>
+    <thead><tr><th>概念</th><th>回答的问题</th></tr></thead>
+    <tbody>
+      <tr><td>实际发送速率</td><td>发送端在这段时间实际发出了多少数据？</td></tr>
+      <tr><td>接收吞吐率</td><td>接收端在这段时间实际收到了多少数据？</td></tr>
+      <tr><td>可用发送能力估计</td><td>根据当前观察，这条流大致能稳定使用多少发送速率？</td></tr>
+    </tbody>
+  </table>
+  <p>比较时必须统一数据计数范围和统计时间，并考虑传输延迟与窗口边界。1 秒收到 4000 字节，对应 32 kbit/s；这个算式不能给出网络容量上限。</p>
+  <div class="callout">只发送 32 kbit/s 时，可用能力为 40 或 100 kbit/s 的路径都可能稳定收到 32 kbit/s。实际吞吐低，不足以证明网络能力低。</div>
+  <p>带宽估计（BWE）结合实际发送、到达反馈、排队与丢包等信息，为发送调整提供参考。估计会滞后、会出错，也会随其他流量和路径变化而改变。</p>
+  <p>实际发送量下降，可能让接收吞吐下降而网络能力没有变化；没有丢包也不代表可以无限加大发送量，队列可能已经在增长。先判断有没有更多数据要发，再结合多个信号评估。</p>
+  <p>来源：<a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-2">RFC 8836 §2</a>（适应与反馈）、<a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-3">§3</a>（只依赖丢包信号的局限）。数值是简化教学设定。</p>
+  <section class="card-recall" data-card-recall><h2>合上讲义试一次</h2><p>500 毫秒收到 2500 字节。下一秒能接住 80 kbit 吗？</p><details><summary>看看理由</summary><p>0.5 秒收到 20 000 位，平均 40 kbit/s。当前观察不足以证明加倍后会成功或必然失败。</p></details></section>
+<nav><a href="../lessons/0012-throughput-vs-capacity.html">返回第十二课</a> · <a href="0010-audio-bitrate.html">回看编码码率</a> · <a href="../05-%E7%BD%91%E7%BB%9C%E8%B4%A8%E9%87%8F/%E5%B8%A6%E5%AE%BD%E4%BC%B0%E8%AE%A1.md">原笔记：带宽估计</a></nav>
+</main></body></html>

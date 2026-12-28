@@ -1,0 +1,2 @@
+struct ListNode{int value;ListNode* next;ListNode(int v):value(v),next(nullptr){}};
+class Solution { public: void deleteNode(ListNode* node){if(node&&node->next){node->value=node->next->value;node->next=node->next->next;}} };

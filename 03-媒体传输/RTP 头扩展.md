@@ -64,7 +64,7 @@ MID/RID 路由细节见 [[RTP 流标识与复用]]。
 ---
 
 > [!warning] 初读到此为止
-> 上面这些已经够第一次阅读。下面是工程展开与排障细节（字段、指标、状态流），**第二轮或遇到具体问题时再读**；第一次直接点文末「第一次阅读下一站」即可。
+> 第一次阅读到这里即可。下文是工程与排障细节（字段、指标、状态流），**第二轮或遇到具体问题时再读**；可先点文末「第一次阅读下一站」。
 
 ## One-byte / Two-byte 细节
 
@@ -72,13 +72,13 @@ MID/RID 路由细节见 [[RTP 流标识与复用]]。
 
 每个元素首字节：高 4 位 ID，低 4 位 `len_minus_one`，数据长度 = `low_nibble + 1`。
 
-- ID=0：padding。
+- padding 字节为 `0x00`，只占一个字节。
 - ID=1..14：普通元素，长度最多 16 字节。
-- ID=15：保留，不能作普通 ID。
+- ID=15：保留，不能作普通 ID；接收时遇到它，应忽略其长度并停止处理整个扩展区，只考虑之前的元素。
 
 ### Two-byte（profile 常为 `0x1000`）
 
-先 8 位 ID，再 8 位长度；数据最长 255 字节。ID=0 的 padding 按 RFC 8285 处理。`extmap-allow-mixed` 是否支持看协商与实现。
+普通元素先 8 位 ID，再 8 位长度；数据长度可以为 0，最大 255 字节。padding 是单独的 `0x00` 字节，遇到它只前进一个字节，不再读取一个“padding 长度”。profile 低 4 位是 appbits，因此识别 two-byte 格式时用 `(profile & 0xFFF0) == 0x1000`；不只接受 appbits=0 的一种取值。`extmap-allow-mixed` 是否支持看协商与实现。
 
 ## 发送状态机
 
@@ -96,7 +96,7 @@ Negotiated extensions
 2. 用准确的元素长度编码；one-byte 超过 16 字节时改用 two-byte 或省略，不能截断。
 3. 选择 profile，填充到 32 位边界；`length` 写入 32-bit word 数。
 4. MID/RID/transport sequence 等用会话状态，不在每包重新分配 ID。
-5. 完整 RTP（含扩展）交给 SRTP；扩展在认证范围内，加密后不能改。
+5. 完整 RTP（含扩展）交给 SRTP。按所用 profile 对完整性保护范围进行处理；认证保护完成后再修改受保护字段，会导致接收端校验失败。扩展是否加密另看协商的机制。
 
 ## 接收状态机
 
@@ -134,12 +134,17 @@ parseExtensions(rtp):
             h = readU8()
             if h == 0: continue                 # one-byte padding
             id = h >> 4
-            require id != 15
+            if id == 15:
+                cursor = end                     # stop extension processing
+                break
+            require 1 <= id <= 14
             len = (h & 0x0f) + 1
             require cursor + len <= end
-        else if profile == 0x1000:
-            id = readU8(); len = readU8()
-            if id == 0: skipTwoBytePadding(len); continue
+        else if (profile & 0xFFF0) == 0x1000:
+            id = readU8()
+            if id == 0: continue                # one padding BYTE, no length
+            require cursor < end
+            len = readU8()
             require cursor + len <= end
         else:
             return unknownProfile(bytes)         # skip or reject by policy
@@ -157,7 +162,7 @@ parseExtensions(rtp):
 - MID/RID：按协商 ID 查表，比较 ASCII；RID 缺失时不能自动归入「最高层/默认层」。
 - Audio level：长度必须 1 字节；bit7=V，bit6..0=level。
 - TWCC：长度必须 2 字节，网络序 16 位 transport-wide sequence；与 RTP sequence 两套回绕空间。
-- abs-send-time：3 字节固定点（约 18 位整数/6 位小数），不要当毫秒整数。
+- abs-send-time：3 字节、24 bit 的 6.18 固定点，6 位整数、18 位小数；时间为 `raw / 2^18` 秒，约每 64 s 回绕。不要当毫秒整数，也不要当成两端已经同步的墙上时钟。
 - Video orientation：校验保留位后再解释旋转/镜像。
 
 ## 标准与 WebRTC 实现的边界
@@ -165,7 +170,36 @@ parseExtensions(rtp):
 - RFC 8285 定义通用封装；单个 URI 语义来自相应 RFC/draft。
 - MID、RID、TWCC、abs-send-time 等的具体 URI、默认 ID、是否强制发送以 SDP 和实现版本为准。
 - 抓包工具认出「看起来像 TWCC」不代表对端已协商并会消费。
-- 使用 SRTP 时扩展通常随 RTP 一起认证/加密；SFU 若需读改，必须在合法终止/转发模型中处理。
+- RFC 3711 的基本 SRTP 保护保留明文 RTP 头，认证保护与加密保护是两件事。头扩展是否加密取决于额外机制与协商；SFU 读改字段还需符合相应保护终止和重新保护的权限。
+
+## 两个容易暴露解析错误的小例子
+
+以下只给出扩展数据区，假设外层 word length 为 1，长度为 4 B；不包含完整 RTP。
+
+| 格式与数据 | 正确处理 | 能暴露的错误 |
+| --- | --- | --- |
+| one-byte，`10 7F F0 AA` | ID=1、长度=1、数据=7F；遇 ID=15 后结束扩展处理 | 把保留 ID 当普通元素，或继续读取其后的字节 |
+| two-byte，profile=`0x1003`，`00 02 01 7F` | 00 是一个 padding 字节；随后 ID=2、长度=1、数据=7F | padding 多读一个长度字节，或错误拒绝带 appbits 的格式 |
+
+格式有效不代表元素语义一定有效，仍需按协商 URI 校验长度与允许值。安全校验、总区间边界、未知元素跳过和语义校验分别处理，不能让其中一步替代其他步骤。
+
+abs-send-time 再用一个数检查单位：原始值 `0x060000` 为 393216，`393216 / 262144 = 1.5 s`。它不是 393216 ms。回绕附近还需按接近的时间上下文展开，不能用带回绕的裸值直接计算跨时段时长。
+
+## 可读字段为什么仍不能随便修改
+
+假设发送者把 MID 写成 `video0`，SFU 或抓包工具能够读到它。能读到只说明这一字段在该保护配置下可见，不说明网络中的任意设备可以改成 `audio0` 后继续通过校验。
+
+| 对象 | RFC 3711 基本保护中的可见性 | 需要分清的保护含义 |
+| --- | --- | --- |
+| RTP 固定头与头扩展 | 头部保持可见；额外扩展加密机制须另查协商 | 受相应认证范围保护的字段被篡改后应校验失败 |
+| RTP 媒体负载 | 启用非空加密变换时成为密文 | 能解析 SSRC/MID 不代表能解码音视频 |
+| SRTP 认证信息 | 可在报文中出现 | 用于验证完整性，不是把所有头字段变成密文 |
+
+表格说明基本机制，具体算法、空加密选项和额外头部保护按所选 profile 与规范解释。扩展加密可另查 RFC 6904；不要仅由 SRTP 这个名称推断 MID、音量或时间信息已经隐藏。
+
+接收端可能先读取未验证的 SSRC 以查找安全上下文，但不能因此提交业务路由、更新可信流状态或执行敏感动作。应在认证通过后，再信任相应字段。合法终止上下游 SRTP 的 SFU 可以按授权修改并重新保护；只转发密文的中间节点不能凭“看得见”获得修改权。内容 E2EE 与这些外层字段的关系见 [[SFrame]]。
+
+BUNDLE 的现行查阅依据在本批资料中采用 RFC 9143；RFC 8843 按历史版本保留。协商示例见 [[RTP 流标识与复用#BUNDLE 协商结果怎样对应收到的包]]。
 
 ## 抓包验证与错误用例
 
@@ -177,14 +211,15 @@ parseExtensions(rtp):
 
 ## 阅读导航
 
-- **上一篇：** [[Opus RTP 负载格式]]
-- **下一篇：** [[视频 RTP 接收与组帧状态机]]
-- **所属专题：** [[00-知识地图/专题说明/09 RTP 打包、解析与传输|09 RTP 打包、解析与传输]]
-- **回看：** [[RTC 知识总览]] · [[00-知识地图/学习路线/学习进度模板|学习进度]] · [[00-知识地图/学习路线/RTC 工程师学习路线.canvas|阶段路线]]
-- **第一次阅读下一站：** [[RTP 流标识与复用]]（MID/RID/SSRC 怎么一起解复用）
+<!-- vault-nav:start -->
+- **上一篇：** [[03-媒体传输/Opus RTP 负载格式]]（概念主链）
+- **下一篇：** [[03-媒体传输/视频 RTP 接收与组帧状态机]]（概念主链）
+- **所属专题：** [[00-知识地图/专题说明/09 RTP 打包、解析与传输]]
+- **按课程学习：** [[10-课程/专题讲义/09 RTP 打包、解析与传输|返回本专题讲义，继续当前知识点]]
+- **回看：** [[00-知识地图/RTC 知识总览]] · [[00-知识地图/学习路线/学习进度模板|创建本地学习记录]] · [[00-知识地图/学习路线/概念阅读导航链]]
 
-
-> 读完先回所属专题做练习/验收，再点下一篇。内部链接最多再追一层；不影响理解的陌生词先记下。
+> 从专题讲义回看本篇时，读完返回该讲义继续；上面的“下一篇”只表示概念主链顺序。
+<!-- vault-nav:end -->
 
 ## 图谱关系
 
@@ -197,7 +232,12 @@ parseExtensions(rtp):
 ## 参考资料
 
 - RFC 8285，A General Mechanism for RTP Header Extensions。
-- RFC 8843，Negotiating Media Multiplexing Using the Session Description Protocol (BUNDLE)。
+- RFC 9143，Negotiating Media Multiplexing Using the Session Description Protocol (BUNDLE)，替代 RFC 8843；后者仅作历史对照。
 - RFC 6464，A RTP Header Extension for Client-to-Mixer Audio Level Indication。
 - RFC 8852，RTP Stream Identifier Source Description Extension。
 - RFC 6184，RTP Payload Format for H.264 Video（RTP 扩展与视频包化的联合排障参考）。
+- RFC 3711 §3.1、§9.4–9.5：负载加密、头部可见性与完整性；本地原文：`90-参考资料/RTC 协议、实现与研究补充/原文/RFC/RFC3711.txt`。
+- RFC 6904：RTP 头扩展加密；是否使用需按协商核对。
+- RFC 9143 本地原文：`90-参考资料/RTC 协议、实现与研究补充/原文/RFC/RFC9143.txt`。
+- RFC 8285 §4.1–4.3：padding、保留 ID 与 appbits；本地原文：`90-参考资料/RTC 协议、实现与研究补充/原文/RFC/RFC8285.txt`。
+- Native WebRTC 固定提交 `9639bc0eecccaae35eeb43f16c3ce3118262a7e0` 的 `api/rtp_headers.h`：`kAbsSendTimeFraction=18` 与 24 bit 时间解释。

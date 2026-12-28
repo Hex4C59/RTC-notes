@@ -1,0 +1,9 @@
+#include <stdexcept>
+
+class Solution {
+public:
+    void reorderList(ListNode* head) {
+        // TODO: write your implementation here.
+        throw std::logic_error("not implemented");
+    }
+};

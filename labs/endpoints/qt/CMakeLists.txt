@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(QueuedPicture LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets)
+add_executable(handoff handoff.cpp)
+target_link_libraries(handoff PRIVATE Qt6::Widgets)

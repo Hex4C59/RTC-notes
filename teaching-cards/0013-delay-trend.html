@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一次波动与持续延迟增长</title><link rel="stylesheet" href="../assets/rtc-teach.css"></head><body><main>
+<p class="eyebrow">RTC 教学速查 · 延迟趋势</p><h1>看变化是否持续累积</h1>
+<p>比较实际发送到接收记录点之间的传输耗时。各端记录准确、时钟走速相同且无跳变，包正确配对时：相邻耗时变化 = 到达间隔 − 发送间隔。</p>
+<table><thead><tr><th>假设变化</th><th>相对第一个包</th><th>可观察结论</th></tr></thead><tbody><tr><td>+5、−5、0、0 ms</td><td>0、5、0、0、0 ms</td><td>先变慢，随后恢复</td></tr><tr><td>+5、+5、+5、+5 ms</td><td>0、5、10、15、20 ms</td><td>耗时持续增加</td></tr></tbody></table>
+<p>上表是教学假设，不是测量数据或检测阈值；相对第一个包的 0 表示比较基准，不表示第一个包没有延迟。</p>
+<ul><li>单次正差值不足以证明持续积压。</li><li>连续正差值会累积，即使到达间隔本身不变。</li><li>持续增长提示进一步检查排队、实际发送量、网络反馈和记录位置，不能定位具体拥堵设备。</li><li>没有丢包，不代表没有持续增长的等待，也不能证明可以继续增加发送量。</li><li>实际检测结合一段记录、幅度和持续时间；本例不能作为当前 WebRTC 参数说明。</li></ul>
+<p>来源：<a href="https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02#section-5.4">GCC 第 02 版 §5.4</a>（2016 年历史草案）；<a href="https://www.rfc-editor.org/rfc/rfc8836.html#section-3">RFC 8836 §3</a>（丢包信号与排队延迟）。</p>
+<section class="card-recall" data-card-recall><h2>合上讲义试一次</h2><p>连续四次相邻耗时变化是 +3、+3、−2、−5 毫秒。最后一包比第一包慢吗？</p><details><summary>看看理由</summary><p>相对变化依次是 0、+3、+6、+4、−1 毫秒。最后一包比第一包少花 1 毫秒，中间确实有过增加。</p></details></section>
+<nav><a href="../lessons/0014-delay-trend.html">返回第十四课</a> · <a href="0012-delay-change.html">回看间隔与耗时变化</a></nav>
+</main></body></html>

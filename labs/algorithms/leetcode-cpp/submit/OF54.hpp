@@ -1,0 +1,3 @@
+#include <vector>
+struct TreeNode{int value;TreeNode* left;TreeNode* right;TreeNode(int v):value(v),left(nullptr),right(nullptr){}};
+class Solution { public: int kthLargest(TreeNode* root,int k){std::vector<int> values;inorder(root,values);return values[values.size()-k];} private: void inorder(TreeNode* node,std::vector<int>& values){if(!node)return;inorder(node->left,values);values.push_back(node->value);inorder(node->right,values);} };

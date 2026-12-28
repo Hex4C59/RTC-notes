@@ -1,0 +1,384 @@
+{
+  "scope": "offline fixed-wait timing model; PLC is only a label; no NetEQ, codec, network or device",
+  "clock": "all values in one teaching time axis, milliseconds; first packet arrives at 0",
+  "results": [
+    {
+      "initial_wait_ms": 20,
+      "decode_prepare_ms": 5,
+      "normal_intervals": 5,
+      "placeholder_intervals": 3,
+      "output_media_ms": 160,
+      "rows": [
+        {
+          "seq": 100,
+          "media_ms": 0,
+          "arrival_ms": 0,
+          "deadline_ms": 20,
+          "ready_ms": 5,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 15,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 101,
+          "media_ms": 20,
+          "arrival_ms": 75,
+          "deadline_ms": 40,
+          "ready_ms": 80,
+          "output": "PLC_placeholder",
+          "reason": "late_after_preparation",
+          "ready_to_play_wait_ms": null,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 102,
+          "media_ms": 40,
+          "arrival_ms": 50,
+          "deadline_ms": 60,
+          "ready_ms": 55,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 5,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 103,
+          "media_ms": 60,
+          "arrival_ms": null,
+          "deadline_ms": 80,
+          "ready_ms": null,
+          "output": "PLC_placeholder",
+          "reason": "not_received_in_input",
+          "ready_to_play_wait_ms": null,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 104,
+          "media_ms": 80,
+          "arrival_ms": 90,
+          "deadline_ms": 100,
+          "ready_ms": 95,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 5,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 105,
+          "media_ms": 100,
+          "arrival_ms": 175,
+          "deadline_ms": 120,
+          "ready_ms": 180,
+          "output": "PLC_placeholder",
+          "reason": "late_after_preparation",
+          "ready_to_play_wait_ms": null,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 106,
+          "media_ms": 120,
+          "arrival_ms": 130,
+          "deadline_ms": 140,
+          "ready_ms": 135,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 5,
+          "arrived_future_sequences": []
+        },
+        {
+          "seq": 107,
+          "media_ms": 140,
+          "arrival_ms": 145,
+          "deadline_ms": 160,
+          "ready_ms": 150,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 10,
+          "arrived_future_sequences": []
+        }
+      ]
+    },
+    {
+      "initial_wait_ms": 60,
+      "decode_prepare_ms": 5,
+      "normal_intervals": 6,
+      "placeholder_intervals": 2,
+      "output_media_ms": 160,
+      "rows": [
+        {
+          "seq": 100,
+          "media_ms": 0,
+          "arrival_ms": 0,
+          "deadline_ms": 60,
+          "ready_ms": 5,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 55,
+          "arrived_future_sequences": [
+            102
+          ]
+        },
+        {
+          "seq": 101,
+          "media_ms": 20,
+          "arrival_ms": 75,
+          "deadline_ms": 80,
+          "ready_ms": 80,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 0,
+          "arrived_future_sequences": [
+            102
+          ]
+        },
+        {
+          "seq": 102,
+          "media_ms": 40,
+          "arrival_ms": 50,
+          "deadline_ms": 100,
+          "ready_ms": 55,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 45,
+          "arrived_future_sequences": [
+            104
+          ]
+        },
+        {
+          "seq": 103,
+          "media_ms": 60,
+          "arrival_ms": null,
+          "deadline_ms": 120,
+          "ready_ms": null,
+          "output": "PLC_placeholder",
+          "reason": "not_received_in_input",
+          "ready_to_play_wait_ms": null,
+          "arrived_future_sequences": [
+            104
+          ]
+        },
+        {
+          "seq": 104,
+          "media_ms": 80,
+          "arrival_ms": 90,
+          "deadline_ms": 140,
+          "ready_ms": 95,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 45,
+          "arrived_future_sequences": [
+            106
+          ]
+        },
+        {
+          "seq": 105,
+          "media_ms": 100,
+          "arrival_ms": 175,
+          "deadline_ms": 160,
+          "ready_ms": 180,
+          "output": "PLC_placeholder",
+          "reason": "late_after_preparation",
+          "ready_to_play_wait_ms": null,
+          "arrived_future_sequences": [
+            106,
+            107
+          ]
+        },
+        {
+          "seq": 106,
+          "media_ms": 120,
+          "arrival_ms": 130,
+          "deadline_ms": 180,
+          "ready_ms": 135,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 45,
+          "arrived_future_sequences": [
+            107
+          ]
+        },
+        {
+          "seq": 107,
+          "media_ms": 140,
+          "arrival_ms": 145,
+          "deadline_ms": 200,
+          "ready_ms": 150,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 50,
+          "arrived_future_sequences": []
+        }
+      ]
+    },
+    {
+      "initial_wait_ms": 100,
+      "decode_prepare_ms": 5,
+      "normal_intervals": 7,
+      "placeholder_intervals": 1,
+      "output_media_ms": 160,
+      "rows": [
+        {
+          "seq": 100,
+          "media_ms": 0,
+          "arrival_ms": 0,
+          "deadline_ms": 100,
+          "ready_ms": 5,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 95,
+          "arrived_future_sequences": [
+            101,
+            102,
+            104
+          ]
+        },
+        {
+          "seq": 101,
+          "media_ms": 20,
+          "arrival_ms": 75,
+          "deadline_ms": 120,
+          "ready_ms": 80,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 40,
+          "arrived_future_sequences": [
+            102,
+            104
+          ]
+        },
+        {
+          "seq": 102,
+          "media_ms": 40,
+          "arrival_ms": 50,
+          "deadline_ms": 140,
+          "ready_ms": 55,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 85,
+          "arrived_future_sequences": [
+            104,
+            106
+          ]
+        },
+        {
+          "seq": 103,
+          "media_ms": 60,
+          "arrival_ms": null,
+          "deadline_ms": 160,
+          "ready_ms": null,
+          "output": "PLC_placeholder",
+          "reason": "not_received_in_input",
+          "ready_to_play_wait_ms": null,
+          "arrived_future_sequences": [
+            104,
+            106,
+            107
+          ]
+        },
+        {
+          "seq": 104,
+          "media_ms": 80,
+          "arrival_ms": 90,
+          "deadline_ms": 180,
+          "ready_ms": 95,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 85,
+          "arrived_future_sequences": [
+            105,
+            106,
+            107
+          ]
+        },
+        {
+          "seq": 105,
+          "media_ms": 100,
+          "arrival_ms": 175,
+          "deadline_ms": 200,
+          "ready_ms": 180,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 20,
+          "arrived_future_sequences": [
+            106,
+            107
+          ]
+        },
+        {
+          "seq": 106,
+          "media_ms": 120,
+          "arrival_ms": 130,
+          "deadline_ms": 220,
+          "ready_ms": 135,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 85,
+          "arrived_future_sequences": [
+            107
+          ]
+        },
+        {
+          "seq": 107,
+          "media_ms": 140,
+          "arrival_ms": 145,
+          "deadline_ms": 240,
+          "ready_ms": 150,
+          "output": "normal",
+          "reason": "on_time",
+          "ready_to_play_wait_ms": 90,
+          "arrived_future_sequences": []
+        }
+      ]
+    }
+  ],
+  "recovery_scenarios": [
+    {
+      "missing_seq": 101,
+      "detection_ms": 50,
+      "initial_wait_ms": 60,
+      "deadline_ms": 80,
+      "network_roundtrip_ms": 20,
+      "sender_prepare_ms": 5,
+      "receiver_prepare_ms": 5,
+      "repaired_ready_ms": 80,
+      "request_count": 1,
+      "used_for_playout": true,
+      "output": "repaired"
+    },
+    {
+      "missing_seq": 101,
+      "detection_ms": 50,
+      "initial_wait_ms": 60,
+      "deadline_ms": 80,
+      "network_roundtrip_ms": 80,
+      "sender_prepare_ms": 5,
+      "receiver_prepare_ms": 5,
+      "repaired_ready_ms": 140,
+      "request_count": 1,
+      "used_for_playout": false,
+      "output": "PLC_placeholder"
+    },
+    {
+      "missing_seq": 101,
+      "detection_ms": 50,
+      "initial_wait_ms": 100,
+      "deadline_ms": 120,
+      "network_roundtrip_ms": 40,
+      "sender_prepare_ms": 5,
+      "receiver_prepare_ms": 5,
+      "repaired_ready_ms": 100,
+      "request_count": 1,
+      "used_for_playout": true,
+      "output": "repaired"
+    }
+  ],
+  "duplicate_example": {
+    "seq": 102,
+    "arrival_ms": 55,
+    "action": "discard_duplicate",
+    "extra_output_intervals": 0
+  },
+  "verified_date": "2026-10-13",
+  "program_sha256": "230c5396c8722fa149c5319418d1999c09f376c4cf94d5abededf907f7e75ce2"
+}

@@ -6,9 +6,10 @@
   <title>10 · 提前发送恢复信息</title>
   <link rel="stylesheet" href="../assets/rtc-teach.css">
   <script src="../assets/rtc-quiz.js" defer></script>
+<script src="../assets/rtc-drill.js" defer></script>
 </head>
 <body><main>
-  <p class="eyebrow">RTC 入门 · 第十课 · 约 4 分钟</p>
+  <p class="eyebrow"><a href="index.html">演示目录</a> · 课 10 · 初读约 5 分钟</p>
   <h1>缺包后，不请求重传也能恢复吗？</h1>
   <p>朋友的手机正在给你的电脑发送语音。为了应对丢包，手机可以在发送后续声音时，额外带上一份用于恢复前面声音的信息。这样，前面的包丢了，电脑还有机会利用后面的包恢复那段音频。</p>
   <p>这种提前发送恢复信息的办法属于 <strong>FEC（Forward Error Correction，前向纠错）</strong>。本课只看 <strong>Opus 带内 FEC</strong>：“带内”指恢复信息放在 Opus 编码数据中，随媒体包一起发送。依据：<a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-3.3">RFC 7587 §3.3</a>。</p>
@@ -22,11 +23,11 @@
       <tr><th scope="row">302</th><td>302 的正常音频编码，以及用于恢复 301 音频的额外信息</td><td>及时到达</td></tr>
     </tbody>
   </table>
-  <p>电脑可以让 Opus 解码器利用 302 中的 FEC 信息，解码出 301 对应时间段的音频，再处理 302 自己的声音。<strong>不需要先通知手机“301 丢了”，再等手机重发。</strong>但必须等到带有恢复信息的 302 到达。</p>
+  <p>电脑可以让 Opus 解码器利用 302 中的 FEC 信息，解码出 301 对应时间段的音频，再处理 302 自己的声音。<strong>手机已经把帮助恢复 301 的信息放进了 302。电脑不需要先通知手机“301 丢了”，再等手机重发。</strong>但必须等到带有恢复信息的 302 到达。</p>
   <div class="callout">这里有发送端提供的、针对缺失音频的恢复信息。PLC 则是在没有这份可用信息时，根据已有声音估计替代输出。</div>
   <p>Opus 的这种 FEC 可以把较低码率的再次编码结果放入后续包；它不保证逐字节找回原来的 RTP 包，也不保证与正常解码完全相同。不同 FEC 方案的恢复方式不同，本例不能代表全部 FEC。依据：<a href="https://www.rfc-editor.org/rfc/rfc6716.html#section-2.1.7">RFC 6716 §2.1.7</a>。</p>
 
-  <h2>不用等重传，也要赶上播放</h2>
+  <h2 id="key">不用等重传，也要赶上播放</h2>
   <p>用接收端同一个时钟计时：把本次观察开始记为 0 ms，301 对应的声音计划在 60 ms 开始播放，恢复、解码等处理共需 5 ms。若 302 在 45 ms 到达，处理到 50 ms 就准备好了，能赶上。这些耗时仅供教学，不是默认参数。</p>
   <section class="quiz" data-quiz data-right="对，302 到 65 ms 才到，已经晚于 301 对应声音的 60 ms 播放时刻；有恢复信息也赶不上这次播放。" data-wrong="恢复信息必须及时可用。302 在 65 ms 才到，即使不计处理耗时，也已经错过 60 ms 的播放时刻。">
     <p><strong>只改变到达时间：</strong>如果 302 到 65 ms 才到，其中的 FEC 信息还能赶上 301 在 60 ms 的计划播放吗？</p>
@@ -42,10 +43,22 @@
   <p>启用 FEC 不代表每个包都带恢复信息，编码器会根据条件决定是否加入。如果 302 没带 301 的恢复信息，或者 302 也丢了，本例这条恢复途径就不可用。因此，FEC 也不能保证所有丢包都能恢复。<a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-3.3">RFC 7587 §3.3</a>说明了编码器的选择条件及额外网络资源开销。</p>
 
   <h2>用自己的话解释</h2>
-  <p><strong>301 丢了，302 带着有效的恢复信息及时到达。电脑能恢复 301 对应的音频，是因为它像 PLC 一样只根据此前声音估计，还是因为发送端提前提供了什么？为什么不必等一次重传？</strong>把理由发回对话；不清楚的用词也可以直接问。</p>
-  <nav>
-    <p><a href="0011-audio-bitrate.html">下一课：发送能力不足时降低编码码率</a></p>
-    <a href="0009-retransmission-deadline.html">上一课：请求重传</a> · <a href="../reference/0009-opus-fec.html">本课速查卡</a> · <a href="../03-媒体传输/FEC.md">原笔记：FEC</a>
-    <p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-3.3">RFC 7587 §3.3</a>，重点看当前包携带前一包恢复信息、接收端利用下一包解码的两段。原笔记还介绍其他 FEC 形式，可留待后读。</p>
-  </nav>
+  <p><strong>301 丢了，302 带着有效的恢复信息及时到达。电脑能恢复 301 对应的音频，是因为它像 PLC 一样只根据此前声音估计，还是因为发送端提前提供了什么？为什么不必等一次重传？</strong></p>
+
+
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/10%20Opus%20%E5%B8%A6%E5%86%85%20FEC%20%E7%9A%84%E6%9D%A1%E4%BB%B6%E5%92%8C%E4%BB%A3%E4%BB%B7.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>PLC 使用已有信号产生替代输出；带内 FEC 利用发送端在后续包中实际携带、针对缺失声音的恢复信息。FEC 不必等 NACK 来回，却要等携带信息的包到达，还需解码时间；协商支持不保证每个包都有可用恢复信息。</p></details>
+<section hidden class="change-case" data-change="10" id="try-another">
+  <h2>换一个条件再试</h2>
+  <p data-question></p>
+  <label for="choice"></label>
+  <div class="change-actions">
+    <select id="choice"></select>
+    <button type="button">想好后核对</button>
+  </div>
+  <output for="choice" aria-live="polite"></output>
+  <p class="read-again">换一项会收起答案。答错时回看<a href="#key">不用等重传，也要赶上播放</a>。</p>
+</section>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0009-opus-fec.html">本课速查卡</a> · <a href="../03-媒体传输/FEC.md">原笔记：FEC</a>
+<p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-3.3">RFC 7587 §3.3</a>，重点看当前包携带前一包恢复信息、接收端利用下一包解码的两段。原笔记还介绍其他 FEC 形式，可留待后读。</p></aside>
+<nav><a href="index.html">自学课程目录</a> · <a href="0009-retransmission-deadline.html">上一课</a> · <a href="0011-audio-bitrate.html">下一课</a></nav></section>
 </main></body></html>

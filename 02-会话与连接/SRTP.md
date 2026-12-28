@@ -35,7 +35,7 @@ SRTP 在 RTP 之上提供媒体负载加密、消息认证和重放保护；SRTC
 sequenceDiagram
     participant A as 发送端（左）
     participant B as 接收端（右）
-    Note over A,B: DTLS 已完成，exporter fingerprint → 导出 SRTP 密钥
+    Note over A,B: DTLS 已完成并核验 fingerprint；exporter 导出 SRTP 密钥
     A->>A: SRTP protect（加密 + 认证标签）
     A->>B: SRTP 包
     B->>B: 校验认证 / 重放窗口
@@ -55,7 +55,7 @@ sequenceDiagram
 ---
 
 > [!warning] 初读到此为止
-> 上面这些已经够第一次阅读。下面是工程展开与排障细节（字段、指标、状态流），**第二轮或遇到具体问题时再读**；第一次直接点文末「第一次阅读下一站」即可。
+> 第一次阅读到这里即可。下文是工程与排障细节（字段、指标、状态流），**第二轮或遇到具体问题时再读**；可先点文末「第一次阅读下一站」。
 
 ## 工程要点
 
@@ -143,16 +143,21 @@ RTP packet index 是 ROC 与 16 位 sequence number 的拼接，用于派生包�
 
 建议把失败分为 profile/协商失败、exporter/上下文初始化失败、认证失败、重放/过窗丢弃、未知 SSRC、SRTCP index/E bit 解析失败和媒体解码失败。这样能避免把所有“收到但无画面”都归因于网络。
 
+## SFrame：在 SFU 转发中保护媒体内容
+
+SFrame 为端点之间的媒体对象增加内容保护，和逐段 DTLS-SRTP 传输保护共同使用；密钥管理与业务授权需要另行设计。 具体场景、字段、失败路径与自检题已独立整理到 [[SFrame]]；本篇保留与它的机制对照。
+
 ## 阅读导航
 
-- **上一篇：** [[DTLS]]
-- **下一篇：** [[SRTP 与 SRTCP 报文保护]]
-- **所属专题：** [[00-知识地图/专题说明/03 ICE、STUN、TURN 与传输安全|03 ICE、STUN、TURN 与传输安全]]
-- **回看：** [[RTC 知识总览]] · [[00-知识地图/学习路线/学习进度模板|学习进度]] · [[00-知识地图/学习路线/RTC 工程师学习路线.canvas|阶段路线]]
+<!-- vault-nav:start -->
+- **上一篇：** [[02-会话与连接/DTLS]]（概念主链）
+- **下一篇：** [[02-会话与连接/SFrame]]（概念主链）
+- **所属专题：** [[00-知识地图/专题说明/03 ICE、STUN、TURN 与传输安全]]
+- **按课程学习：** [[10-课程/专题讲义/03 ICE、STUN、TURN 与传输安全|返回本专题讲义，继续当前知识点]]
+- **回看：** [[00-知识地图/RTC 知识总览]] · [[00-知识地图/学习路线/学习进度模板|创建本地学习记录]] · [[00-知识地图/学习路线/概念阅读导航链]]
 
-- **第一次阅读下一站：** [[SRTP 与 SRTCP 报文保护]]
-
-> 读完先回所属专题做练习/验收，再点下一篇。内部链接最多再追一层；不影响理解的陌生词先记下。
+> 从专题讲义回看本篇时，读完返回该讲义继续；上面的“下一篇”只表示概念主链顺序。
+<!-- vault-nav:end -->
 
 ## 图谱关系
 
@@ -169,3 +174,4 @@ RTP packet index 是 ROC 与 16 位 sequence number 的拼接，用于派生包�
 - 《WebRTC 权威指南》第 10 章“协议”：`90-参考资料/音视频与 WebRTC 书库/webrtc-authoritative-guide-zh/content/10-protocols.md`
 - 《WebRTC 权威指南》第 13 章“安全与隐私”：`90-参考资料/音视频与 WebRTC 书库/webrtc-authoritative-guide-zh/content/13-security-privacy.md`
 - 《WebRTC Cookbook》第 3 章“集成 WebRTC”：`90-参考资料/音视频与 WebRTC 书库/webrtc-cookbook/translation/03-integrating-webrtc.md`
+- RFC 9605（SFrame）§3–4、§9：内容保护、Key ID/Counter、应用集成与密钥管理边界；本地原文：`90-参考资料/RTC 协议、实现与研究补充/原文/RFC/RFC9605.txt`。

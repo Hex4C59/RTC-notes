@@ -1,0 +1,269 @@
+{
+  "nodes": [
+    {
+      "id": "beginner",
+      "type": "file",
+      "file": "10-课程/零基础自学指南.md",
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "browser",
+      "type": "file",
+      "file": "11-工程实验/浏览器双端通话实验.md",
+      "x": 450,
+      "y": 0,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "topic-01",
+      "type": "file",
+      "file": "10-课程/专题讲义/01 RTC 系统与低延迟目标.md",
+      "x": 0,
+      "y": 200,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-02",
+      "type": "file",
+      "file": "10-课程/专题讲义/02 信令与 SDP 协商.md",
+      "x": 450,
+      "y": 200,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-03",
+      "type": "file",
+      "file": "10-课程/专题讲义/03 ICE、STUN、TURN 与传输安全.md",
+      "x": 900,
+      "y": 200,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-04",
+      "type": "file",
+      "file": "10-课程/专题讲义/04 WebRTC 应用接入与源码阅读.md",
+      "x": 1350,
+      "y": 200,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-05",
+      "type": "file",
+      "file": "10-课程/专题讲义/05 音视频数据、采集与播放.md",
+      "x": 1350,
+      "y": 380,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-06",
+      "type": "file",
+      "file": "10-课程/专题讲义/06 时间系统与音画同步.md",
+      "x": 900,
+      "y": 380,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-07",
+      "type": "file",
+      "file": "10-课程/专题讲义/07 音频处理与 Opus.md",
+      "x": 450,
+      "y": 380,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-08",
+      "type": "file",
+      "file": "10-课程/专题讲义/08 视频编码与 H.264.md",
+      "x": 0,
+      "y": 380,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-09",
+      "type": "file",
+      "file": "10-课程/专题讲义/09 RTP 打包、解析与传输.md",
+      "x": 0,
+      "y": 560,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-10",
+      "type": "file",
+      "file": "10-课程/专题讲义/10 RTCP 与质量反馈.md",
+      "x": 450,
+      "y": 560,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-11",
+      "type": "file",
+      "file": "10-课程/专题讲义/11 接收端 Jitter Buffer 与 NetEQ.md",
+      "x": 900,
+      "y": 560,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-12",
+      "type": "file",
+      "file": "10-课程/专题讲义/12 丢包恢复、带宽估计与拥塞控制.md",
+      "x": 1350,
+      "y": 560,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-13",
+      "type": "file",
+      "file": "10-课程/专题讲义/13 RTC 媒体处理与 FFmpeg.md",
+      "x": 1350,
+      "y": 740,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-14",
+      "type": "file",
+      "file": "10-课程/专题讲义/14 RTC 终端设备与生命周期.md",
+      "x": 900,
+      "y": 740,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-15",
+      "type": "file",
+      "file": "10-课程/专题讲义/15 SFU 与多人通信系统.md",
+      "x": 450,
+      "y": 740,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "topic-16",
+      "type": "file",
+      "file": "10-课程/专题讲义/16 测试、测量、排障与性能.md",
+      "x": 0,
+      "y": 740,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "practice",
+      "type": "file",
+      "file": "11-工程实验/实验目录.md",
+      "x": 0,
+      "y": 960,
+      "width": 380,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "entry",
+      "fromNode": "beginner",
+      "toNode": "browser",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "to-topic-01",
+      "fromNode": "browser",
+      "toNode": "topic-01"
+    },
+    {
+      "id": "to-topic-02",
+      "fromNode": "topic-01",
+      "toNode": "topic-02"
+    },
+    {
+      "id": "to-topic-03",
+      "fromNode": "topic-02",
+      "toNode": "topic-03"
+    },
+    {
+      "id": "to-topic-04",
+      "fromNode": "topic-03",
+      "toNode": "topic-04"
+    },
+    {
+      "id": "to-topic-05",
+      "fromNode": "topic-04",
+      "toNode": "topic-05"
+    },
+    {
+      "id": "to-topic-06",
+      "fromNode": "topic-05",
+      "toNode": "topic-06"
+    },
+    {
+      "id": "to-topic-07",
+      "fromNode": "topic-06",
+      "toNode": "topic-07"
+    },
+    {
+      "id": "to-topic-08",
+      "fromNode": "topic-07",
+      "toNode": "topic-08"
+    },
+    {
+      "id": "to-topic-09",
+      "fromNode": "topic-08",
+      "toNode": "topic-09"
+    },
+    {
+      "id": "to-topic-10",
+      "fromNode": "topic-09",
+      "toNode": "topic-10"
+    },
+    {
+      "id": "to-topic-11",
+      "fromNode": "topic-10",
+      "toNode": "topic-11"
+    },
+    {
+      "id": "to-topic-12",
+      "fromNode": "topic-11",
+      "toNode": "topic-12"
+    },
+    {
+      "id": "to-topic-13",
+      "fromNode": "topic-12",
+      "toNode": "topic-13"
+    },
+    {
+      "id": "to-topic-14",
+      "fromNode": "topic-13",
+      "toNode": "topic-14"
+    },
+    {
+      "id": "to-topic-15",
+      "fromNode": "topic-14",
+      "toNode": "topic-15"
+    },
+    {
+      "id": "to-topic-16",
+      "fromNode": "topic-15",
+      "toNode": "topic-16"
+    },
+    {
+      "id": "to-practice",
+      "fromNode": "topic-16",
+      "toNode": "practice"
+    }
+  ]
+}

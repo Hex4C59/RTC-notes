@@ -1,0 +1,72 @@
+{
+  "runtime_version": "libopus 1.6.1",
+  "sample_rate_hz": 16000,
+  "channels": 1,
+  "frame_samples": 320,
+  "frames": 100,
+  "loss_index": 12,
+  "fec_off_bytes": 5482,
+  "fec_on_bytes": 5456,
+  "lookahead_on_samples": 104,
+  "lookahead_off_samples": 104,
+  "next_packet_has_lbrr": 1,
+  "decoded_samples": [
+    32000,
+    32000,
+    32000
+  ],
+  "scope": "local codec; one missing packet; next packet available before decoding; no network or device",
+  "pkg_config_version": "1.6.1",
+  "encoder_settings": {
+    "application": "VOIP",
+    "target_bitrate_bit_s": 24000,
+    "complexity": 5,
+    "signal": "VOICE",
+    "max_bandwidth": "WIDEBAND",
+    "dtx": 0,
+    "expected_loss_percent": 20
+  },
+  "source_sha256": "21a3c76f867161763cf08562203d433b3c716cf5655b806e2f527f4592fb81cd",
+  "outputs": {
+    "input": {
+      "bytes": 64000,
+      "sha256": "bc92bebb66d0cdc055efef5f04344b539cbd5e904a4902f78b4c003ebb5b96fa"
+    },
+    "normal": {
+      "bytes": 64000,
+      "sha256": "0cbdc55aa37c66a44a612e555e0a0f2a2a2f4066caa85b98a4a463473c5272dc"
+    },
+    "plc": {
+      "bytes": 64000,
+      "sha256": "f8896313e77b34befc349feacb8c669152375e3584d985284308d7214fa325e4"
+    },
+    "fec_request": {
+      "bytes": 64000,
+      "sha256": "204d364642128a6c87dde54feb38c4854bec0addf764cfcb767c51bc0408245a"
+    }
+  },
+  "verified_date": "2026-10-13",
+  "checks": [
+    {
+      "case": "odd_pcm",
+      "returncode": 1,
+      "error": "odd PCM byte count"
+    },
+    {
+      "case": "partial_frame",
+      "returncode": 1,
+      "error": "PCM must contain complete 20 ms frames"
+    },
+    {
+      "case": "invalid_loss",
+      "returncode": 1,
+      "error": "invalid loss index"
+    },
+    {
+      "case": "ASan_UBSan_100_frames_three_paths",
+      "returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "driver_sha256": "49a4eb212c8b7875ba9f38f6d50146d67d0c94263213fd48fd08aad1b8397e12"
+}

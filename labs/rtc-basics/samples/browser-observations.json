@@ -1,0 +1,115 @@
+{
+  "scope": "browser APIs; one-page direct connection and synthetic canvas video; no physical devices",
+  "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+  "exchange": [
+    {
+      "action": "created",
+      "A": "stable",
+      "B": "stable"
+    },
+    {
+      "action": "A.createOffer completed",
+      "A": "stable",
+      "B": "stable"
+    },
+    {
+      "action": "A.setLocalDescription offer",
+      "A": "have-local-offer",
+      "B": "stable"
+    },
+    {
+      "action": "B.setRemoteDescription offer",
+      "A": "have-local-offer",
+      "B": "have-remote-offer"
+    },
+    {
+      "action": "B.createAnswer completed",
+      "A": "have-local-offer",
+      "B": "have-remote-offer"
+    },
+    {
+      "action": "B.setLocalDescription answer",
+      "A": "have-local-offer",
+      "B": "stable"
+    },
+    {
+      "action": "A.setRemoteDescription answer",
+      "A": "stable",
+      "B": "stable"
+    },
+    {
+      "action": "both closed",
+      "A": "closed",
+      "B": "closed"
+    }
+  ],
+  "collision": [
+    {
+      "action": "both have local offer",
+      "A": "have-local-offer",
+      "B": "have-local-offer"
+    },
+    {
+      "action": "A ignores colliding offer",
+      "A": "have-local-offer",
+      "B": "have-local-offer"
+    },
+    {
+      "action": "B explicitly rolls back",
+      "A": "have-local-offer",
+      "B": "stable"
+    },
+    {
+      "action": "B applies A offer",
+      "A": "have-local-offer",
+      "B": "have-remote-offer"
+    },
+    {
+      "action": "both finish chosen exchange",
+      "A": "stable",
+      "B": "stable"
+    }
+  ],
+  "errors": [
+    {
+      "case": "description_after_close",
+      "name": "InvalidStateError"
+    },
+    {
+      "case": "candidate_before_remote_description",
+      "name": "InvalidStateError"
+    }
+  ],
+  "media": {
+    "old_track_after_replace": "live",
+    "new_track_after_replace": "live",
+    "red_pixel": [
+      239,
+      1,
+      0
+    ],
+    "blue_pixel": [
+      0,
+      0,
+      247
+    ],
+    "same_receiver_track": true,
+    "ontrack_events": 1,
+    "signaling_after_replace": "stable",
+    "candidate_errors": [],
+    "frames_decoded": 2,
+    "local_track_after_pc_close": "live",
+    "local_track_after_explicit_stop": "ended",
+    "sender_pc_after_close": "closed",
+    "receiver_pc_after_close": "closed"
+  },
+  "offer_redacted": "v=0\no=- <session-id> <version> IN IP4 <address>\ns=-\nt=0 0\na=group:BUNDLE 0 1\na=extmap-allow-mixed\na=msid-semantic: WMS\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\nc=IN IP4 <address>\na=rtcp:9 IN IP4 0.0.0.0\na=ice-ufrag:<redacted>\na=ice-pwd:<redacted>\na=ice-options:trickle\na=fingerprint:sha-256 <redacted>\na=setup:actpass\na=mid:0\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\na=sendrecv\na=msid:<stream-id> <track-id>\na=rtcp-mux\na=rtcp-rsize\na=rtcp-xr:rcvr-rtt=all\na=rtpmap:111 opus/48000/2\na=rtcp-fb:111 transport-cc\na=fmtp:111 minptime=10;useinbandfec=1\na=rtpmap:63 red/48000/2\na=fmtp:63 111/111\na=rtpmap:9 G722/8000\na=rtpmap:0 PCMU/8000\na=rtpmap:8 PCMA/8000\na=rtpmap:13 CN/8000\na=rtpmap:110 telephone-event/48000\na=rtpmap:126 telephone-event/8000\nm=video 9 UDP/TLS/RTP/SAVPF 96 97 102 103 104 107 108 109 114 115 116 117 39 40 45 46 98 99 100 101 118 119 49 50 122 123 124\nc=IN IP4 <address>\na=rtcp:9 IN IP4 0.0.0.0\na=ice-ufrag:<redacted>\na=ice-pwd:<redacted>\na=ice-options:trickle\na=fingerprint:sha-256 <redacted>\na=setup:actpass\na=mid:1\na=extmap:14 urn:ietf:params:rtp-hdrext:toffset\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\na=extmap:13 urn:3gpp:video-orientation\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\na=extmap:5 http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\na=extmap:6 http://www.webrtc.org/experiments/rtp-hdrext/video-content-type\na=extmap:7 http://www.webrtc.org/experiments/rtp-hdrext/video-timing\na=extmap:8 http://www.webrtc.org/experiments/rtp-hdrext/color-space\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\na=extmap:10 urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id\na=extmap:11 urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id\na=sendrecv\na=msid:<stream-id> <track-id>\na=rtcp-mux\na=rtcp-rsize\na=rtcp-xr:rcvr-rtt=all\na=rtpmap:96 VP8/90000\na=rtcp-fb:96 goog-remb\na=rtcp-fb:96 transport-cc\na=rtcp-fb:96 ccm fir\na=rtcp-fb:96 nack\na=rtcp-fb:96 nack pli\na=rtpmap:97 rtx/90000\na=fmtp:97 apt=96\na=rtpmap:102 H264/90000\na=rtcp-fb:102 goog-remb\na=rtcp-fb:102 transport-cc\na=rtcp-fb:102 ccm fir\na=rtcp-fb:102 nack\na=rtcp-fb:102 nack pli\na=fmtp:102 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f\na=rtpmap:103 rtx/90000\na=fmtp:103 apt=102\na=rtpmap:104 H264/90000\na=rtcp-fb:104 goog-remb\na=rtcp-fb:104 transport-cc\na=rtcp-fb:104 ccm fir\na=rtcp-fb:104 nack\na=rtcp-fb:104 nack pli\na=fmtp:104 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42001f\na=rtpmap:107 rtx/90000\na=fmtp:107 apt=104\na=rtpmap:108 H264/90000\na=rtcp-fb:108 goog-remb\na=rtcp-fb:108 transport-cc\na=rtcp-fb:108 ccm fir\na=rtcp-fb:108 nack\na=rtcp-fb:108 nack pli\na=fmtp:108 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\na=rtpmap:109 rtx/90000\na=fmtp:109 apt=108\na=rtpmap:114 H264/90000\na=rtcp-fb:114 goog-remb\na=rtcp-fb:114 transport-cc\na=rtcp-fb:114 ccm fir\na=rtcp-fb:114 nack\na=rtcp-fb:114 nack pli\na=fmtp:114 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42e01f\na=rtpmap:115 rtx/90000\na=fmtp:115 apt=114\na=rtpmap:116 H264/90000\na=rtcp-fb:116 goog-remb\na=rtcp-fb:116 transport-cc\na=rtcp-fb:116 ccm fir\na=rtcp-fb:116 nack\na=rtcp-fb:116 nack pli\na=fmtp:116 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f\na=rtpmap:117 rtx/90000\na=fmtp:117 apt=116\na=rtpmap:39 H264/90000\na=rtcp-fb:39 goog-remb\na=rtcp-fb:39 transport-cc\na=rtcp-fb:39 ccm fir\na=rtcp-fb:39 nack\na=rtcp-fb:39 nack pli\na=fmtp:39 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f\na=rtpmap:40 rtx/90000\na=fmtp:40 apt=39\na=rtpmap:45 AV1/90000\na=rtcp-fb:45 goog-remb\na=rtcp-fb:45 transport-cc\na=rtcp-fb:45 ccm fir\na=rtcp-fb:45 nack\na=rtcp-fb:45 nack pli\na=fmtp:45 level-idx=5;profile=0;tier=0\na=rtpmap:46 rtx/90000\na=fmtp:46 apt=45\na=rtpmap:98 VP9/90000\na=rtcp-fb:98 goog-remb\na=rtcp-fb:98 transport-cc\na=rtcp-fb:98 ccm fir\na=rtcp-fb:98 nack\na=rtcp-fb:98 nack pli\na=fmtp:98 profile-id=0\na=rtpmap:99 rtx/90000\na=fmtp:99 apt=98\na=rtpmap:100 VP9/90000\na=rtcp-fb:100 goog-remb\na=rtcp-fb:100 transport-cc\na=rtcp-fb:100 ccm fir\na=rtcp-fb:100 nack\na=rtcp-fb:100 nack pli\na=fmtp:100 profile-id=2\na=rtpmap:101 rtx/90000\na=fmtp:101 apt=100\na=rtpmap:118 H264/90000\na=rtcp-fb:118 goog-remb\na=rtcp-fb:118 transport-cc\na=rtcp-fb:118 ccm fir\na=rtcp-fb:118 nack\na=rtcp-fb:118 nack pli\na=fmtp:118 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=64001f\na=rtpmap:119 rtx/90000\na=fmtp:119 apt=118\na=rtpmap:49 H265/90000\na=rtcp-fb:49 goog-remb\na=rtcp-fb:49 transport-cc\na=rtcp-fb:49 ccm fir\na=rtcp-fb:49 nack\na=rtcp-fb:49 nack pli\na=fmtp:49 level-id=180;profile-id=1;tier-flag=0;tx-mode=SRST\na=rtpmap:50 rtx/90000\na=fmtp:50 apt=49\na=rtpmap:122 red/90000\na=rtpmap:123 rtx/90000\na=fmtp:123 apt=122\na=rtpmap:124 ulpfec/90000",
+  "answer_redacted": "v=0\no=- <session-id> <version> IN IP4 <address>\ns=-\nt=0 0\na=group:BUNDLE 0 1\na=extmap-allow-mixed\na=msid-semantic: WMS\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\nc=IN IP4 <address>\na=rtcp:9 IN IP4 0.0.0.0\na=ice-ufrag:<redacted>\na=ice-pwd:<redacted>\na=ice-options:trickle\na=fingerprint:sha-256 <redacted>\na=setup:active\na=mid:0\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\na=recvonly\na=rtcp-mux\na=rtcp-rsize\na=rtcp-xr:rcvr-rtt=all\na=rtpmap:111 opus/48000/2\na=rtcp-fb:111 transport-cc\na=fmtp:111 minptime=10;useinbandfec=1\na=rtpmap:63 red/48000/2\na=fmtp:63 111/111\na=rtpmap:9 G722/8000\na=rtpmap:0 PCMU/8000\na=rtpmap:8 PCMA/8000\na=rtpmap:13 CN/8000\na=rtpmap:110 telephone-event/48000\na=rtpmap:126 telephone-event/8000\nm=video 9 UDP/TLS/RTP/SAVPF 96 97 102 103 104 107 108 109 114 115 116 117 39 40 45 46 98 99 100 101 118 119 49 50 122 123 124\nc=IN IP4 <address>\na=rtcp:9 IN IP4 0.0.0.0\na=ice-ufrag:<redacted>\na=ice-pwd:<redacted>\na=ice-options:trickle\na=fingerprint:sha-256 <redacted>\na=setup:active\na=mid:1\na=extmap:14 urn:ietf:params:rtp-hdrext:toffset\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\na=extmap:13 urn:3gpp:video-orientation\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\na=extmap:5 http://www.webrtc.org/experiments/rtp-hdrext/playout-delay\na=extmap:6 http://www.webrtc.org/experiments/rtp-hdrext/video-content-type\na=extmap:7 http://www.webrtc.org/experiments/rtp-hdrext/video-timing\na=extmap:8 http://www.webrtc.org/experiments/rtp-hdrext/color-space\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\na=extmap:10 urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id\na=extmap:11 urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id\na=recvonly\na=rtcp-mux\na=rtcp-rsize\na=rtcp-xr:rcvr-rtt=all\na=rtpmap:96 VP8/90000\na=rtcp-fb:96 goog-remb\na=rtcp-fb:96 transport-cc\na=rtcp-fb:96 ccm fir\na=rtcp-fb:96 nack\na=rtcp-fb:96 nack pli\na=rtpmap:97 rtx/90000\na=fmtp:97 apt=96\na=rtpmap:102 H264/90000\na=rtcp-fb:102 goog-remb\na=rtcp-fb:102 transport-cc\na=rtcp-fb:102 ccm fir\na=rtcp-fb:102 nack\na=rtcp-fb:102 nack pli\na=fmtp:102 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f\na=rtpmap:103 rtx/90000\na=fmtp:103 apt=102\na=rtpmap:104 H264/90000\na=rtcp-fb:104 goog-remb\na=rtcp-fb:104 transport-cc\na=rtcp-fb:104 ccm fir\na=rtcp-fb:104 nack\na=rtcp-fb:104 nack pli\na=fmtp:104 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42001f\na=rtpmap:107 rtx/90000\na=fmtp:107 apt=104\na=rtpmap:108 H264/90000\na=rtcp-fb:108 goog-remb\na=rtcp-fb:108 transport-cc\na=rtcp-fb:108 ccm fir\na=rtcp-fb:108 nack\na=rtcp-fb:108 nack pli\na=fmtp:108 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\na=rtpmap:109 rtx/90000\na=fmtp:109 apt=108\na=rtpmap:114 H264/90000\na=rtcp-fb:114 goog-remb\na=rtcp-fb:114 transport-cc\na=rtcp-fb:114 ccm fir\na=rtcp-fb:114 nack\na=rtcp-fb:114 nack pli\na=fmtp:114 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=42e01f\na=rtpmap:115 rtx/90000\na=fmtp:115 apt=114\na=rtpmap:116 H264/90000\na=rtcp-fb:116 goog-remb\na=rtcp-fb:116 transport-cc\na=rtcp-fb:116 ccm fir\na=rtcp-fb:116 nack\na=rtcp-fb:116 nack pli\na=fmtp:116 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=4d001f\na=rtpmap:117 rtx/90000\na=fmtp:117 apt=116\na=rtpmap:39 H264/90000\na=rtcp-fb:39 goog-remb\na=rtcp-fb:39 transport-cc\na=rtcp-fb:39 ccm fir\na=rtcp-fb:39 nack\na=rtcp-fb:39 nack pli\na=fmtp:39 level-asymmetry-allowed=1;packetization-mode=0;profile-level-id=4d001f\na=rtpmap:40 rtx/90000\na=fmtp:40 apt=39\na=rtpmap:45 AV1/90000\na=rtcp-fb:45 goog-remb\na=rtcp-fb:45 transport-cc\na=rtcp-fb:45 ccm fir\na=rtcp-fb:45 nack\na=rtcp-fb:45 nack pli\na=fmtp:45 level-idx=5;profile=0;tier=0\na=rtpmap:46 rtx/90000\na=fmtp:46 apt=45\na=rtpmap:98 VP9/90000\na=rtcp-fb:98 goog-remb\na=rtcp-fb:98 transport-cc\na=rtcp-fb:98 ccm fir\na=rtcp-fb:98 nack\na=rtcp-fb:98 nack pli\na=fmtp:98 profile-id=0\na=rtpmap:99 rtx/90000\na=fmtp:99 apt=98\na=rtpmap:100 VP9/90000\na=rtcp-fb:100 goog-remb\na=rtcp-fb:100 transport-cc\na=rtcp-fb:100 ccm fir\na=rtcp-fb:100 nack\na=rtcp-fb:100 nack pli\na=fmtp:100 profile-id=2\na=rtpmap:101 rtx/90000\na=fmtp:101 apt=100\na=rtpmap:118 H264/90000\na=rtcp-fb:118 goog-remb\na=rtcp-fb:118 transport-cc\na=rtcp-fb:118 ccm fir\na=rtcp-fb:118 nack\na=rtcp-fb:118 nack pli\na=fmtp:118 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=64001f\na=rtpmap:119 rtx/90000\na=fmtp:119 apt=118\na=rtpmap:49 H265/90000\na=rtcp-fb:49 goog-remb\na=rtcp-fb:49 transport-cc\na=rtcp-fb:49 ccm fir\na=rtcp-fb:49 nack\na=rtcp-fb:49 nack pli\na=fmtp:49 level-id=180;profile-id=1;tier-flag=0;tx-mode=SRST\na=rtpmap:50 rtx/90000\na=fmtp:50 apt=49\na=rtpmap:122 red/90000\na=rtpmap:123 rtx/90000\na=fmtp:123 apt=122\na=rtpmap:124 ulpfec/90000",
+  "cleanup": {
+    "peer_connections": 7,
+    "source_timers": 2,
+    "all_pcs_closed": true,
+    "all_source_tracks_ended": true
+  },
+  "browser_version": "155.0.8059.40"
+}

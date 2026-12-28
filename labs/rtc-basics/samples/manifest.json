@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-13",
+  "browser": "Chrome 155.0.8059.40, headless; same-page synthetic Canvas sources",
+  "python": "3.9.6",
+  "ffmpeg": "ffmpeg version 8.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "scope": "Teaching arrays; browser APIs with synthetic sources; synthetic PCM resampled by FFmpeg; synchronous lifecycle model.",
+  "sha256": {
+    "labs/rtc-basics/browser_observe.js": "2b3fad0402c2909ff77f66c4b8146a881325259c3fdf9ab9f207f858b913a115",
+    "labs/rtc-basics/index.html": "3687a00f36387870f2802549d4fa41de0c912f7aca4f5e6fbdde055e6ca0b620",
+    "labs/rtc-basics/media_layout.py": "2add3012d2d7e1c44e69526e19a2312c7121a9f79737ba7be8d6e6114d3e69a3",
+    "labs/rtc-models/lifecycle.py": "4ca4fadb1cfcd9b8d87291f26bfa63dc7a3d60965c2f8d0b0fce562c5de16d4f",
+    "labs/rtc-basics/samples/answer-redacted.sdp.txt": "fb9979fff6d05a2df05929feb0c59e815e313fcb225d04381b1d06c12874fb3f",
+    "labs/rtc-basics/samples/browser-observations.json": "94c3298b3fb414666814283b191f3e7fbfbadb744960a26359720aa7a43954f5",
+    "labs/rtc-basics/samples/lifecycle-model.json": "d0ceb8fd747e7003ffc053bd10bff49720420b515a2616d6c42a5aff1173490c",
+    "labs/rtc-basics/samples/media-layout.json": "271e63146639ac357ba0e35da448d477794e5d3494925e476036305da06c3d9c",
+    "labs/rtc-basics/samples/offer-redacted.sdp.txt": "6d45726a98d31f8a456e1fc66b594a919a3a429bc3039c79354f8631741be329",
+    "labs/rtc-basics/samples/resampling.json": "c07d406fda20d273d3e66fd95fa7d2ff9015f132fba2e3fa3626a8abd1daf107"
+  }
+}

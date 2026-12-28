@@ -1,0 +1,54 @@
+:root{color-scheme:light dark;--page:#f5f4ef;--ink:#17363c;--secondary:#4c646a;--line:#bfd0cd;--panel:#fffefa;--soft:#e2f1eb;--accent:#006b58;--bold:#00483f;--code:#143a40;--codefg:#ecfdf7;--focus:#bc5612;--round:14px}
+@media(prefers-color-scheme:dark){:root{--page:#121c21;--ink:#f2f8f7;--secondary:#b0c4c8;--line:#46605e;--panel:#19282f;--soft:#1b3a39;--accent:#86e4c7;--bold:#b9ffeb;--code:#0d292d;--codefg:#e0f5f5;--focus:#ffb07c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding:15px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:clamp(15px,4vw,46px)}
+h1{text-wrap:balance;font-size:clamp(1.65rem,3.8vw,2.4rem);line-height:1.3;margin:.18em 0 .55em;letter-spacing:-.02em}
+h2{font-size:1.12rem;line-height:1.5;margin:0}
+h3{font-size:1rem;margin:.05rem 0 .25rem;color:var(--accent)}
+a{color:var(--accent);text-underline-offset:.24em}
+p{margin:.55rem 0}
+header,footer,nav,.row,.pair{display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:.7rem;border-bottom:1px solid var(--line);font-size:.92rem}
+header span:first-of-type{font-weight:700}
+header span:last-of-type{color:var(--secondary)}
+nav{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,4fr) auto;padding:1.1rem 0;gap:.85rem;align-items:end}
+label,button,summary{font-weight:650}
+nav label{min-width:0;color:var(--secondary);font-size:.88rem}
+button,select,textarea{font:inherit;font-size:1rem;line-height:1.55;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.57rem .82rem;min-height:46px;max-width:100%}
+select{width:100%;margin-top:.25rem;font-weight:500;text-overflow:ellipsis}
+button,select,summary{cursor:pointer}
+button{font-weight:600}
+button:hover,select:hover{border-color:var(--accent);background:var(--soft)}
+button:disabled{color:var(--secondary);border-style:dashed;cursor:default}
+button.primary{color:var(--panel);background:var(--accent);border-color:var(--accent)}
+button.primary:hover{background:var(--bold)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.over,#count{color:var(--accent);font-weight:700;font-size:.9rem}
+.over{letter-spacing:.04em;margin-top:.55rem}
+.story{font-size:1.14rem;font-weight:550;max-width:48em}
+.meta,.help{font-size:.92rem;color:var(--secondary)}
+.log{background:var(--code);color:var(--codefg);border-radius:var(--round);margin:1.2rem 0;padding:1rem 1.3rem}
+.log h2{font-size:.9rem;color:#a5e2d7}
+pre{white-space:pre-wrap;font:1rem/1.9 ui-monospace,Consolas,"Microsoft YaHei",monospace;margin:.35rem 0 0;overflow-wrap:anywhere}
+.desk{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1rem,3vw,2rem);align-items:start;margin:1.5rem 0}
+#choices{display:grid;gap:.55rem;margin:.9rem 0}
+#choices button{display:flex;align-items:center;gap:.7rem;text-align:left}
+#choices button span:last-child{margin-left:auto;color:var(--accent);font-weight:500;font-size:.86rem;white-space:nowrap}
+#choices button[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+#evidence section{margin:1.1rem 0;padding:.3rem 0 .3rem .9rem;border-left:3px solid var(--accent)}
+#evidence p{margin:.25rem 0}
+.memo,.extra{border-radius:var(--round);background:var(--panel);border:1px solid var(--line);padding:clamp(14px,2.1vw,21px)}
+textarea{display:block;width:100%;resize:vertical;margin:.65rem 0}
+textarea::placeholder{color:var(--secondary)}
+.answer{border-top:1px solid var(--line);padding:1.15rem 0}
+#decisions{margin:.9rem 0}
+#decisions section{display:grid;grid-template-columns:minmax(9rem,1fr) 4fr;border-top:1px solid var(--line);padding:1rem 0;gap:.5rem}
+#decisions p{margin:0}
+#decisions section:last-child{background:var(--soft);padding:1rem;border-radius:var(--round);border:none}
+summary{color:var(--accent);padding:.35rem 0}
+footer{margin:1.3rem 0}
+@media(max-width:720px){nav{grid-template-columns:minmax(0,1fr) auto;gap:.55rem}.row{gap:.35rem}nav label:nth-child(2){grid-column:1/-1;grid-row:2}nav label:first-child{max-width:190px}.desk,#decisions section{grid-template-columns:1fr}header span:last-child{display:none}.log{padding:.85rem}.log pre{font-size:.93rem}.story{font-size:1.05rem}#decisions section{gap:.15rem}h2{font-size:1.06rem}}
+@media(max-width:366px){.row button{padding:.48rem}.pair{gap:.4rem}#choices button{gap:.4rem;padding:.55rem;font-size:.94rem}}

@@ -1,0 +1,42 @@
+{
+  "log": [
+    [
+      "begin",
+      1
+    ],
+    [
+      "stop",
+      1
+    ],
+    [
+      "begin",
+      2
+    ],
+    [
+      "reject_and_release_stale",
+      1
+    ],
+    [
+      "ready",
+      2
+    ],
+    [
+      "reject_and_release_stale",
+      2
+    ],
+    [
+      "stop",
+      2
+    ]
+  ],
+  "before_stop": {
+    "state": "running",
+    "owner": 2,
+    "stale_closed": true,
+    "duplicate_closed": true
+  },
+  "after_stop": {
+    "state": "idle",
+    "current_closed": true
+  }
+}

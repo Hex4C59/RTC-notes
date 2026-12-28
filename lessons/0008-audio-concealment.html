@@ -6,15 +6,16 @@
   <title>08 · 缺包时怎样继续输出声音</title>
   <link rel="stylesheet" href="../assets/rtc-teach.css">
   <script src="../assets/rtc-quiz.js" defer></script>
+<script src="../assets/rtc-drill.js" defer></script>
 </head>
 <body><main>
-  <p class="eyebrow">RTC 入门 · 第八课 · 约 4 分钟</p>
+  <p class="eyebrow"><a href="index.html">演示目录</a> · 课 8 · 初读约 5 分钟</p>
   <h1>播放时间到了，音频包还没到</h1>
-  <p>你在电脑上听朋友说话。上一段声音已经播完，下一段需要的包却还没收到。接收端不能无限停下来等，但也没有这段声音的完整编码数据可供正常解码。怎么办？</p>
+  <p>你在电脑上听朋友说话。上一段声音已经播完，下一段需要的包却还没收到。接收端不能无限停下来等，此时手上又没有完整的数据可以解码出下一段声音。怎么办？</p>
   <p>一种办法是参考此前已经解码的声音，<strong>估计并生成一小段替代音频</strong>，让输出尽量连贯。这叫 <strong>PLC（Packet Loss Concealment，丢包隐藏）</strong>：“隐藏”指减轻缺包造成的听感影响。它不意味着原包已经找回，也不保证替代声音与正常收到原包时解码出的声音一致。</p>
   <p>依据：<a href="https://www.rfc-editor.org/rfc/rfc6716.html#section-4.4">Opus 标准 RFC 6716 §4.4</a>。该节介绍解码侧的 PLC，以及利用先前解码信号生成替代输出的例子；具体算法可以不同。</p>
 
-  <h2>沿用上一课的播放安排</h2>
+  <h2 id="key">沿用上一课的播放安排</h2>
   <p>仍是一条音频流，每包包含连续的 20 ms 声音。以收到 300 的时刻为 0 ms；所有时刻都来自接收端同一个时钟。保持 30、50、70 ms 的播放安排，<strong>这次把 301 的到达时刻改为 90 ms</strong>。</p>
   <p>为了只看 PLC，本例忽略解码、生成替代音频和设备输出的处理耗时；缺包时没有其他及时可用的恢复数据，也不调整播放安排。真实系统要提前留出处理时间。下面是教学时序，不是默认配置或音频实测。</p>
   <table>
@@ -44,10 +45,22 @@
   <p>所以排查通话问题时，“声音没有明显中断”不能证明每个包都按时到达。接收端可能使用过替代音频。后面做实验时，我们会同时观察收到的包和实际输出的音频。</p>
 
   <h2>用自己的话解释</h2>
-  <p><strong>有人说：“使用 PLC 后声音没中断，说明 301 的原始声音已经恢复了。”你同意吗？50–70 ms 的声音实际来自哪里？</strong>把理由发回对话；不清楚的地方也可以直接问。</p>
-  <nav>
-    <p><a href="0009-retransmission-deadline.html">下一课：重传能否赶上播放</a></p>
-    <a href="0007-receive-buffer.html">上一课：接收端缓冲</a> · <a href="../reference/0007-audio-concealment.html">本课速查卡</a> · <a href="../07-客户端/NetEQ.md">原笔记：NetEQ</a>
-    <p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc6716.html#section-4.4">RFC 6716 §4.4</a>，先理解 PLC 是解码侧功能、具体实现可以不同；本次不要求学习其中的信号处理算法。原笔记 NetEQ 也只先看“典型输出动作”中的 PLC 一行。</p>
-  </nav>
+  <p><strong>有人说：“使用 PLC 后声音没中断，说明 301 的原始声音已经恢复了。”你同意吗？50–70 ms 的声音实际来自哪里？</strong></p>
+
+
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/08%20%E7%BC%BA%E5%8C%85%E6%97%B6%E7%9A%84%20PLC%20%E6%9B%BF%E4%BB%A3%E8%BE%93%E5%87%BA.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>PLC 在缺少原始声音的播放时段生成替代输出，尽量保持连续；它主要依据已有音频及解码状态，不等于收到或逐字节还原缺失包。例子中替代的是 50—70 ms 的那一段。</p></details>
+<section hidden class="change-case" data-change="8" id="try-another">
+  <h2>换一个条件再试</h2>
+  <p data-question></p>
+  <label for="choice"></label>
+  <div class="change-actions">
+    <select id="choice"></select>
+    <button type="button">想好后核对</button>
+  </div>
+  <output for="choice" aria-live="polite"></output>
+  <p class="read-again">换一项会收起答案。答错时回看<a href="#key">沿用上一课的播放安排</a>。</p>
+</section>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0007-audio-concealment.html">本课速查卡</a> · <a href="../07-客户端/NetEQ.md">原笔记：NetEQ</a>
+<p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc6716.html#section-4.4">RFC 6716 §4.4</a>，先理解 PLC 是解码侧功能、具体实现可以不同；本次不要求学习其中的信号处理算法。原笔记 NetEQ 也只先看“典型输出动作”中的 PLC 一行。</p></aside>
+<nav><a href="index.html">自学课程目录</a> · <a href="0007-receive-buffer.html">上一课</a> · <a href="0009-retransmission-deadline.html">下一课</a></nav></section>
 </main></body></html>
