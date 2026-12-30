@@ -490,6 +490,34 @@ function renderStage(frame) {
     scroller.appendChild(grid);
     wrap.appendChild(scroller);
     box.appendChild(wrap);
+
+    // 超出可视宽度的长数组：自动横向滚动跟随当前指针与中点格
+    if (grid.scrollWidth > scroller.clientWidth + 2) {
+      const focusIdxs = r.pointers
+        .map(p => Math.min(n - 1, Math.max(0, p.idx)))
+        .filter(i => Number.isFinite(i));
+      r.cells.forEach((c, idx) => {
+        const cls = String(c.cls || "").split(/\s+/);
+        if (cls.includes("compare")) focusIdxs.push(idx);
+      });
+      if (focusIdxs.length) {
+        const lo = Math.min(...focusIdxs);
+        const hi = Math.max(...focusIdxs);
+        const colLeft = i => i * (cellW + gap);
+        const spanLeft = colLeft(lo);
+        const spanRight = colLeft(hi) + cellW;
+        const viewW = scroller.clientWidth;
+        const pad = 36;
+        let target = (colLeft(focusIdxs[0])) - pad;
+        if (spanRight - spanLeft + pad * 2 > viewW) {
+          target = (spanLeft + spanRight) / 2 - viewW / 2;
+        } else if (spanRight + pad > scroller.scrollLeft + viewW) {
+          target = spanRight + pad - viewW;
+        }
+        const maxScroll = grid.scrollWidth - viewW;
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+      }
+    }
   });
   const cap = document.createElement("div");
   cap.className = "caption";

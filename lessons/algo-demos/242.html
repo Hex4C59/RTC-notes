@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力扣 242 有效的字母异位词（计数表） · 动画演示</title>
+<style>
+  :root {
+    --page-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --stage-bg: #fafbfc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --cell-bg: #ffffff;
+    --cell-border: #d1d5db;
+    --code-bg: #f3f4f6;
+    --code-text: #1f2937;
+    --code-ln: #9ca3af;
+    --code-hl: #dbeafe;
+    --btn-bg: #ffffff;
+    --btn-hover: #f3f4f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark {
+    --page-bg: #0b1120;
+    --card-bg: #0f172a;
+    --stage-bg: #131c31;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263349;
+    --cell-bg: #1e293b;
+    --cell-border: #334155;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-ln: #64748b;
+    --code-hl: rgba(37, 99, 235, 0.32);
+    --btn-bg: #1e293b;
+    --btn-hover: #27354d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.standalone { background: var(--page-bg); padding: 20px 14px; }
+  body.standalone .demo-card { max-width: 940px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .demo-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; }
+  .demo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .demo-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .demo-open { font-size: 12px; color: var(--muted); text-decoration: none; display: none; }
+  body.standalone .demo-open { display: inline; color: var(--accent); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .ctrl-label { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  button.pill { appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; font-family: inherit; }
+  button.pill:hover { background: var(--btn-hover); }
+  button.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  input.custom-input { border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .custom-err { color: #dc2626; font-size: 12px; width: 100%; }
+
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 2px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+  .vars-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .var-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(37,99,235,0.08); color: var(--text); border: 1px solid rgba(37,99,235,0.18); padding: 2px 8px; border-radius: 6px; }
+  .var-chip b { color: var(--accent); font-weight: 600; }
+
+  .stage-box { background: var(--stage-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px 14px; }
+  .row-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row-wrap:last-of-type { margin-bottom: 0; }
+  .row-label { width: 54px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+  .grid-scroll { overflow-x: auto; padding: 10px 6px 8px 4px; flex: 1; min-width: 0; }
+  .cells-grid { display: grid; grid-template-rows: auto minmax(var(--cell-h, 50px), auto) 18px auto; row-gap: 3px; column-gap: var(--cell-gap, 10px); align-items: center; margin: 0 auto; width: max-content; }
+  .cell { grid-row: 2; min-height: var(--cell-h, 50px); border-radius: 10px; border: 1.5px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; font-size: var(--cell-font, 20px); font-weight: 600; position: relative; color: var(--text); transition: border-color .15s, background .15s; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cell .space-mark { color: var(--muted); font-weight: 400; font-size: var(--cell-font, 20px); }
+  .cell-idx { grid-row: 3; text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ptr-slot { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; flex-wrap: wrap; }
+  .ptr-slot.top { grid-row: 1; }
+  .ptr-slot.bottom { grid-row: 4; }
+
+  .st-answer { background: #ecfdf5 !important; border-color: #34d399 !important; color: #065f46 !important; }
+  html.dark .st-answer { background: rgba(16,185,129,0.14) !important; border-color: rgba(16,185,129,0.5) !important; color: #6ee7b7 !important; }
+  .st-active { border-color: #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #eff6ff !important; }
+  html.dark .st-active { background: rgba(37,99,235,0.18) !important; }
+  .st-compare { background: #fff7ed !important; border-color: #fb923c !important; }
+  html.dark .st-compare { background: rgba(251,146,60,0.16) !important; }
+  .st-written { background: #fef9c3 !important; border-color: #eab308 !important; }
+  html.dark .st-written { background: rgba(234,179,8,0.2) !important; }
+  .st-dim { opacity: 0.52; background: transparent !important; }
+  .st-placeholder { border-style: dashed !important; color: var(--muted) !important; background: transparent !important; font-weight: 400 !important; }
+  .st-warn { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  html.dark .st-warn { background: rgba(239,68,68,0.16) !important; color: #fca5a5 !important; }
+
+  .cell-ring { position: absolute; inset: -5px; border-radius: 13px; pointer-events: none; border: 2px dashed #10b981; }
+  .box-overlay { grid-row: 2; pointer-events: none; border-radius: 13px; margin: -7px -4px; position: relative; align-self: stretch; }
+  .box-label { position: absolute; top: -10px; left: 8px; font-size: 10px; background: var(--card-bg); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+  .ptr-badge { color: #fff; font-size: var(--ptr-font, 11px); font-weight: 600; padding: 2px 6px; border-radius: 5px; position: relative; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  .ptr-badge.top::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: inherit; }
+  .ptr-badge.bottom::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-bottom-color: inherit; }
+
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; min-height: 20px; line-height: 1.55; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .code-panel { position: relative; background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 20px; color: var(--code-text); max-height: 340px; }
+  .code-line { display: flex; white-space: pre; padding: 0 10px 0 0; border-left: 3px solid transparent; }
+  .code-line.hl { background: var(--code-hl); border-left-color: var(--accent); }
+  .code-line .ln { width: 28px; flex: none; text-align: right; padding-right: 10px; color: var(--code-ln); user-select: none; }
+  .explain-panel { border: 1px solid var(--border); border-left: 4px solid #2563eb; border-radius: 10px; padding: 13px 15px; font-size: 13.5px; line-height: 1.65; background: var(--card-bg); }
+  .explain-panel.tone-success { border-left-color: #16a34a; }
+  .explain-panel.tone-warn { border-left-color: #ea580c; }
+  .explain-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .explain-text { color: var(--text); opacity: 0.88; }
+  .explain-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px; }
+
+  .playback-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .playback-bar button.pill { padding: 7px 14px; }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; min-width: 84px; }
+  button.pill.primary:hover { background: var(--accent-hover); }
+  .step-counter { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 56px; }
+</style>
+</head>
+<body>
+<div class="demo-card">
+  <div class="demo-header">
+    <h2 class="demo-title" id="demoTitle"></h2>
+    <a class="demo-open" id="demoOpenLink" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <div class="ctrl-row" id="modeRow" style="display:none"></div>
+  <div class="ctrl-row" id="caseRow"></div>
+  <div class="legend-bar" id="legendBar"></div>
+  <div class="stage-box" id="stageBox"></div>
+  <div class="detail-grid">
+    <div class="code-panel" id="codePanel"></div>
+    <div class="explain-panel" id="explainPanel"></div>
+  </div>
+  <div class="playback-bar">
+    <button class="pill" id="btnReset" title="回到第 1 步">⏮ 重置</button>
+    <button class="pill" id="btnPrev">◀ 上一步</button>
+    <button class="pill primary" id="btnPlay">⏸ 暂停</button>
+    <button class="pill" id="btnNext">下一步 ▶</button>
+    <button class="pill" id="btnSpeed" title="切换播放速度">速度: 1x</button>
+    <span class="step-counter" id="stepCounter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"id": "242", "title": "力扣 242 有效的字母异位词（计数表）", "inputLabel": "选字符串对：", "modeLabel": "写法对比：", "customPlaceholder": "格式: s | t（小写字母），如 aab | abb", "modes": [{"key": "main", "label": "与提交版一致（计数加 1 / 扣减）", "code": "#include <string>\n#include <array>\n\nclass Solution {\npublic:\n    bool isAnagram(std::string s, std::string t) {\n\n        if (s.size() != t.size()) return false;\n        std::array<int, 26> remaining{};\n        for (char letter : s) {\n            ++remaining[letter - 'a'];\n        }\n        for (char letter : t) {\n            int index = letter - 'a';\n            --remaining[index];\n            if (remaining[index] < 0) return false;\n        }\n        return true;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "当前正在读的字符位置"}, {"type": "fill", "color": "orange", "text": "本轮要处理的字符 / 正在改动的计数格"}, {"type": "fill", "color": "green", "text": "已处理完的字符或已清零的计数格"}]}, {"key": "buggy", "label": "常见错法：只记字母集合 true/false", "code": "#include <string>\n#include <array>\n\nclass Solution {\npublic:\n    bool isAnagram(std::string s, std::string t) {\n        if (s.size() != t.size()) return false;\n        std::array<bool, 26> seen{};\n        for (char letter : s) {\n            seen[letter - 'a'] = true; // 错法：只记“见过”，不记次数\n        }\n        for (char letter : t) {\n            int index = letter - 'a';\n            if (!seen[index]) return false; // 只看字母在不在，不管用没用完\n        }\n        return true;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "当前正在读的字符位置"}, {"type": "fill", "color": "orange", "text": "本轮检查的字母（只看 ✓ 是否存在）"}, {"type": "fill", "color": "green", "text": "seen 表里标记为 true（✓）的字母"}]}], "defaultMode": "main", "cases": [{"label": "示例1 anagram/nagaram", "input": {"s": "anagram", "t": "nagaram"}}, {"label": "示例2 rat/car", "input": {"s": "rat", "t": "car"}}, {"label": "手算例 aab/aba", "input": {"s": "aab", "t": "aba"}}, {"label": "错法典型 aab/abb", "input": {"s": "aab", "t": "abb"}}, {"label": "长度不同 ab/a", "input": {"s": "ab", "t": "a"}}], "precomputed": {"main": [[{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 7}, {"name": "t 长度", "value": 7}], "caption": "s 长度 = 7，t 长度 = 7；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 7，|t| = 7，两者相等，继续往下建计数表。\n第三行 `字母:数字` 表示这个字母当前还剩多少个可分配（例如 `a:2` 就是字母 a 还剩 2 个）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'a'，把 'a' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='n'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "n:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'n'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[1] = 'n'，把 'n' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'n'", "text": "letter = 'n'，对应字母表下标 13（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'n' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 2}], "caption": "读到 s[2] = 'a'，把 'a' 的剩余计数从 1 加 1 到 2", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 2 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "s[3]='g'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "g:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'g'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[3] = 'g'，把 'g' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'g'", "text": "letter = 'g'，对应字母表下标 6（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'g' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "compare", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "s[4]='r'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:1", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'r'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[4] = 'r'，把 'r' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'r'", "text": "letter = 'r'，对应字母表下标 17（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'r' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "s[5]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 3, "text": "a:3", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 3}], "caption": "读到 s[5] = 'a'，把 'a' 的剩余计数从 2 加 1 到 3", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 3 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "s[6]='m'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:3", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:1", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'m'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[6] = 'm'，把 'm' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'm'", "text": "letter = 'm'，对应字母表下标 12（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'm' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "compare", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='n'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:3", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'n'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[0] = 'n'：计数 1 − 1 = 0", "title": "扣减 'n'：还剩 0", "text": "执行 --remaining[index]，'n' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "t[1]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "扣前", "value": 3}, {"name": "扣后", "value": 2}], "caption": "取走 t[1] = 'a'：计数 3 − 1 = 2", "title": "扣减 'a'：还剩 2", "text": "执行 --remaining[index]，'a' 从 3 减到 2。数量不为负，继续取下一个。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "t[2]='g'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'g'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[2] = 'g'：计数 1 − 1 = 0", "title": "扣减 'g'：还剩 0", "text": "执行 --remaining[index]，'g' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "t[3]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "扣前", "value": 2}, {"name": "扣后", "value": 1}], "caption": "取走 t[3] = 'a'：计数 2 − 1 = 1", "title": "扣减 'a'：还剩 1", "text": "执行 --remaining[index]，'a' 从 2 减到 1。数量不为负，继续取下一个。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "t[4]='r'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'r'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[4] = 'r'：计数 1 − 1 = 0", "title": "扣减 'r'：还剩 0", "text": "执行 --remaining[index]，'r' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "t[5]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[5] = 'a'：计数 1 − 1 = 0", "title": "扣减 'a'：还剩 0", "text": "执行 --remaining[index]，'a' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "t[6]='m'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'m'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[6] = 'm'：计数 1 − 1 = 0", "title": "扣减 'm'：还剩 0", "text": "执行 --remaining[index]，'m' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "answer", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "answer", "ring": "", "v": 0, "text": "g:0", "hideIndex": true}, {"cls": "answer", "ring": "", "v": 0, "text": "m:0", "hideIndex": true}, {"cls": "answer", "ring": "", "v": 0, "text": "n:0", "hideIndex": true}, {"cls": "answer", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [18], "vars": [{"name": "结果", "value": true}], "caption": "两串一样长，每格计数都没变负，所有字母恰好全部清零", "title": "全部取完且无短缺：返回 true", "text": "两串长度相等，而计数表从头到尾没出现过负数，说明每个字母取走的次数都不超过 s 里的次数。又因为总数相等，每格剩余之和是 0，非负数之和为 0 只能每格都是 0。两串字母及出现次数完全一致，返回 true。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "t"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "t:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 3}, {"name": "t 长度", "value": 3}], "caption": "s 长度 = 3，t 长度 = 3；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 3，|t| = 3，两者相等，继续往下建计数表。\n第三行 `字母:数字` 表示这个字母当前还剩多少个可分配（例如 `a:2` 就是字母 a 还剩 2 个）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "t"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='r'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:0", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "t:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'r'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'r'，把 'r' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'r'", "text": "letter = 'r'，对应字母表下标 17（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'r' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "t"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "t:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[1] = 'a'，把 'a' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "t"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='t'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "t:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'t'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[2] = 't'，把 't' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 't'", "text": "letter = 't'，对应字母表下标 19（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 't' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "t"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "warn", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='c'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "warn", "ring": "", "v": -1, "text": "c:-1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "t:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15, 16], "vars": [{"name": "letter", "value": "'c'"}, {"name": "扣前", "value": 0}, {"name": "扣后", "value": -1}], "caption": "取走 t[0] = 'c'：计数 0 − 1 = -1（小于 0，欠账了！）", "title": "'c' 不够用了（扣成 -1）：返回 false", "text": "取之前 remaining 里 'c' 只剩 0 个，t 这次仍要拿走一个，执行 --remaining 后变成 -1。负数说明 t 需要的 'c' 比 s 提供的多，第 16 行立即 return false。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 3}, {"name": "t 长度", "value": 3}], "caption": "s 长度 = 3，t 长度 = 3；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 3，|t| = 3，两者相等，继续往下建计数表。\n第三行 `字母:数字` 表示这个字母当前还剩多少个可分配（例如 `a:2` 就是字母 a 还剩 2 个）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'a'，把 'a' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 2}], "caption": "读到 s[1] = 'a'，把 'a' 的剩余计数从 1 加 1 到 2", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 2 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='b'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'b'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[2] = 'b'，把 'b' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'b'", "text": "letter = 'b'，对应字母表下标 1（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'b' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "扣前", "value": 2}, {"name": "扣后", "value": 1}], "caption": "取走 t[0] = 'a'：计数 2 − 1 = 1", "title": "扣减 'a'：还剩 1", "text": "执行 --remaining[index]，'a' 从 2 减到 1。数量不为负，继续取下一个。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "t[1]='b'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'b'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[1] = 'b'：计数 1 − 1 = 0", "title": "扣减 'b'：还剩 0", "text": "执行 --remaining[index]，'b' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "a"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "t[2]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[2] = 'a'：计数 1 − 1 = 0", "title": "扣减 'a'：还剩 0", "text": "执行 --remaining[index]，'a' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "answer", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "answer", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [18], "vars": [{"name": "结果", "value": true}], "caption": "两串一样长，每格计数都没变负，所有字母恰好全部清零", "title": "全部取完且无短缺：返回 true", "text": "两串长度相等，而计数表从头到尾没出现过负数，说明每个字母取走的次数都不超过 s 里的次数。又因为总数相等，每格剩余之和是 0，非负数之和为 0 只能每格都是 0。两串字母及出现次数完全一致，返回 true。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 3}, {"name": "t 长度", "value": 3}], "caption": "s 长度 = 3，t 长度 = 3；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 3，|t| = 3，两者相等，继续往下建计数表。\n第三行 `字母:数字` 表示这个字母当前还剩多少个可分配（例如 `a:2` 就是字母 a 还剩 2 个）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'a'，把 'a' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 2}], "caption": "读到 s[1] = 'a'，把 'a' 的剩余计数从 1 加 1 到 2", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'a' 累计收到 2 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='b'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:2", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'b'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[2] = 'b'，把 'b' 的剩余计数从 0 加 1 到 1", "title": "第一轮：收到字母 'b'", "text": "letter = 'b'，对应字母表下标 1（a 是 0）。执行 `++remaining[index]`，把计数加 1。现在 'b' 累计收到 1 次。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "扣前", "value": 2}, {"name": "扣后", "value": 1}], "caption": "取走 t[0] = 'a'：计数 2 − 1 = 1", "title": "扣减 'a'：还剩 1", "text": "执行 --remaining[index]，'a' 从 2 减到 1。数量不为负，继续取下一个。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "t[1]='b'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [14, 15], "vars": [{"name": "letter", "value": "'b'"}, {"name": "扣前", "value": 1}, {"name": "扣后", "value": 0}], "caption": "取走 t[1] = 'b'：计数 1 − 1 = 0", "title": "扣减 'b'：还剩 0", "text": "执行 --remaining[index]，'b' 从 1 减到 0。刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "warn", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "t[2]='b'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:1", "hideIndex": true}, {"cls": "warn", "ring": "", "v": -1, "text": "b:-1", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15, 16], "vars": [{"name": "letter", "value": "'b'"}, {"name": "扣前", "value": 0}, {"name": "扣后", "value": -1}], "caption": "取走 t[2] = 'b'：计数 0 − 1 = -1（小于 0，欠账了！）", "title": "'b' 不够用了（扣成 -1）：返回 false", "text": "取之前 remaining 里 'b' 只剩 0 个，t 这次仍要拿走一个，执行 --remaining 后变成 -1。负数说明 t 需要的 'b' 比 s 提供的多，第 16 行立即 return false。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 2}, {"name": "t 长度", "value": 1}], "caption": "s 长度 = 2，t 长度 = 1；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 2，|t| = 1，两者不相等，不可能互为字母异位词。\n第三行 `字母:数字` 表示这个字母当前还剩多少个可分配（例如 `a:2` 就是字母 a 还剩 2 个）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:0", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:0", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "返回", "value": false}], "caption": "s.size() = 2 ≠ t.size() = 1，直接短路返回", "title": "长度不同（2 vs 1）：返回 false", "text": "第 8 行 `if (s.size() != t.size()) return false;` 条件成立，直接结束，后面的循环一次都不用跑。", "tone": "success"}]], "buggy": [[{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 7}, {"name": "t 长度", "value": 7}], "caption": "s 长度 = 7，t 长度 = 7；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 7，|t| = 7，两者相等，继续往下建计数表。\n第三行 `字母:✓` 表示这个字母在 s 里出现过（true），`字母:—` 表示没出现过（false）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "n:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='n'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'n'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[1] = 'n'，把 seen 中 'n' 标成 ✓", "title": "第一轮：收到字母 'n'", "text": "letter = 'n'，对应字母表下标 13（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "g:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 2}], "caption": "读到 s[2] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "s[3]='g'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'g'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[3] = 'g'，把 seen 中 'g' 标成 ✓", "title": "第一轮：收到字母 'g'", "text": "letter = 'g'，对应字母表下标 6（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "compare", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "s[4]='r'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'r'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[4] = 'r'，把 seen 中 'r' 标成 ✓", "title": "第一轮：收到字母 'r'", "text": "letter = 'r'，对应字母表下标 17（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "s[5]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "m:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 3}], "caption": "读到 s[5] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "s[6]='m'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'m'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[6] = 'm'，把 seen 中 'm' 标成 ✓", "title": "第一轮：收到字母 'm'", "text": "letter = 'm'，对应字母表下标 12（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "compare", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='n'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'n'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[0] = 'n' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'n' 见过，放行", "text": "错法只看 seen 表里有没有 'n' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "t[1]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[1] = 'a' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'a' 见过，放行", "text": "错法只看 seen 表里有没有 'a' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "g"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "t[2]='g'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'g'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[2] = 'g' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'g' 见过，放行", "text": "错法只看 seen 表里有没有 'g' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "t[3]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[3] = 'a' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'a' 见过，放行", "text": "错法只看 seen 表里有没有 'a' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "t[4]='r'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'r'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[4] = 'r' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'r' 见过，放行", "text": "错法只看 seen 表里有没有 'r' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "t[5]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[5] = 'a' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'a' 见过，放行", "text": "错法只看 seen 表里有没有 'a' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "m"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "t[6]='m'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'m'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[6] = 'm' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'm' 见过，放行", "text": "错法只看 seen 表里有没有 'm' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "g"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "m"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 3, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "g:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "m:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "n:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [17], "vars": [{"name": "结果", "value": true}], "caption": "这组输入里错法碰巧也得到了 true", "title": "返回 true（本例碰巧答对，但逻辑仍有漏洞）", "text": "这组输入里 t 需要的字母确实都在 s 里且次数也够，错法碰巧答对。切到「aab | abb」预设就能看到它把次数不够的字母也放过去。", "tone": "info"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "t"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "r:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "t:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 3}, {"name": "t 长度", "value": 3}], "caption": "s 长度 = 3，t 长度 = 3；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 3，|t| = 3，两者相等，继续往下建计数表。\n第三行 `字母:✓` 表示这个字母在 s 里出现过（true），`字母:—` 表示没出现过（false）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "t"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='r'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:—", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "t:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'r'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'r'，把 seen 中 'r' 标成 ✓", "title": "第一轮：收到字母 'r'", "text": "letter = 'r'，对应字母表下标 17（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "t"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "t:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[1] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "t"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='t'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "c:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "t:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'t'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[2] = 't'，把 seen 中 't' 标成 ✓", "title": "第一轮：收到字母 't'", "text": "letter = 't'，对应字母表下标 19（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "r"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "t"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "warn", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "r"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='c'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "warn", "ring": "", "v": 0, "text": "c:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "r:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "t:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'c'"}, {"name": "seen值", "value": false}], "caption": "错法检查 t[0] = 'c' 在 seen 表里是否为 ✓ → false（不在，返回 false）", "title": "错法发现 'c' 没见过：返回 false", "text": "'c' 不在 seen 表里，返回 false。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 3}, {"name": "t 长度", "value": 3}], "caption": "s 长度 = 3，t 长度 = 3；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 3，|t| = 3，两者相等，继续往下建计数表。\n第三行 `字母:✓` 表示这个字母在 s 里出现过（true），`字母:—` 表示没出现过（false）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 2}], "caption": "读到 s[1] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='b'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'b'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[2] = 'b'，把 seen 中 'b' 标成 ✓", "title": "第一轮：收到字母 'b'", "text": "letter = 'b'，对应字母表下标 1（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[0] = 'a' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'a' 见过，放行", "text": "错法只看 seen 表里有没有 'a' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "t[1]='b'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'b'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[1] = 'b' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'b' 见过，放行", "text": "错法只看 seen 表里有没有 'b' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "a"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "t[2]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[2] = 'a' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'a' 见过，放行", "text": "错法只看 seen 表里有没有 'a' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [17], "vars": [{"name": "结果", "value": true}], "caption": "这组输入里错法碰巧也得到了 true", "title": "返回 true（本例碰巧答对，但逻辑仍有漏洞）", "text": "这组输入里 t 需要的字母确实都在 s 里且次数也够，错法碰巧答对。切到「aab | abb」预设就能看到它把次数不够的字母也放过去。", "tone": "info"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 3}, {"name": "t 长度", "value": 3}], "caption": "s 长度 = 3，t 长度 = 3；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 3，|t| = 3，两者相等，继续往下建计数表。\n第三行 `字母:✓` 表示这个字母在 s 里出现过（true），`字母:—` 表示没出现过（false）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "s[0]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 1, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[0] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "s[1]='a'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'a'"}, {"name": "剩余数量", "value": 2}], "caption": "读到 s[1] = 'a'，把 seen 中 'a' 标成 ✓", "title": "第一轮：收到字母 'a'", "text": "letter = 'a'，对应字母表下标 0（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "s[2]='b'"}], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [11], "vars": [{"name": "letter", "value": "'b'"}, {"name": "剩余数量", "value": 1}], "caption": "读到 s[2] = 'b'，把 seen 中 'b' 标成 ✓", "title": "第一轮：收到字母 'b'", "text": "letter = 'b'，对应字母表下标 1（a 是 0）。错法执行 `seen[index] = true`，只记它出现过，之前已经是 ✓ 也不会累加。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "t[0]='a'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "compare", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'a'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[0] = 'a' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'a' 见过，放行", "text": "错法只看 seen 表里有没有 'a' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "t[1]='b'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'b'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[1] = 'b' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'b' 见过，放行", "text": "错法只看 seen 表里有没有 'b' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "b"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "t[2]='b'"}], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "compare", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "letter", "value": "'b'"}, {"name": "seen值", "value": true}], "caption": "错法检查 t[2] = 'b' 在 seen 表里是否为 ✓ → true（在，就放行）", "title": "错法认为 'b' 见过，放行", "text": "错法只看 seen 表里有没有 'b' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 2, "text": "a:✓", "hideIndex": true}, {"cls": "", "ring": "", "v": 1, "text": "b:✓", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [17], "vars": [{"name": "错法结果", "value": true}, {"name": "正确答案", "value": false}], "caption": "布尔表只记“出现过”，丢掉了字母出现次数", "title": "错法结果：返回 true，正确答案应为 false", "text": "s = \"aab\"、t = \"abb\" 长度虽相同，但 t 把某个字母多拿了一次。具体缺的是：'b' 缺 1 个。错法用布尔值 seen 记“有没有”，把数量短缺漏掉了。", "tone": "warn"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "s 长度", "value": 2}, {"name": "t 长度", "value": 1}], "caption": "s 长度 = 2，t 长度 = 1；先检查长度是否相等", "title": "第 0 步：先比较两串长度", "text": "重排字母不会改变字符个数。当前 |s| = 2，|t| = 1，两者不相等，不可能互为字母异位词。\n第三行 `字母:✓` 表示这个字母在 s 里出现过（true），`字母:—` 表示没出现过（false）。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}, {"label": "t", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "计数", "cells": [{"cls": "", "ring": "", "v": 0, "text": "a:—", "hideIndex": true}, {"cls": "", "ring": "", "v": 0, "text": "b:—", "hideIndex": true}], "pointers": [], "boxes": []}], "lines": [8], "vars": [{"name": "返回", "value": false}], "caption": "s.size() = 2 ≠ t.size() = 1，直接短路返回", "title": "长度不同（2 vs 1）：返回 false", "text": "第 8 行 `if (s.size() != t.size()) return false;` 条件成立，直接结束，后面的循环一次都不用跑。", "tone": "success"}]]}};
+const GENERATE_FRAMES = new Function("input", "modeKey", "const s = String(input.s);\nconst t = String(input.t);\nconst buggy = modeKey === 'buggy';\nconst L = (m, b) => buggy ? b : m;\nconst isLetter = ch => /^[a-z]$/.test(ch);\n\n// 计算正确答案（用于错法末帧对照）\nconst correctAnagram = () => {\n  if (s.length !== t.length) return false;\n  const cnt = {};\n  for (const c of s) cnt[c] = (cnt[c] || 0) + 1;\n  for (const c of t) {\n    if (!cnt[c]) return false;\n    cnt[c]--;\n  }\n  return true;\n};\nconst correctAns = correctAnagram();\n\n// 只展示两串里实际出现的字母，避免 26 列格子太宽溢出\nconst activeLetters = Array.from(new Set((s + t).split(''))).sort();\nconst lIdx = (ch) => Math.max(0, activeLetters.indexOf(ch));\nconst count = {};\nactiveLetters.forEach(ch => { count[ch] = 0; });\nconst seen = {};\nactiveLetters.forEach(ch => { seen[ch] = false; });\n\nconst rowsView = (opts) => {\n  const sIdx = opts.sIdx;\n  const tIdx = opts.tIdx;\n  const hotLetter = opts.hotLetter || null;\n  const badLetter = opts.badLetter || null;\n  const allDone = !!opts.allDone;\n\n  const sCells = s.split('').map((c, i) => {\n    let cls = '';\n    if (allDone) cls = 'dim';\n    else if (tIdx !== undefined && tIdx !== null) cls = 'dim'; // 进入第二轮后 s 已全部加完\n    else if (sIdx !== undefined && sIdx !== null) {\n      if (i < sIdx) cls = 'dim';\n      if (i === sIdx) cls = 'compare';\n    }\n    return { v: c, cls: cls };\n  });\n  const sPtr = (sIdx !== undefined && sIdx !== null)\n    ? [{ idx: sIdx, label: `s[${sIdx}]='${s[sIdx]}'`, pos: 'top', color: 'blue' }] : [];\n\n  const tCells = t.split('').map((c, i) => {\n    let cls = '';\n    if (allDone) cls = 'dim';\n    else if (tIdx !== undefined && tIdx !== null) {\n      if (i < tIdx) cls = 'dim';\n      if (i === tIdx) cls = (opts.badT ? 'warn' : 'compare');\n    }\n    return { v: c, cls: cls };\n  });\n  const tPtr = (tIdx !== undefined && tIdx !== null)\n    ? [{ idx: tIdx, label: `t[${tIdx}]='${t[tIdx]}'`, pos: 'top', color: 'blue' }] : [];\n\n  const cntCells = activeLetters.map(ch => {\n    const val = buggy ? (seen[ch] ? '✓' : '—') : count[ch];\n    let cls = '';\n    if (allDone && !buggy && count[ch] === 0) cls = 'answer';\n    if (ch === badLetter) cls = 'warn';\n    else if (ch === hotLetter) cls = cls === 'answer' ? 'answer compare' : 'compare';\n    return {\n      v: count[ch],\n      text: `${ch}:${val}`,\n      cls: cls,\n      hideIndex: true\n    };\n  });\n\n  return [\n    { label: 's', cells: sCells, pointers: sPtr, boxes: [] },\n    { label: 't', cells: tCells, pointers: tPtr, boxes: [] },\n    { label: '计数', cells: cntCells, pointers: [], boxes: [] }\n  ];\n};\n\nconst tableTip = buggy\n  ? '第三行 `字母:✓` 表示这个字母在 s 里出现过（true），`字母:—` 表示没出现过（false）。'\n  : '第三行 `字母:数字` 表示这个字母当前还剩多少个可分配（例如 `a:2` 就是字母 a 还剩 2 个）。';\n\nconst frames = [];\n\nframes.push({\n  rows: rowsView({}),\n  line: L(8, 8),\n  vars: { 's 长度': s.length, 't 长度': t.length },\n  caption: `s 长度 = ${s.length}，t 长度 = ${t.length}；先检查长度是否相等`,\n  title: '第 0 步：先比较两串长度',\n  text: `重排字母不会改变字符个数。当前 |s| = ${s.length}，|t| = ${t.length}，两者` + (s.length === t.length ? '相等，继续往下建计数表。' : '不相等，不可能互为字母异位词。') + '\\n' + tableTip\n});\n\nif (s.length !== t.length) {\n  frames.push({\n    rows: rowsView({}),\n    line: L(8, 8),\n    vars: { 返回: false },\n    caption: `s.size() = ${s.length} ≠ t.size() = ${t.length}，直接短路返回`,\n    title: `长度不同（${s.length} vs ${t.length}）：返回 false`,\n    text: '第 8 行 `if (s.size() != t.size()) return false;` 条件成立，直接结束，后面的循环一次都不用跑。',\n    tone: 'success'\n  });\n  return frames;\n}\n\n// 第一阶段：把 s 的字母放进表里\nfor (let i = 0; i < s.length; i++) {\n  const ch = s[i];\n  const prev = count[ch];\n  count[ch]++;\n  seen[ch] = true;\n  frames.push({\n    rows: rowsView({ sIdx: i, hotLetter: ch }),\n    line: L(11, 11),\n    vars: { letter: `'${ch}'`, '剩余数量': count[ch] },\n    caption: `读到 s[${i}] = '${ch}'，${buggy ? `把 seen 中 '${ch}' 标成 ✓` : `把 '${ch}' 的剩余计数从 ${prev} 加 1 到 ${count[ch]}`}`,\n    title: `第一轮：收到字母 '${ch}'`,\n    text: `letter = '${ch}'，对应字母表下标 ${ch.charCodeAt(0) - 97}（a 是 0）。${buggy ? `错法执行 \\`seen[index] = true\\`，只记它出现过，之前已经是 ✓ 也不会累加。` : `执行 \\`++remaining[index]\\`，把计数加 1。现在 '${ch}' 累计收到 ${count[ch]} 次。`}`\n  });\n}\n\n// 第二阶段：从表里取 t 需要的字母\nlet failed = false;\nfor (let i = 0; i < t.length; i++) {\n  const ch = t[i];\n  if (!buggy) {\n    const before = count[ch];\n    count[ch]--;\n    const after = count[ch];\n    const neg = after < 0;\n    frames.push({\n      rows: rowsView({ tIdx: i, hotLetter: ch, badLetter: neg ? ch : null, badT: neg }),\n      lines: neg ? [15, 16] : [14, 15],\n      vars: { letter: `'${ch}'`, 扣前: before, 扣后: after },\n      caption: `取走 t[${i}] = '${ch}'：计数 ${before} − 1 = ${after}${neg ? '（小于 0，欠账了！）' : ''}`,\n      title: neg ? `'${ch}' 不够用了（扣成 ${after}）：返回 false` : `扣减 '${ch}'：还剩 ${after}`,\n      text: neg\n        ? `取之前 remaining 里 '${ch}' 只剩 ${before} 个，t 这次仍要拿走一个，执行 --remaining 后变成 ${after}。负数说明 t 需要的 '${ch}' 比 s 提供的多，第 16 行立即 return false。`\n        : `执行 --remaining[index]，'${ch}' 从 ${before} 减到 ${after}。${after === 0 ? '刚好减到 0 表示全部用完，完全合法（所以判断是 < 0 而不是 <= 0）。' : '数量不为负，继续取下一个。'}`,\n      tone: neg ? 'success' : 'info'\n    });\n    if (neg) {\n      failed = true;\n      break;\n    }\n  } else {\n    const has = !!seen[ch];\n    frames.push({\n      rows: rowsView({ tIdx: i, hotLetter: ch, badLetter: has ? null : ch, badT: !has }),\n      line: L(14, 15),\n      vars: { letter: `'${ch}'`, seen值: has },\n      caption: `错法检查 t[${i}] = '${ch}' 在 seen 表里是否为 ✓ → ${has ? 'true（在，就放行）' : 'false（不在，返回 false）'}`,\n      title: has ? `错法认为 '${ch}' 见过，放行` : `错法发现 '${ch}' 没见过：返回 false`,\n      text: has\n        ? `错法只看 seen 表里有没有 '${ch}' 这个键。它确实是 true，所以这一轮通过——但错法根本不知道这个字母已经被取走过几次！`\n        : `'${ch}' 不在 seen 表里，返回 false。` + (correctAns ? '（注意本题正确结果其实是 true，错法若因其他原因返回 false 也是错的。）' : ''),\n      tone: has ? 'info' : 'success'\n    });\n    if (!has) {\n      failed = true;\n      break;\n    }\n  }\n}\n\nif (!failed) {\n  if (!buggy) {\n    frames.push({\n      rows: rowsView({ allDone: true }),\n      line: 18,\n      vars: { 结果: true },\n      caption: '两串一样长，每格计数都没变负，所有字母恰好全部清零',\n      title: '全部取完且无短缺：返回 true',\n      text: '两串长度相等，而计数表从头到尾没出现过负数，说明每个字母取走的次数都不超过 s 里的次数。又因为总数相等，每格剩余之和是 0，非负数之和为 0 只能每格都是 0。两串字母及出现次数完全一致，返回 true。',\n      tone: 'success'\n    });\n  } else if (correctAns) {\n    frames.push({\n      rows: rowsView({ allDone: true }),\n      line: 17,\n      vars: { 结果: true },\n      caption: '这组输入里错法碰巧也得到了 true',\n      title: '返回 true（本例碰巧答对，但逻辑仍有漏洞）',\n      text: '这组输入里 t 需要的字母确实都在 s 里且次数也够，错法碰巧答对。切到「aab | abb」预设就能看到它把次数不够的字母也放过去。',\n      tone: 'info'\n    });\n  } else {\n    frames.push({\n      rows: rowsView({ allDone: true }),\n      line: 17,\n      vars: { 错法结果: true, 正确答案: false },\n      caption: '布尔表只记“出现过”，丢掉了字母出现次数',\n      title: '错法结果：返回 true，正确答案应为 false',\n      text: `s = \"${s}\"、t = \"${t}\" 长度虽相同，但 t 把某个字母多拿了一次。` + (() => {\n        const a = {}; for (const c of s) a[c] = (a[c] || 0) + 1;\n        const short = {};\n        for (const c of t) { a[c] = (a[c] || 0) - 1; }\n        const lack = Object.keys(a).filter(k => a[k] < 0).map(k => `'${k}' 缺 ${-a[k]} 个`);\n        return `具体缺的是：${lack.join('、')}。错法用布尔值 seen 记“有没有”，把数量短缺漏掉了。`;\n      })(),\n      tone: 'warn'\n    });\n  }\n}\nreturn frames;");
+const PARSE_CUSTOM = "const parts = text.split('|').map(p => p.trim());\nif (parts.length !== 2) throw new Error('请用竖线分隔两串，格式如 anagram | nagaram');\nconst [s, t] = parts;\nif (!s.length || !t.length) throw new Error('两串都不能为空');\nif (!/^[a-z]+$/.test(s) || !/^[a-z]+$/.test(t)) throw new Error('按原题限制，请输入小写英文字母 a-z');\nif (s.length > 12 || t.length > 12) throw new Error('每串最多 12 个字母，方便看清每一步');\nreturn { s: s, t: t };" === null ? null : new Function("text", "const parts = text.split('|').map(p => p.trim());\nif (parts.length !== 2) throw new Error('请用竖线分隔两串，格式如 anagram | nagaram');\nconst [s, t] = parts;\nif (!s.length || !t.length) throw new Error('两串都不能为空');\nif (!/^[a-z]+$/.test(s) || !/^[a-z]+$/.test(t)) throw new Error('按原题限制，请输入小写英文字母 a-z');\nif (s.length > 12 || t.length > 12) throw new Error('每串最多 12 个字母，方便看清每一步');\nreturn { s: s, t: t };");
+
+const COLORS = {
+  blue:   { badge: "#2563eb", border: "#3b82f6", bg: "#eff6ff", text: "#1d4ed8" },
+  green:  { badge: "#10b981", border: "#10b981", bg: "#ecfdf5", text: "#047857" },
+  orange: { badge: "#f97316", border: "#f97316", bg: "#fff7ed", text: "#c2410c" },
+  purple: { badge: "#8b5cf6", border: "#8b5cf6", bg: "#f5f3ff", text: "#6d28d9" },
+  rose:   { badge: "#e11d48", border: "#e11d48", bg: "#fff1f2", text: "#be123c" },
+  slate:  { badge: "#475569", border: "#64748b", bg: "#f8fafc", text: "#334155" }
+};
+const SPEEDS = [0.5, 1, 1.5, 2, 4];
+const STATE_CLASSES = ["st-answer", "st-active", "st-compare", "st-written", "st-dim", "st-placeholder", "st-warn"];
+
+let modeIdx = Math.max(0, DATA.modes.findIndex(m => m.key === (DATA.defaultMode || DATA.modes[0].key)));
+let caseIdx = 0;
+let customInput = null;
+let frames = [];
+let stepIdx = 0;
+let playing = false;
+let speedIdx = 1;
+let timer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+}
+function isDarkMode() {
+  return new URLSearchParams(location.search).get("theme") === "dark" || document.documentElement.classList.contains("dark");
+}
+function currentMode() { return DATA.modes[modeIdx]; }
+function currentCase() { return DATA.cases[caseIdx]; }
+
+function normalizeFrame(f) {
+  const out = Object.assign({}, f);
+  if (!out.rows) {
+    out.rows = [{
+      label: f.arrayLabel || "",
+      cells: f.array || [],
+      pointers: f.pointers || [],
+      boxes: f.boxes || []
+    }];
+  }
+  out.rows = out.rows.map(r => {
+    const ptrs = r.pointers || [];
+    const cells = (r.cells || []).map(c => {
+      if (c !== null && typeof c === "object") return c;
+      return { v: c, cls: "", ring: "" };
+    });
+    // 指针指向末尾下一格（如 end = s.size()）时补一个占位格承接指针标签
+    const maxP = ptrs.reduce((m, p) => Math.max(m, Number(p.idx) || 0), -1);
+    while (cells.length <= maxP) cells.push({ v: null, cls: "placeholder", ring: "" });
+    return {
+      label: r.label || "",
+      cells,
+      pointers: ptrs,
+      boxes: r.boxes || []
+    };
+  });
+  out.lines = f.lines || (typeof f.line === "number" && f.line > 0 ? [f.line] : []);
+  out.vars = f.vars ? (Array.isArray(f.vars) ? f.vars : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  out.caption = out.caption || "";
+  return out;
+}
+
+function loadFrames(keepIndex) {
+  stopTimer();
+  if (caseIdx === -1) {
+    const modeKey = currentMode().key;
+    try {
+      frames = GENERATE_FRAMES(customInput, modeKey).map(normalizeFrame);
+      if (!frames.length) throw new Error("empty frames");
+    } catch (e) {
+      frames = GENERATE_FRAMES(DATA.cases[0].input, modeKey).map(normalizeFrame);
+      caseIdx = 0; customInput = null;
+    }
+  } else {
+    frames = DATA.precomputed[currentMode().key][caseIdx].map(normalizeFrame);
+  }
+  stepIdx = keepIndex ? Math.min(stepIdx, frames.length - 1) : 0;
+  renderControls();
+  renderAll();
+  startTimer();
+}
+
+function renderControls() {
+  document.getElementById("demoTitle").textContent = DATA.title + " · 动画演示";
+  const modeRow = document.getElementById("modeRow");
+  modeRow.innerHTML = "";
+  if (DATA.modes.length > 1) {
+    modeRow.style.display = "flex";
+    if (DATA.modeLabel) {
+      const lab = document.createElement("span");
+      lab.className = "ctrl-label";
+      lab.textContent = DATA.modeLabel;
+      modeRow.appendChild(lab);
+    }
+    DATA.modes.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === modeIdx ? " active" : "");
+      b.textContent = m.label || m.key;
+      b.onclick = () => {
+        modeIdx = i;
+        if (caseIdx === -1) caseIdx = 0;
+        customInput = null;
+        loadFrames(false);
+      };
+      modeRow.appendChild(b);
+    });
+  } else {
+    modeRow.style.display = "none";
+  }
+
+  const caseRow = document.getElementById("caseRow");
+  caseRow.innerHTML = "";
+  const clab = document.createElement("span");
+  clab.className = "ctrl-label";
+  clab.textContent = DATA.inputLabel || "选数组：";
+  caseRow.appendChild(clab);
+  DATA.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (caseIdx === i ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { caseIdx = i; customInput = null; loadFrames(false); };
+    caseRow.appendChild(b);
+  });
+  if (PARSE_CUSTOM) {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "custom-input";
+    inp.placeholder = DATA.customPlaceholder || "自定义输入";
+    inp.value = customInput !== null ? (DATA.currentCustomText || "") : "";
+    inp.id = "customInputBox";
+    inp.onkeydown = (e) => { if (e.key === "Enter") loadCustom(inp.value); };
+    caseRow.appendChild(inp);
+    const lb = document.createElement("button");
+    lb.type = "button";
+    lb.className = "pill";
+    lb.textContent = "载入";
+    lb.onclick = () => loadCustom(inp.value);
+    caseRow.appendChild(lb);
+    const errSpan = document.createElement("span");
+    errSpan.id = "customErr";
+    errSpan.className = "custom-err";
+    errSpan.style.display = "none";
+    caseRow.appendChild(errSpan);
+  }
+}
+
+function loadCustom(text) {
+  const errEl = document.getElementById("customErr");
+  try {
+    const parsed = PARSE_CUSTOM(text);
+    if (parsed === null || parsed === undefined) throw new Error("输入为空");
+    // 先验证能生成步骤再切换
+    const test = GENERATE_FRAMES(parsed, currentMode().key);
+    if (!test || !test.length) throw new Error("没有可演示的步骤");
+    customInput = parsed;
+    DATA.currentCustomText = text;
+    caseIdx = -1;
+    const inp = document.getElementById("customInputBox");
+    if (inp) inp.value = text;
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    loadFrames(false);
+  } catch (e) {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = "自定义输入有误：" + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+function renderLegend(frame) {
+  const bar = document.getElementById("legendBar");
+  bar.innerHTML = "";
+  const legend = currentMode().legend || DATA.legend || [];
+  legend.forEach(item => {
+    const wrap = document.createElement("span");
+    wrap.className = "legend-item";
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    const col = COLORS[item.color || "blue"] || COLORS.blue;
+    if (item.type === "dashed") {
+      sw.style.background = "transparent";
+      sw.style.border = "2px dashed " + col.border;
+      sw.style.height = "13px";
+    } else if (item.type === "outline") {
+      sw.style.background = item.bg || "var(--cell-bg)";
+      sw.style.border = "2px solid " + col.border;
+    } else if (item.type === "badge") {
+      sw.style.background = col.badge;
+      sw.style.borderRadius = "3px";
+    } else {
+      sw.style.background = col.bg;
+      sw.style.border = "1.5px solid " + col.border;
+    }
+    const txt = document.createElement("span");
+    txt.textContent = item.text;
+    wrap.appendChild(sw);
+    wrap.appendChild(txt);
+    bar.appendChild(wrap);
+  });
+  if (frame.vars && frame.vars.length) {
+    const vg = document.createElement("div");
+    vg.className = "vars-group";
+    frame.vars.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "var-chip";
+      chip.innerHTML = "<b>" + escapeHtml(v.name) + "</b> = " + escapeHtml(v.value);
+      vg.appendChild(chip);
+    });
+    bar.appendChild(vg);
+  }
+}
+
+function renderStage(frame) {
+  const box = document.getElementById("stageBox");
+  box.innerHTML = "";
+  frame.rows.forEach(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "row-wrap";
+    if (r.label) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      lab.textContent = r.label;
+      wrap.appendChild(lab);
+    } else if (frame.rows.some(x => x.label)) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      wrap.appendChild(lab);
+    }
+    if (!r.cells.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "color:var(--muted);font-size:13px;padding:12px 4px;";
+      empty.textContent = "空数组（没有元素）";
+      wrap.appendChild(empty);
+      box.appendChild(wrap);
+      return;
+    }
+    const scroller = document.createElement("div");
+    scroller.className = "grid-scroll";
+    const grid = document.createElement("div");
+    grid.className = "cells-grid";
+    const n = r.cells.length;
+    const availW = Math.max(240, (box.clientWidth || 640) - (r.label ? 88 : 40));
+    let gap = n <= 7 ? 12 : (n <= 11 ? 8 : 5);
+    let cellW = n <= 7 ? 58 : Math.min(58, Math.floor((availW - (n - 1) * gap) / n));
+    cellW = Math.max(28, cellW);
+    const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
+    const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
+    grid.style.setProperty("--cell-gap", gap + "px");
+    grid.style.setProperty("--cell-h", cellH + "px");
+    grid.style.setProperty("--cell-font", fontPx + "px");
+    grid.style.setProperty("--ptr-font", cellW >= 44 ? "11px" : "10px");
+
+    r.boxes.forEach(bx => {
+      const d = document.createElement("div");
+      d.className = "box-overlay";
+      d.style.gridColumn = `${bx.from + 1} / ${bx.to + 2}`;
+      const col = COLORS[bx.color || "green"] || COLORS.green;
+      const isDashed = bx.style !== "solid";
+      d.style.border = `2px ${isDashed ? "dashed" : "solid"} ${col.border}`;
+      if (bx.label) {
+        const lb = document.createElement("span");
+        lb.className = "box-label";
+        lb.style.color = col.text;
+        lb.textContent = bx.label;
+        d.appendChild(lb);
+      }
+      grid.appendChild(d);
+    });
+
+    r.cells.forEach((c, idx) => {
+      const cell = document.createElement("div");
+      const clsList = (c.cls || "").split(/\s+/).filter(Boolean).map(x => "st-" + x.replace(/^st-/, ""));
+      cell.className = "cell " + clsList.filter(x => STATE_CLASSES.includes(x)).join(" ");
+      cell.style.gridColumn = String(idx + 1);
+      const val = c.text !== undefined ? c.text : c.v;
+      if (val === " " || val === "") {
+        cell.innerHTML = '<span class="space-mark">␣</span>';
+        cell.title = "空格字符（' '）";
+      } else {
+        cell.textContent = val === null || val === undefined ? "·" : String(val);
+      }
+      if (c.ring) {
+        const ring = document.createElement("div");
+        ring.className = "cell-ring";
+        const [rColor, rStyle] = String(c.ring).split("-");
+        const col = COLORS[rColor || "green"] || COLORS.green;
+        ring.style.borderColor = col.border;
+        if (rStyle === "solid") ring.style.borderStyle = "solid";
+        ring.title = c.ringTitle || "";
+        cell.appendChild(ring);
+      }
+      grid.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "cell-idx";
+      idxEl.style.gridColumn = String(idx + 1);
+      idxEl.textContent = c.hideIndex ? "" : String(idx);
+      grid.appendChild(idxEl);
+    });
+
+    // 上下指针标签：同一格多个指针自动并排显示
+    [ "top", "bottom" ].forEach(pos => {
+      const byCol = new Map();
+      r.pointers.filter(p => (p.pos || "top") === pos).forEach(p => {
+        if (p.idx < 0 || p.idx >= n) return;
+        if (!byCol.has(p.idx)) byCol.set(p.idx, []);
+        byCol.get(p.idx).push(p);
+      });
+      byCol.forEach((list, colIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "ptr-slot " + pos;
+        slot.style.gridColumn = String(colIdx + 1);
+        list.forEach(p => {
+          const col = COLORS[p.color || "blue"] || COLORS.blue;
+          const b = document.createElement("div");
+          b.className = "ptr-badge " + pos;
+          b.style.background = col.badge;
+          b.style.borderTopColor = col.badge;
+          b.style.borderBottomColor = col.badge;
+          b.style.color = "#fff";
+          b.textContent = p.label;
+          slot.appendChild(b);
+        });
+        grid.appendChild(slot);
+      });
+    });
+
+    scroller.appendChild(grid);
+    wrap.appendChild(scroller);
+    box.appendChild(wrap);
+
+    // 超出可视宽度的长数组：自动横向滚动跟随当前指针与中点格
+    if (grid.scrollWidth > scroller.clientWidth + 2) {
+      const focusIdxs = r.pointers
+        .map(p => Math.min(n - 1, Math.max(0, p.idx)))
+        .filter(i => Number.isFinite(i));
+      r.cells.forEach((c, idx) => {
+        const cls = String(c.cls || "").split(/\s+/);
+        if (cls.includes("compare")) focusIdxs.push(idx);
+      });
+      if (focusIdxs.length) {
+        const lo = Math.min(...focusIdxs);
+        const hi = Math.max(...focusIdxs);
+        const colLeft = i => i * (cellW + gap);
+        const spanLeft = colLeft(lo);
+        const spanRight = colLeft(hi) + cellW;
+        const viewW = scroller.clientWidth;
+        const pad = 36;
+        let target = (colLeft(focusIdxs[0])) - pad;
+        if (spanRight - spanLeft + pad * 2 > viewW) {
+          target = (spanLeft + spanRight) / 2 - viewW / 2;
+        } else if (spanRight + pad > scroller.scrollLeft + viewW) {
+          target = spanRight + pad - viewW;
+        }
+        const maxScroll = grid.scrollWidth - viewW;
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+      }
+    }
+  });
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = fmtInline(frame.caption || "");
+  box.appendChild(cap);
+}
+
+function renderDetail(frame) {
+  const mode = currentMode();
+  const code = (mode.code || DATA.code || "").replace(/\r/g, "").trimEnd();
+  const lines = code.split("\n");
+  const panel = document.getElementById("codePanel");
+  panel.innerHTML = "";
+  let activeEl = null;
+  lines.forEach((ln, i) => {
+    const d = document.createElement("div");
+    const isHl = frame.lines.includes(i + 1);
+    d.className = "code-line" + (isHl ? " hl" : "");
+    d.innerHTML = `<span class="ln">${i + 1}</span><span>${escapeHtml(ln) || " "}</span>`;
+    panel.appendChild(d);
+    if (isHl && !activeEl) activeEl = d;
+  });
+  if (activeEl) {
+    const lineTop = activeEl.offsetTop;
+    const lineBottom = lineTop + activeEl.offsetHeight;
+    if (lineTop < panel.scrollTop + 8 || lineBottom > panel.scrollTop + panel.clientHeight - 8) {
+      panel.scrollTop = Math.max(0, lineTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2);
+    }
+  }
+  const exp = document.getElementById("explainPanel");
+  const tone = frame.tone || "info";
+  exp.className = "explain-panel" + (tone === "success" ? " tone-success" : tone === "warn" ? " tone-warn" : "");
+  exp.innerHTML = `<div class="explain-title">${escapeHtml(frame.title || "")}</div><div class="explain-text">${fmtInline(frame.text || "")}</div>`;
+}
+
+function renderAll() {
+  if (!frames.length) return;
+  const f = frames[stepIdx];
+  renderLegend(f);
+  renderStage(f);
+  renderDetail(f);
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${frames.length}`;
+  document.getElementById("btnPlay").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+}
+
+function stopTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+function startTimer() {
+  stopTimer();
+  if (!playing) { renderAll(); return; }
+  if (stepIdx >= frames.length - 1) { playing = false; renderAll(); return; }
+  renderAll();
+  timer = setTimeout(() => {
+    stepIdx = Math.min(stepIdx + 1, frames.length - 1);
+    if (stepIdx >= frames.length - 1) { playing = false; stopTimer(); renderAll(); return; }
+    startTimer();
+  }, Math.round(1100 / SPEEDS[speedIdx]));
+}
+function setPlaying(p) {
+  playing = p;
+  if (playing && stepIdx >= frames.length - 1) stepIdx = 0;
+  startTimer();
+}
+
+document.getElementById("btnReset").onclick = () => { playing = false; stepIdx = 0; startTimer(); };
+document.getElementById("btnPrev").onclick = () => { playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); };
+document.getElementById("btnNext").onclick = () => { playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); };
+document.getElementById("btnPlay").onclick = () => setPlaying(!playing);
+document.getElementById("btnSpeed").onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  document.getElementById("btnSpeed").textContent = "速度: " + SPEEDS[speedIdx] + "x";
+  if (playing) startTimer();
+};
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "algo-demo-theme") {
+    document.documentElement.classList.toggle("dark", !!e.data.dark);
+    reportHeight();
+  }
+});
+function reportHeight() {
+  try { parent.postMessage({ type: "algo-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch (_) {}
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+}
+
+if (window.parent !== window) {
+  // 嵌入网页时由父页面设置高度；默认透明背景，背景色用卡片色
+} else {
+  document.body.classList.add("standalone");
+  document.getElementById("demoOpenLink").style.display = "none";
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+}
+
+loadFrames(false);
+</script>
+</body>
+</html>
