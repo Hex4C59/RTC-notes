@@ -17,6 +17,10 @@ Desktop.ini
 *.tmp
 *.crdownload
 
+# Frontend build dependencies and local npm cache
+node_modules/
+.npm-cache/
+
 # Private teaching state: keep local, never publish
 /MISSION.md
 /NOTES.md

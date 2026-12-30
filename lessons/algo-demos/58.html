@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力扣 58 最后一个单词的长度 · 动画演示</title>
+<style>
+  :root {
+    --page-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --stage-bg: #fafbfc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --cell-bg: #ffffff;
+    --cell-border: #d1d5db;
+    --code-bg: #f3f4f6;
+    --code-text: #1f2937;
+    --code-ln: #9ca3af;
+    --code-hl: #dbeafe;
+    --btn-bg: #ffffff;
+    --btn-hover: #f3f4f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark {
+    --page-bg: #0b1120;
+    --card-bg: #0f172a;
+    --stage-bg: #131c31;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263349;
+    --cell-bg: #1e293b;
+    --cell-border: #334155;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-ln: #64748b;
+    --code-hl: rgba(37, 99, 235, 0.32);
+    --btn-bg: #1e293b;
+    --btn-hover: #27354d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.standalone { background: var(--page-bg); padding: 20px 14px; }
+  body.standalone .demo-card { max-width: 940px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .demo-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; }
+  .demo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .demo-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .demo-open { font-size: 12px; color: var(--muted); text-decoration: none; display: none; }
+  body.standalone .demo-open { display: inline; color: var(--accent); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .ctrl-label { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  button.pill { appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; font-family: inherit; }
+  button.pill:hover { background: var(--btn-hover); }
+  button.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  input.custom-input { border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .custom-err { color: #dc2626; font-size: 12px; width: 100%; }
+
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 2px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+  .vars-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .var-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(37,99,235,0.08); color: var(--text); border: 1px solid rgba(37,99,235,0.18); padding: 2px 8px; border-radius: 6px; }
+  .var-chip b { color: var(--accent); font-weight: 600; }
+
+  .stage-box { background: var(--stage-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px 14px; }
+  .row-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row-wrap:last-of-type { margin-bottom: 0; }
+  .row-label { width: 54px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+  .grid-scroll { overflow-x: auto; padding: 10px 6px 8px 4px; flex: 1; min-width: 0; }
+  .cells-grid { display: grid; grid-template-rows: auto minmax(var(--cell-h, 50px), auto) 18px auto; row-gap: 3px; column-gap: var(--cell-gap, 10px); align-items: center; margin: 0 auto; width: max-content; }
+  .cell { grid-row: 2; min-height: var(--cell-h, 50px); border-radius: 10px; border: 1.5px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; font-size: var(--cell-font, 20px); font-weight: 600; position: relative; color: var(--text); transition: border-color .15s, background .15s; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cell .space-mark { color: var(--muted); font-weight: 400; font-size: var(--cell-font, 20px); }
+  .cell-idx { grid-row: 3; text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ptr-slot { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; flex-wrap: wrap; }
+  .ptr-slot.top { grid-row: 1; }
+  .ptr-slot.bottom { grid-row: 4; }
+
+  .st-answer { background: #ecfdf5 !important; border-color: #34d399 !important; color: #065f46 !important; }
+  html.dark .st-answer { background: rgba(16,185,129,0.14) !important; border-color: rgba(16,185,129,0.5) !important; color: #6ee7b7 !important; }
+  .st-active { border-color: #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #eff6ff !important; }
+  html.dark .st-active { background: rgba(37,99,235,0.18) !important; }
+  .st-compare { background: #fff7ed !important; border-color: #fb923c !important; }
+  html.dark .st-compare { background: rgba(251,146,60,0.16) !important; }
+  .st-written { background: #fef9c3 !important; border-color: #eab308 !important; }
+  html.dark .st-written { background: rgba(234,179,8,0.2) !important; }
+  .st-dim { opacity: 0.52; background: transparent !important; }
+  .st-placeholder { border-style: dashed !important; color: var(--muted) !important; background: transparent !important; font-weight: 400 !important; }
+  .st-warn { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  html.dark .st-warn { background: rgba(239,68,68,0.16) !important; color: #fca5a5 !important; }
+
+  .cell-ring { position: absolute; inset: -5px; border-radius: 13px; pointer-events: none; border: 2px dashed #10b981; }
+  .box-overlay { grid-row: 2; pointer-events: none; border-radius: 13px; margin: -7px -4px; position: relative; align-self: stretch; }
+  .box-label { position: absolute; top: -10px; left: 8px; font-size: 10px; background: var(--card-bg); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+  .ptr-badge { color: #fff; font-size: var(--ptr-font, 11px); font-weight: 600; padding: 2px 6px; border-radius: 5px; position: relative; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  .ptr-badge.top::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: inherit; }
+  .ptr-badge.bottom::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-bottom-color: inherit; }
+
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; min-height: 20px; line-height: 1.55; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .code-panel { position: relative; background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 20px; color: var(--code-text); max-height: 340px; }
+  .code-line { display: flex; white-space: pre; padding: 0 10px 0 0; border-left: 3px solid transparent; }
+  .code-line.hl { background: var(--code-hl); border-left-color: var(--accent); }
+  .code-line .ln { width: 28px; flex: none; text-align: right; padding-right: 10px; color: var(--code-ln); user-select: none; }
+  .explain-panel { border: 1px solid var(--border); border-left: 4px solid #2563eb; border-radius: 10px; padding: 13px 15px; font-size: 13.5px; line-height: 1.65; background: var(--card-bg); }
+  .explain-panel.tone-success { border-left-color: #16a34a; }
+  .explain-panel.tone-warn { border-left-color: #ea580c; }
+  .explain-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .explain-text { color: var(--text); opacity: 0.88; }
+  .explain-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px; }
+
+  .playback-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .playback-bar button.pill { padding: 7px 14px; }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; min-width: 84px; }
+  button.pill.primary:hover { background: var(--accent-hover); }
+  .step-counter { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 56px; }
+</style>
+</head>
+<body>
+<div class="demo-card">
+  <div class="demo-header">
+    <h2 class="demo-title" id="demoTitle"></h2>
+    <a class="demo-open" id="demoOpenLink" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <div class="ctrl-row" id="modeRow" style="display:none"></div>
+  <div class="ctrl-row" id="caseRow"></div>
+  <div class="legend-bar" id="legendBar"></div>
+  <div class="stage-box" id="stageBox"></div>
+  <div class="detail-grid">
+    <div class="code-panel" id="codePanel"></div>
+    <div class="explain-panel" id="explainPanel"></div>
+  </div>
+  <div class="playback-bar">
+    <button class="pill" id="btnReset" title="回到第 1 步">⏮ 重置</button>
+    <button class="pill" id="btnPrev">◀ 上一步</button>
+    <button class="pill primary" id="btnPlay">⏸ 暂停</button>
+    <button class="pill" id="btnNext">下一步 ▶</button>
+    <button class="pill" id="btnSpeed" title="切换播放速度">速度: 1x</button>
+    <span class="step-counter" id="stepCounter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"id": "58", "title": "力扣 58 最后一个单词的长度", "inputLabel": "选字符串：", "modeLabel": "写法对比：", "customPlaceholder": "自定义字符串（可含空格）", "modes": [{"key": "main", "label": "", "code": "#include <string>\n\nclass Solution {\npublic:\n    int lengthOfLastWord(std::string s) {\n\n        int end = static_cast<int>(s.size());\n        while (end > 0 && s[end - 1] == ' ') {\n            --end;\n        }\n        int start = end;\n        while (start > 0 && s[start - 1] != ' ') {\n            --start;\n        }\n        return end - start;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "end / start（右边界和左边界位置）"}, {"type": "fill", "color": "green", "text": "[start, end)（已圈出的字母）"}, {"type": "fill", "color": "orange", "text": "橙底格 s[... - 1]（本轮正在检查的字符）"}]}], "defaultMode": "main", "cases": [{"label": "Hello World", "input": "Hello World"}, {"label": "示例2 首尾空格 moon", "input": " fly me to the moon "}, {"label": "带尾空格 'luffy is on '", "input": "luffy is on "}, {"label": "只有一个词", "input": "leetcode"}], "precomputed": {"main": [[{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 11, "label": "end=11"}], "boxes": []}], "lines": [7], "vars": [{"name": "end", "value": 11}], "caption": "s 长度是 11，合法下标是 0~10；下标 11 是右开边界位置", "title": "end 先取字符串长度 11", "text": "`end` 是单词右边的开边界（不包含 end 这一格本身）。所以判断字符时要看 `s[end - 1]`，它才是紧挨在 end 左边的那一格。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 11, "label": "end=11"}], "boxes": []}], "lines": [8], "vars": [{"name": "end", "value": 11}], "caption": "s[10] 是字母 d，不是空格，第一段循环停下", "title": "遇到非空格字符，end 固定在 11", "text": "现在 s[end - 1] = s[10] = 'd'，条件 s[end - 1] == ' ' 为假。end 左边紧挨的最后一个非空字符已找到，右边界 end=11 之后不再改变。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 11, "label": "start=11"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": []}], "lines": [11], "vars": [{"name": "start", "value": 11}, {"name": "end", "value": 11}], "caption": "start 和 end 暂时重合在 11，区间 [11, 11) 还是空的", "title": "复制右边界：int start = 11", "text": "`start` 从 end 出发向左走，每遇到一个非空格字符就把它纳入左边界。`start` 本身指向区间左边第一格，判断时读 `s[start - 1]`。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "compare", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 10, "label": "start=10"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 10, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 10}, {"name": "end", "value": 11}, {"name": "已数到", "value": 1}], "caption": "s[10] = 'd' 是字母 → start 从 11 减到 10，区间 [10, 11) 有 1 格", "title": "左边还是字母 d：--start", "text": "检查 s[start - 1] = s[10] = 'd'，不是空格，条件成立，执行 --start。现在绿框 [10, 11) 圈住的就是已确认的 1 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "r"}, {"cls": "compare", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 9, "label": "start=9"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 9, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 9}, {"name": "end", "value": 11}, {"name": "已数到", "value": 2}], "caption": "s[9] = 'l' 是字母 → start 从 10 减到 9，区间 [9, 11) 有 2 格", "title": "左边还是字母 l：--start", "text": "检查 s[start - 1] = s[9] = 'l'，不是空格，条件成立，执行 --start。现在绿框 [9, 11) 圈住的就是已确认的 2 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "compare", "ring": "", "v": "r"}, {"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "start=8"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 8, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 8}, {"name": "end", "value": 11}, {"name": "已数到", "value": 3}], "caption": "s[8] = 'r' 是字母 → start 从 9 减到 8，区间 [8, 11) 有 3 格", "title": "左边还是字母 r：--start", "text": "检查 s[start - 1] = s[8] = 'r'，不是空格，条件成立，执行 --start。现在绿框 [8, 11) 圈住的就是已确认的 3 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "W"}, {"cls": "compare", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "r"}, {"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 7, "label": "start=7"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 7, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 7}, {"name": "end", "value": 11}, {"name": "已数到", "value": 4}], "caption": "s[7] = 'o' 是字母 → start 从 8 减到 7，区间 [7, 11) 有 4 格", "title": "左边还是字母 o：--start", "text": "检查 s[start - 1] = s[7] = 'o'，不是空格，条件成立，执行 --start。现在绿框 [7, 11) 圈住的就是已确认的 4 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "compare", "ring": "", "v": "W"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "r"}, {"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "start=6"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 6, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 6}, {"name": "end", "value": 11}, {"name": "已数到", "value": 5}], "caption": "s[6] = 'W' 是字母 → start 从 7 减到 6，区间 [6, 11) 有 5 格", "title": "左边还是字母 W：--start", "text": "检查 s[start - 1] = s[6] = 'W'，不是空格，条件成立，执行 --start。现在绿框 [6, 11) 圈住的就是已确认的 5 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "H"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "compare", "ring": "", "v": " "}, {"cls": "answer", "ring": "", "v": "W"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "r"}, {"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "d"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "start=6"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 6, "to": 10, "label": "[6, 11)"}]}], "lines": [12], "vars": [{"name": "start", "value": 6}, {"name": "end", "value": 11}], "caption": "区间 [6, 11)：左闭右开，包含下标 6 到 10", "title": "第二个循环停下：左边界已确定", "text": "s[start - 1] = s[5] 是空格 ' '，左边已经没有属于这个单词的字母了。左边界 start=6 本身指向最后一个单词的第一个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "H"}, {"cls": "dim", "ring": "", "v": "e"}, {"cls": "dim", "ring": "", "v": "l"}, {"cls": "dim", "ring": "", "v": "l"}, {"cls": "dim", "ring": "", "v": "o"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "answer", "ring": "", "v": "W"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "r"}, {"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "d"}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 6, "to": 10, "label": "最后一个单词"}]}], "lines": [15], "vars": [{"name": "end", "value": 11}, {"name": "start", "value": 6}], "caption": "end − start = 11 − 6 = 5（左闭右开区间长度直接相减，不用加 1）", "title": "返回 end - start = 5", "text": "最后一个完整单词是 \"World\"，落在区间 [6, 11) 内。左闭右开区间的格数就是 end − start = 11 − 6 = 5，所以返回 5。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 20, "label": "end=20"}], "boxes": []}], "lines": [7], "vars": [{"name": "end", "value": 20}], "caption": "s 长度是 20，合法下标是 0~19；下标 20 是右开边界位置", "title": "end 先取字符串长度 20", "text": "`end` 是单词右边的开边界（不包含 end 这一格本身）。所以判断字符时要看 `s[end - 1]`，它才是紧挨在 end 左边的那一格。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 19, "label": "end=19"}], "boxes": []}], "lines": [8, 9], "vars": [{"name": "end", "value": 19}], "caption": "s[19] 是空格 → end 从 20 减到 19，继续检查它左边的格子", "title": "s[end - 1] = s[19] 是空格，--end", "text": "当前 end=20，所以检查 s[end - 1] = s[19]，里面是空格 ' '。执行 --end 后 end=19，下一次要看 s[18]。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 19, "label": "end=19"}], "boxes": []}], "lines": [8], "vars": [{"name": "end", "value": 19}], "caption": "s[18] 是字母 n，不是空格，第一段循环停下", "title": "遇到非空格字符，end 固定在 19", "text": "现在 s[end - 1] = s[18] = 'n'，条件 s[end - 1] == ' ' 为假。end 左边紧挨的最后一个非空字符已找到，右边界 end=19 之后不再改变。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 19, "label": "start=19"}, {"pos": "bottom", "color": "green", "idx": 19, "label": "end=19"}], "boxes": []}], "lines": [11], "vars": [{"name": "start", "value": 19}, {"name": "end", "value": 19}], "caption": "start 和 end 暂时重合在 19，区间 [19, 19) 还是空的", "title": "复制右边界：int start = 19", "text": "`start` 从 end 出发向左走，每遇到一个非空格字符就把它纳入左边界。`start` 本身指向区间左边第一格，判断时读 `s[start - 1]`。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "compare", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 18, "label": "start=18"}, {"pos": "bottom", "color": "green", "idx": 19, "label": "end=19"}], "boxes": [{"color": "green", "style": "solid", "from": 18, "to": 18}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 18}, {"name": "end", "value": 19}, {"name": "已数到", "value": 1}], "caption": "s[18] = 'n' 是字母 → start 从 19 减到 18，区间 [18, 19) 有 1 格", "title": "左边还是字母 n：--start", "text": "检查 s[start - 1] = s[18] = 'n'，不是空格，条件成立，执行 --start。现在绿框 [18, 19) 圈住的就是已确认的 1 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "compare", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 17, "label": "start=17"}, {"pos": "bottom", "color": "green", "idx": 19, "label": "end=19"}], "boxes": [{"color": "green", "style": "solid", "from": 17, "to": 18}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 17}, {"name": "end", "value": 19}, {"name": "已数到", "value": 2}], "caption": "s[17] = 'o' 是字母 → start 从 18 减到 17，区间 [17, 19) 有 2 格", "title": "左边还是字母 o：--start", "text": "检查 s[start - 1] = s[17] = 'o'，不是空格，条件成立，执行 --start。现在绿框 [17, 19) 圈住的就是已确认的 2 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "compare", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 16, "label": "start=16"}, {"pos": "bottom", "color": "green", "idx": 19, "label": "end=19"}], "boxes": [{"color": "green", "style": "solid", "from": 16, "to": 18}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 16}, {"name": "end", "value": 19}, {"name": "已数到", "value": 3}], "caption": "s[16] = 'o' 是字母 → start 从 17 减到 16，区间 [16, 19) 有 3 格", "title": "左边还是字母 o：--start", "text": "检查 s[start - 1] = s[16] = 'o'，不是空格，条件成立，执行 --start。现在绿框 [16, 19) 圈住的就是已确认的 3 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "compare", "ring": "", "v": "m"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 15, "label": "start=15"}, {"pos": "bottom", "color": "green", "idx": 19, "label": "end=19"}], "boxes": [{"color": "green", "style": "solid", "from": 15, "to": 18}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 15}, {"name": "end", "value": 19}, {"name": "已数到", "value": 4}], "caption": "s[15] = 'm' 是字母 → start 从 16 减到 15，区间 [15, 19) 有 4 格", "title": "左边还是字母 m：--start", "text": "检查 s[start - 1] = s[15] = 'm'，不是空格，条件成立，执行 --start。现在绿框 [15, 19) 圈住的就是已确认的 4 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "m"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "h"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "compare", "ring": "", "v": " "}, {"cls": "answer", "ring": "", "v": "m"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 15, "label": "start=15"}, {"pos": "bottom", "color": "green", "idx": 19, "label": "end=19"}], "boxes": [{"color": "green", "style": "solid", "from": 15, "to": 18, "label": "[15, 19)"}]}], "lines": [12], "vars": [{"name": "start", "value": 15}, {"name": "end", "value": 19}], "caption": "区间 [15, 19)：左闭右开，包含下标 15 到 18", "title": "第二个循环停下：左边界已确定", "text": "s[start - 1] = s[14] 是空格 ' '，左边已经没有属于这个单词的字母了。左边界 start=15 本身指向最后一个单词的第一个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": " "}, {"cls": "dim", "ring": "", "v": "f"}, {"cls": "dim", "ring": "", "v": "l"}, {"cls": "dim", "ring": "", "v": "y"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "dim", "ring": "", "v": "m"}, {"cls": "dim", "ring": "", "v": "e"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "dim", "ring": "", "v": "t"}, {"cls": "dim", "ring": "", "v": "o"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "dim", "ring": "", "v": "t"}, {"cls": "dim", "ring": "", "v": "h"}, {"cls": "dim", "ring": "", "v": "e"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "answer", "ring": "", "v": "m"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": " "}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 15, "to": 18, "label": "最后一个单词"}]}], "lines": [15], "vars": [{"name": "end", "value": 19}, {"name": "start", "value": 15}], "caption": "end − start = 19 − 15 = 4（左闭右开区间长度直接相减，不用加 1）", "title": "返回 end - start = 4", "text": "最后一个完整单词是 \"moon\"，落在区间 [15, 19) 内。左闭右开区间的格数就是 end − start = 19 − 15 = 4，所以返回 4。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 12, "label": "end=12"}], "boxes": []}], "lines": [7], "vars": [{"name": "end", "value": 12}], "caption": "s 长度是 12，合法下标是 0~11；下标 12 是右开边界位置", "title": "end 先取字符串长度 12", "text": "`end` 是单词右边的开边界（不包含 end 这一格本身）。所以判断字符时要看 `s[end - 1]`，它才是紧挨在 end 左边的那一格。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 11, "label": "end=11"}], "boxes": []}], "lines": [8, 9], "vars": [{"name": "end", "value": 11}], "caption": "s[11] 是空格 → end 从 12 减到 11，继续检查它左边的格子", "title": "s[end - 1] = s[11] 是空格，--end", "text": "当前 end=12，所以检查 s[end - 1] = s[11]，里面是空格 ' '。执行 --end 后 end=11，下一次要看 s[10]。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 11, "label": "end=11"}], "boxes": []}], "lines": [8], "vars": [{"name": "end", "value": 11}], "caption": "s[10] 是字母 n，不是空格，第一段循环停下", "title": "遇到非空格字符，end 固定在 11", "text": "现在 s[end - 1] = s[10] = 'n'，条件 s[end - 1] == ' ' 为假。end 左边紧挨的最后一个非空字符已找到，右边界 end=11 之后不再改变。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 11, "label": "start=11"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": []}], "lines": [11], "vars": [{"name": "start", "value": 11}, {"name": "end", "value": 11}], "caption": "start 和 end 暂时重合在 11，区间 [11, 11) 还是空的", "title": "复制右边界：int start = 11", "text": "`start` 从 end 出发向左走，每遇到一个非空格字符就把它纳入左边界。`start` 本身指向区间左边第一格，判断时读 `s[start - 1]`。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "o"}, {"cls": "compare", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 10, "label": "start=10"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 10, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 10}, {"name": "end", "value": 11}, {"name": "已数到", "value": 1}], "caption": "s[10] = 'n' 是字母 → start 从 11 减到 10，区间 [10, 11) 有 1 格", "title": "左边还是字母 n：--start", "text": "检查 s[start - 1] = s[10] = 'n'，不是空格，条件成立，执行 --start。现在绿框 [10, 11) 圈住的就是已确认的 1 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "", "ring": "", "v": " "}, {"cls": "compare", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 9, "label": "start=9"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 9, "to": 10}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 9}, {"name": "end", "value": 11}, {"name": "已数到", "value": 2}], "caption": "s[9] = 'o' 是字母 → start 从 10 减到 9，区间 [9, 11) 有 2 格", "title": "左边还是字母 o：--start", "text": "检查 s[start - 1] = s[9] = 'o'，不是空格，条件成立，执行 --start。现在绿框 [9, 11) 圈住的就是已确认的 2 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "u"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "f"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": " "}, {"cls": "", "ring": "", "v": "i"}, {"cls": "", "ring": "", "v": "s"}, {"cls": "compare", "ring": "", "v": " "}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "", "ring": "", "v": " "}], "pointers": [{"pos": "top", "color": "blue", "idx": 9, "label": "start=9"}, {"pos": "bottom", "color": "green", "idx": 11, "label": "end=11"}], "boxes": [{"color": "green", "style": "solid", "from": 9, "to": 10, "label": "[9, 11)"}]}], "lines": [12], "vars": [{"name": "start", "value": 9}, {"name": "end", "value": 11}], "caption": "区间 [9, 11)：左闭右开，包含下标 9 到 10", "title": "第二个循环停下：左边界已确定", "text": "s[start - 1] = s[8] 是空格 ' '，左边已经没有属于这个单词的字母了。左边界 start=9 本身指向最后一个单词的第一个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "dim", "ring": "", "v": "l"}, {"cls": "dim", "ring": "", "v": "u"}, {"cls": "dim", "ring": "", "v": "f"}, {"cls": "dim", "ring": "", "v": "f"}, {"cls": "dim", "ring": "", "v": "y"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "dim", "ring": "", "v": "i"}, {"cls": "dim", "ring": "", "v": "s"}, {"cls": "dim", "ring": "", "v": " "}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "n"}, {"cls": "dim", "ring": "", "v": " "}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 9, "to": 10, "label": "最后一个单词"}]}], "lines": [15], "vars": [{"name": "end", "value": 11}, {"name": "start", "value": 9}], "caption": "end − start = 11 − 9 = 2（左闭右开区间长度直接相减，不用加 1）", "title": "返回 end - start = 2", "text": "最后一个完整单词是 \"on\"，落在区间 [9, 11) 内。左闭右开区间的格数就是 end − start = 11 − 9 = 2，所以返回 2。", "tone": "success"}], [{"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "d"}, {"cls": "", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "end=8"}], "boxes": []}], "lines": [7], "vars": [{"name": "end", "value": 8}], "caption": "s 长度是 8，合法下标是 0~7；下标 8 是右开边界位置", "title": "end 先取字符串长度 8", "text": "`end` 是单词右边的开边界（不包含 end 这一格本身）。所以判断字符时要看 `s[end - 1]`，它才是紧挨在 end 左边的那一格。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "d"}, {"cls": "", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "end=8"}], "boxes": []}], "lines": [8], "vars": [{"name": "end", "value": 8}], "caption": "s[7] 是字母 e，不是空格，第一段循环停下", "title": "遇到非空格字符，end 固定在 8", "text": "现在 s[end - 1] = s[7] = 'e'，条件 s[end - 1] == ' ' 为假。end 左边紧挨的最后一个非空字符已找到，右边界 end=8 之后不再改变。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "d"}, {"cls": "", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "start=8"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": []}], "lines": [11], "vars": [{"name": "start", "value": 8}, {"name": "end", "value": 8}], "caption": "start 和 end 暂时重合在 8，区间 [8, 8) 还是空的", "title": "复制右边界：int start = 8", "text": "`start` 从 end 出发向左走，每遇到一个非空格字符就把它纳入左边界。`start` 本身指向区间左边第一格，判断时读 `s[start - 1]`。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "", "ring": "", "v": "d"}, {"cls": "compare", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 7, "label": "start=7"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 7, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 7}, {"name": "end", "value": 8}, {"name": "已数到", "value": 1}], "caption": "s[7] = 'e' 是字母 → start 从 8 减到 7，区间 [7, 8) 有 1 格", "title": "左边还是字母 e：--start", "text": "检查 s[start - 1] = s[7] = 'e'，不是空格，条件成立，执行 --start。现在绿框 [7, 8) 圈住的就是已确认的 1 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "o"}, {"cls": "compare", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "start=6"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 6, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 6}, {"name": "end", "value": 8}, {"name": "已数到", "value": 2}], "caption": "s[6] = 'd' 是字母 → start 从 7 减到 6，区间 [6, 8) 有 2 格", "title": "左边还是字母 d：--start", "text": "检查 s[start - 1] = s[6] = 'd'，不是空格，条件成立，执行 --start。现在绿框 [6, 8) 圈住的就是已确认的 2 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "", "ring": "", "v": "c"}, {"cls": "compare", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "start=5"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 5, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 5}, {"name": "end", "value": 8}, {"name": "已数到", "value": 3}], "caption": "s[5] = 'o' 是字母 → start 从 6 减到 5，区间 [5, 8) 有 3 格", "title": "左边还是字母 o：--start", "text": "检查 s[start - 1] = s[5] = 'o'，不是空格，条件成立，执行 --start。现在绿框 [5, 8) 圈住的就是已确认的 3 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "t"}, {"cls": "compare", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "start=4"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 4, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 4}, {"name": "end", "value": 8}, {"name": "已数到", "value": 4}], "caption": "s[4] = 'c' 是字母 → start 从 5 减到 4，区间 [4, 8) 有 4 格", "title": "左边还是字母 c：--start", "text": "检查 s[start - 1] = s[4] = 'c'，不是空格，条件成立，执行 --start。现在绿框 [4, 8) 圈住的就是已确认的 4 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "compare", "ring": "", "v": "t"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "start=3"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 3, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 3}, {"name": "end", "value": 8}, {"name": "已数到", "value": 5}], "caption": "s[3] = 't' 是字母 → start 从 4 减到 3，区间 [3, 8) 有 5 格", "title": "左边还是字母 t：--start", "text": "检查 s[start - 1] = s[3] = 't'，不是空格，条件成立，执行 --start。现在绿框 [3, 8) 圈住的就是已确认的 5 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "", "ring": "", "v": "e"}, {"cls": "compare", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "t"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "start=2"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 2, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 2}, {"name": "end", "value": 8}, {"name": "已数到", "value": 6}], "caption": "s[2] = 'e' 是字母 → start 从 3 减到 2，区间 [2, 8) 有 6 格", "title": "左边还是字母 e：--start", "text": "检查 s[start - 1] = s[2] = 'e'，不是空格，条件成立，执行 --start。现在绿框 [2, 8) 圈住的就是已确认的 6 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "", "ring": "", "v": "l"}, {"cls": "compare", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "t"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "start=1"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 1, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 1}, {"name": "end", "value": 8}, {"name": "已数到", "value": 7}], "caption": "s[1] = 'e' 是字母 → start 从 2 减到 1，区间 [1, 8) 有 7 格", "title": "左边还是字母 e：--start", "text": "检查 s[start - 1] = s[1] = 'e'，不是空格，条件成立，执行 --start。现在绿框 [1, 8) 圈住的就是已确认的 7 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "compare", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "t"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "start=0"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 7}]}], "lines": [12, 13], "vars": [{"name": "start", "value": 0}, {"name": "end", "value": 8}, {"name": "已数到", "value": 8}], "caption": "s[0] = 'l' 是字母 → start 从 1 减到 0，区间 [0, 8) 有 8 格", "title": "左边还是字母 l：--start", "text": "检查 s[start - 1] = s[0] = 'l'，不是空格，条件成立，执行 --start。现在绿框 [0, 8) 圈住的就是已确认的 8 个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "t"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "start=0"}, {"pos": "bottom", "color": "green", "idx": 8, "label": "end=8"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 7, "label": "[0, 8)"}]}], "lines": [12], "vars": [{"name": "start", "value": 0}, {"name": "end", "value": 8}], "caption": "区间 [0, 8)：左闭右开，包含下标 0 到 7", "title": "第二个循环停下：左边界已确定", "text": "start 已经到 0，`start > 0` 不成立，短路保护不会访问 s[−1]。左边界 start=0 本身指向最后一个单词的第一个字母。", "tone": "info"}, {"rows": [{"label": "s", "cells": [{"cls": "answer", "ring": "", "v": "l"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "e"}, {"cls": "answer", "ring": "", "v": "t"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "o"}, {"cls": "answer", "ring": "", "v": "d"}, {"cls": "answer", "ring": "", "v": "e"}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 7, "label": "最后一个单词"}]}], "lines": [15], "vars": [{"name": "end", "value": 8}, {"name": "start", "value": 0}], "caption": "end − start = 8 − 0 = 8（左闭右开区间长度直接相减，不用加 1）", "title": "返回 end - start = 8", "text": "最后一个完整单词是 \"leetcode\"，落在区间 [0, 8) 内。左闭右开区间的格数就是 end − start = 8 − 0 = 8，所以返回 8。", "tone": "success"}]]}};
+const GENERATE_FRAMES = new Function("input", "modeKey", "const s = String(input);\nconst n = s.length;\nconst cellsBase = () => s.split('').map(ch => ({ v: ch, cls: '' }));\nconst wordOf = (a, b) => s.slice(a, b);\n\nlet end = n;\nconst frames = [];\n\nframes.push({\n  array: cellsBase(), arrayLabel: 's',\n  pointers: [{ idx: end, label: `end=${end}`, pos: 'top', color: 'blue' }],\n  line: 7,\n  vars: { end: end },\n  caption: `s 长度是 ${n}，合法下标是 0~${n - 1}；下标 ${n} 是右开边界位置`,\n  title: `end 先取字符串长度 ${n}`,\n  text: '`end` 是单词右边的开边界（不包含 end 这一格本身）。所以判断字符时要看 `s[end - 1]`，它才是紧挨在 end 左边的那一格。'\n});\n\nwhile (end > 0 && s[end - 1] === ' ') {\n  const oldEnd = end;\n  const checkedIdx = end - 1;\n  end--;\n  const arr = cellsBase();\n  arr[checkedIdx].cls = 'dim';\n  frames.push({\n    array: arr, arrayLabel: 's',\n    pointers: [{ idx: end, label: `end=${end}`, pos: 'top', color: 'blue' }],\n    lines: [8, 9],\n    vars: { end: end },\n    caption: `s[${checkedIdx}] 是空格 → end 从 ${oldEnd} 减到 ${end}，继续检查它左边的格子`,\n    title: `s[end - 1] = s[${checkedIdx}] 是空格，--end`,\n    text: `当前 end=${oldEnd}，所以检查 s[end - 1] = s[${checkedIdx}]，里面是空格 ' '。执行 --end 后 end=${end}，下一次要看 s[${end - 1}]。`\n  });\n}\n\nif (end === 0) {\n  frames.push({\n    array: cellsBase(), arrayLabel: 's',\n    pointers: [{ idx: 0, label: 'end=0', pos: 'top', color: 'blue' }],\n    line: 8,\n    vars: { end: 0 },\n    caption: 'end 已经为 0，左边 > 0 条件不成立',\n    title: '第一段循环结束：end = 0',\n    text: '`end > 0` 为假时右边 `s[end - 1]` 不会再执行（短路保护），因此不会读到 s[−1]。'\n  });\n} else {\n  const stopIdx = end - 1;\n  frames.push({\n    array: cellsBase(), arrayLabel: 's',\n    pointers: [{ idx: end, label: `end=${end}`, pos: 'top', color: 'blue' }],\n    line: 8,\n    vars: { end: end },\n    caption: `s[${stopIdx}] 是字母 ${s[stopIdx]}，不是空格，第一段循环停下`,\n    title: `遇到非空格字符，end 固定在 ${end}`,\n    text: `现在 s[end - 1] = s[${stopIdx}] = '${s[stopIdx]}'，条件 s[end - 1] == ' ' 为假。end 左边紧挨的最后一个非空字符已找到，右边界 end=${end} 之后不再改变。`\n  });\n}\n\nlet start = end;\nframes.push({\n  array: cellsBase(), arrayLabel: 's',\n  pointers: [\n    { idx: start, label: `start=${start}`, pos: 'top', color: 'blue' },\n    { idx: end, label: `end=${end}`, pos: 'bottom', color: 'green' }\n  ],\n  line: 11,\n  vars: { start: start, end: end },\n  caption: `start 和 end 暂时重合在 ${end}，区间 [${start}, ${end}) 还是空的`,\n  title: `复制右边界：int start = ${end}`,\n  text: '`start` 从 end 出发向左走，每遇到一个非空格字符就把它纳入左边界。`start` 本身指向区间左边第一格，判断时读 `s[start - 1]`。'\n});\n\nwhile (start > 0 && s[start - 1] !== ' ') {\n  const oldStart = start;\n  const checkIdx = start - 1;\n  start--;\n  const arr = cellsBase();\n  for (let k = start; k < end; k++) arr[k].cls = 'answer';\n  arr[checkIdx].cls = 'compare';\n  frames.push({\n    array: arr, arrayLabel: 's',\n    pointers: [\n      { idx: start, label: `start=${start}`, pos: 'top', color: 'blue' },\n      { idx: end, label: `end=${end}`, pos: 'bottom', color: 'green' }\n    ],\n    boxes: [{ from: start, to: end - 1, color: 'green', style: 'solid' }],\n    lines: [12, 13],\n    vars: { start: start, end: end, '已数到': end - start },\n    caption: `s[${checkIdx}] = '${s[checkIdx]}' 是字母 → start 从 ${oldStart} 减到 ${start}，区间 [${start}, ${end}) 有 ${end - start} 格`,\n    title: `左边还是字母 ${s[checkIdx]}：--start`,\n    text: `检查 s[start - 1] = s[${checkIdx}] = '${s[checkIdx]}'，不是空格，条件成立，执行 --start。现在绿框 [${start}, ${end}) 圈住的就是已确认的 ${end - start} 个字母。`\n  });\n}\n\nconst arrStop = cellsBase();\nfor (let k = start; k < end; k++) arrStop[k].cls = 'answer';\nlet stopReason = '';\nif (start === 0) {\n  stopReason = 'start 已经到 0，`start > 0` 不成立，短路保护不会访问 s[−1]';\n} else {\n  arrStop[start - 1].cls = 'compare';\n  stopReason = `s[start - 1] = s[${start - 1}] 是空格 ' '，左边已经没有属于这个单词的字母了`;\n}\nconst word = wordOf(start, end);\nframes.push({\n  array: arrStop, arrayLabel: 's',\n  pointers: [\n    { idx: start, label: `start=${start}`, pos: 'top', color: 'blue' },\n    { idx: end, label: `end=${end}`, pos: 'bottom', color: 'green' }\n  ],\n  boxes: end > start ? [{ from: start, to: end - 1, color: 'green', style: 'solid', label: `[${start}, ${end})` }] : [],\n  line: 12,\n  vars: { start: start, end: end },\n  caption: `区间 [${start}, ${end})：左闭右开，包含下标 ${start} 到 ${end - 1}`,\n  title: '第二个循环停下：左边界已确定',\n  text: stopReason + `。左边界 start=${start} 本身指向最后一个单词的第一个字母。`\n});\n\nconst finalCells = cellsBase().map((c, idx) => idx >= start && idx < end ? Object.assign({}, c, { cls: 'answer' }) : Object.assign({}, c, { cls: 'dim' }));\nframes.push({\n  array: finalCells, arrayLabel: 's',\n  pointers: [],\n  boxes: end > start ? [{ from: start, to: end - 1, color: 'green', style: 'solid', label: '最后一个单词' }] : [],\n  line: 15,\n  vars: { end: end, start: start },\n  caption: `end − start = ${end} − ${start} = ${end - start}（左闭右开区间长度直接相减，不用加 1）`,\n  title: `返回 end - start = ${end - start}`,\n  text: `最后一个完整单词是 \"${word}\"，落在区间 [${start}, ${end}) 内。左闭右开区间的格数就是 end − start = ${end} − ${start} = ${end - start}，所以返回 ${end - start}。`,\n  tone: 'success'\n});\nreturn frames;");
+const PARSE_CUSTOM = "if (!text.length) throw new Error('请输入字符串（可以包含空格）');\nif (text.length > 24) throw new Error('最多演示 24 个字符，方便看清每一步');\nif (/\\n|\\r/.test(text)) throw new Error('不支持换行，只演示单行字符串');\nreturn text;" === null ? null : new Function("text", "if (!text.length) throw new Error('请输入字符串（可以包含空格）');\nif (text.length > 24) throw new Error('最多演示 24 个字符，方便看清每一步');\nif (/\\n|\\r/.test(text)) throw new Error('不支持换行，只演示单行字符串');\nreturn text;");
+
+const COLORS = {
+  blue:   { badge: "#2563eb", border: "#3b82f6", bg: "#eff6ff", text: "#1d4ed8" },
+  green:  { badge: "#10b981", border: "#10b981", bg: "#ecfdf5", text: "#047857" },
+  orange: { badge: "#f97316", border: "#f97316", bg: "#fff7ed", text: "#c2410c" },
+  purple: { badge: "#8b5cf6", border: "#8b5cf6", bg: "#f5f3ff", text: "#6d28d9" },
+  rose:   { badge: "#e11d48", border: "#e11d48", bg: "#fff1f2", text: "#be123c" },
+  slate:  { badge: "#475569", border: "#64748b", bg: "#f8fafc", text: "#334155" }
+};
+const SPEEDS = [0.5, 1, 1.5, 2, 4];
+const STATE_CLASSES = ["st-answer", "st-active", "st-compare", "st-written", "st-dim", "st-placeholder", "st-warn"];
+
+let modeIdx = Math.max(0, DATA.modes.findIndex(m => m.key === (DATA.defaultMode || DATA.modes[0].key)));
+let caseIdx = 0;
+let customInput = null;
+let frames = [];
+let stepIdx = 0;
+let playing = false;
+let speedIdx = 1;
+let timer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+}
+function isDarkMode() {
+  return new URLSearchParams(location.search).get("theme") === "dark" || document.documentElement.classList.contains("dark");
+}
+function currentMode() { return DATA.modes[modeIdx]; }
+function currentCase() { return DATA.cases[caseIdx]; }
+
+function normalizeFrame(f) {
+  const out = Object.assign({}, f);
+  if (!out.rows) {
+    out.rows = [{
+      label: f.arrayLabel || "",
+      cells: f.array || [],
+      pointers: f.pointers || [],
+      boxes: f.boxes || []
+    }];
+  }
+  out.rows = out.rows.map(r => {
+    const ptrs = r.pointers || [];
+    const cells = (r.cells || []).map(c => {
+      if (c !== null && typeof c === "object") return c;
+      return { v: c, cls: "", ring: "" };
+    });
+    // 指针指向末尾下一格（如 end = s.size()）时补一个占位格承接指针标签
+    const maxP = ptrs.reduce((m, p) => Math.max(m, Number(p.idx) || 0), -1);
+    while (cells.length <= maxP) cells.push({ v: null, cls: "placeholder", ring: "" });
+    return {
+      label: r.label || "",
+      cells,
+      pointers: ptrs,
+      boxes: r.boxes || []
+    };
+  });
+  out.lines = f.lines || (typeof f.line === "number" && f.line > 0 ? [f.line] : []);
+  out.vars = f.vars ? (Array.isArray(f.vars) ? f.vars : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  out.caption = out.caption || "";
+  return out;
+}
+
+function loadFrames(keepIndex) {
+  stopTimer();
+  if (caseIdx === -1) {
+    const modeKey = currentMode().key;
+    try {
+      frames = GENERATE_FRAMES(customInput, modeKey).map(normalizeFrame);
+      if (!frames.length) throw new Error("empty frames");
+    } catch (e) {
+      frames = GENERATE_FRAMES(DATA.cases[0].input, modeKey).map(normalizeFrame);
+      caseIdx = 0; customInput = null;
+    }
+  } else {
+    frames = DATA.precomputed[currentMode().key][caseIdx].map(normalizeFrame);
+  }
+  stepIdx = keepIndex ? Math.min(stepIdx, frames.length - 1) : 0;
+  renderControls();
+  renderAll();
+  startTimer();
+}
+
+function renderControls() {
+  document.getElementById("demoTitle").textContent = DATA.title + " · 动画演示";
+  const modeRow = document.getElementById("modeRow");
+  modeRow.innerHTML = "";
+  if (DATA.modes.length > 1) {
+    modeRow.style.display = "flex";
+    if (DATA.modeLabel) {
+      const lab = document.createElement("span");
+      lab.className = "ctrl-label";
+      lab.textContent = DATA.modeLabel;
+      modeRow.appendChild(lab);
+    }
+    DATA.modes.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === modeIdx ? " active" : "");
+      b.textContent = m.label || m.key;
+      b.onclick = () => {
+        modeIdx = i;
+        if (caseIdx === -1) caseIdx = 0;
+        customInput = null;
+        loadFrames(false);
+      };
+      modeRow.appendChild(b);
+    });
+  } else {
+    modeRow.style.display = "none";
+  }
+
+  const caseRow = document.getElementById("caseRow");
+  caseRow.innerHTML = "";
+  const clab = document.createElement("span");
+  clab.className = "ctrl-label";
+  clab.textContent = DATA.inputLabel || "选数组：";
+  caseRow.appendChild(clab);
+  DATA.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (caseIdx === i ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { caseIdx = i; customInput = null; loadFrames(false); };
+    caseRow.appendChild(b);
+  });
+  if (PARSE_CUSTOM) {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "custom-input";
+    inp.placeholder = DATA.customPlaceholder || "自定义输入";
+    inp.value = customInput !== null ? (DATA.currentCustomText || "") : "";
+    inp.id = "customInputBox";
+    inp.onkeydown = (e) => { if (e.key === "Enter") loadCustom(inp.value); };
+    caseRow.appendChild(inp);
+    const lb = document.createElement("button");
+    lb.type = "button";
+    lb.className = "pill";
+    lb.textContent = "载入";
+    lb.onclick = () => loadCustom(inp.value);
+    caseRow.appendChild(lb);
+    const errSpan = document.createElement("span");
+    errSpan.id = "customErr";
+    errSpan.className = "custom-err";
+    errSpan.style.display = "none";
+    caseRow.appendChild(errSpan);
+  }
+}
+
+function loadCustom(text) {
+  const errEl = document.getElementById("customErr");
+  try {
+    const parsed = PARSE_CUSTOM(text);
+    if (parsed === null || parsed === undefined) throw new Error("输入为空");
+    // 先验证能生成步骤再切换
+    const test = GENERATE_FRAMES(parsed, currentMode().key);
+    if (!test || !test.length) throw new Error("没有可演示的步骤");
+    customInput = parsed;
+    DATA.currentCustomText = text;
+    caseIdx = -1;
+    const inp = document.getElementById("customInputBox");
+    if (inp) inp.value = text;
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    loadFrames(false);
+  } catch (e) {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = "自定义输入有误：" + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+function renderLegend(frame) {
+  const bar = document.getElementById("legendBar");
+  bar.innerHTML = "";
+  const legend = currentMode().legend || DATA.legend || [];
+  legend.forEach(item => {
+    const wrap = document.createElement("span");
+    wrap.className = "legend-item";
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    const col = COLORS[item.color || "blue"] || COLORS.blue;
+    if (item.type === "dashed") {
+      sw.style.background = "transparent";
+      sw.style.border = "2px dashed " + col.border;
+      sw.style.height = "13px";
+    } else if (item.type === "outline") {
+      sw.style.background = item.bg || "var(--cell-bg)";
+      sw.style.border = "2px solid " + col.border;
+    } else if (item.type === "badge") {
+      sw.style.background = col.badge;
+      sw.style.borderRadius = "3px";
+    } else {
+      sw.style.background = col.bg;
+      sw.style.border = "1.5px solid " + col.border;
+    }
+    const txt = document.createElement("span");
+    txt.textContent = item.text;
+    wrap.appendChild(sw);
+    wrap.appendChild(txt);
+    bar.appendChild(wrap);
+  });
+  if (frame.vars && frame.vars.length) {
+    const vg = document.createElement("div");
+    vg.className = "vars-group";
+    frame.vars.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "var-chip";
+      chip.innerHTML = "<b>" + escapeHtml(v.name) + "</b> = " + escapeHtml(v.value);
+      vg.appendChild(chip);
+    });
+    bar.appendChild(vg);
+  }
+}
+
+function renderStage(frame) {
+  const box = document.getElementById("stageBox");
+  box.innerHTML = "";
+  frame.rows.forEach(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "row-wrap";
+    if (r.label) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      lab.textContent = r.label;
+      wrap.appendChild(lab);
+    } else if (frame.rows.some(x => x.label)) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      wrap.appendChild(lab);
+    }
+    if (!r.cells.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "color:var(--muted);font-size:13px;padding:12px 4px;";
+      empty.textContent = "空数组（没有元素）";
+      wrap.appendChild(empty);
+      box.appendChild(wrap);
+      return;
+    }
+    const scroller = document.createElement("div");
+    scroller.className = "grid-scroll";
+    const grid = document.createElement("div");
+    grid.className = "cells-grid";
+    const n = r.cells.length;
+    const availW = Math.max(240, (box.clientWidth || 640) - (r.label ? 88 : 40));
+    let gap = n <= 7 ? 12 : (n <= 11 ? 8 : 5);
+    let cellW = n <= 7 ? 58 : Math.min(58, Math.floor((availW - (n - 1) * gap) / n));
+    cellW = Math.max(28, cellW);
+    const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
+    const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
+    grid.style.setProperty("--cell-gap", gap + "px");
+    grid.style.setProperty("--cell-h", cellH + "px");
+    grid.style.setProperty("--cell-font", fontPx + "px");
+    grid.style.setProperty("--ptr-font", cellW >= 44 ? "11px" : "10px");
+
+    r.boxes.forEach(bx => {
+      const d = document.createElement("div");
+      d.className = "box-overlay";
+      d.style.gridColumn = `${bx.from + 1} / ${bx.to + 2}`;
+      const col = COLORS[bx.color || "green"] || COLORS.green;
+      const isDashed = bx.style !== "solid";
+      d.style.border = `2px ${isDashed ? "dashed" : "solid"} ${col.border}`;
+      if (bx.label) {
+        const lb = document.createElement("span");
+        lb.className = "box-label";
+        lb.style.color = col.text;
+        lb.textContent = bx.label;
+        d.appendChild(lb);
+      }
+      grid.appendChild(d);
+    });
+
+    r.cells.forEach((c, idx) => {
+      const cell = document.createElement("div");
+      const clsList = (c.cls || "").split(/\s+/).filter(Boolean).map(x => "st-" + x.replace(/^st-/, ""));
+      cell.className = "cell " + clsList.filter(x => STATE_CLASSES.includes(x)).join(" ");
+      cell.style.gridColumn = String(idx + 1);
+      const val = c.text !== undefined ? c.text : c.v;
+      if (val === " " || val === "") {
+        cell.innerHTML = '<span class="space-mark">␣</span>';
+        cell.title = "空格字符（' '）";
+      } else {
+        cell.textContent = val === null || val === undefined ? "·" : String(val);
+      }
+      if (c.ring) {
+        const ring = document.createElement("div");
+        ring.className = "cell-ring";
+        const [rColor, rStyle] = String(c.ring).split("-");
+        const col = COLORS[rColor || "green"] || COLORS.green;
+        ring.style.borderColor = col.border;
+        if (rStyle === "solid") ring.style.borderStyle = "solid";
+        ring.title = c.ringTitle || "";
+        cell.appendChild(ring);
+      }
+      grid.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "cell-idx";
+      idxEl.style.gridColumn = String(idx + 1);
+      idxEl.textContent = c.hideIndex ? "" : String(idx);
+      grid.appendChild(idxEl);
+    });
+
+    // 上下指针标签：同一格多个指针自动并排显示
+    [ "top", "bottom" ].forEach(pos => {
+      const byCol = new Map();
+      r.pointers.filter(p => (p.pos || "top") === pos).forEach(p => {
+        if (p.idx < 0 || p.idx >= n) return;
+        if (!byCol.has(p.idx)) byCol.set(p.idx, []);
+        byCol.get(p.idx).push(p);
+      });
+      byCol.forEach((list, colIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "ptr-slot " + pos;
+        slot.style.gridColumn = String(colIdx + 1);
+        list.forEach(p => {
+          const col = COLORS[p.color || "blue"] || COLORS.blue;
+          const b = document.createElement("div");
+          b.className = "ptr-badge " + pos;
+          b.style.background = col.badge;
+          b.style.borderTopColor = col.badge;
+          b.style.borderBottomColor = col.badge;
+          b.style.color = "#fff";
+          b.textContent = p.label;
+          slot.appendChild(b);
+        });
+        grid.appendChild(slot);
+      });
+    });
+
+    scroller.appendChild(grid);
+    wrap.appendChild(scroller);
+    box.appendChild(wrap);
+  });
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = fmtInline(frame.caption || "");
+  box.appendChild(cap);
+}
+
+function renderDetail(frame) {
+  const mode = currentMode();
+  const code = (mode.code || DATA.code || "").replace(/\r/g, "").trimEnd();
+  const lines = code.split("\n");
+  const panel = document.getElementById("codePanel");
+  panel.innerHTML = "";
+  let activeEl = null;
+  lines.forEach((ln, i) => {
+    const d = document.createElement("div");
+    const isHl = frame.lines.includes(i + 1);
+    d.className = "code-line" + (isHl ? " hl" : "");
+    d.innerHTML = `<span class="ln">${i + 1}</span><span>${escapeHtml(ln) || " "}</span>`;
+    panel.appendChild(d);
+    if (isHl && !activeEl) activeEl = d;
+  });
+  if (activeEl) {
+    const lineTop = activeEl.offsetTop;
+    const lineBottom = lineTop + activeEl.offsetHeight;
+    if (lineTop < panel.scrollTop + 8 || lineBottom > panel.scrollTop + panel.clientHeight - 8) {
+      panel.scrollTop = Math.max(0, lineTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2);
+    }
+  }
+  const exp = document.getElementById("explainPanel");
+  const tone = frame.tone || "info";
+  exp.className = "explain-panel" + (tone === "success" ? " tone-success" : tone === "warn" ? " tone-warn" : "");
+  exp.innerHTML = `<div class="explain-title">${escapeHtml(frame.title || "")}</div><div class="explain-text">${fmtInline(frame.text || "")}</div>`;
+}
+
+function renderAll() {
+  if (!frames.length) return;
+  const f = frames[stepIdx];
+  renderLegend(f);
+  renderStage(f);
+  renderDetail(f);
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${frames.length}`;
+  document.getElementById("btnPlay").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+}
+
+function stopTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+function startTimer() {
+  stopTimer();
+  if (!playing) { renderAll(); return; }
+  if (stepIdx >= frames.length - 1) { playing = false; renderAll(); return; }
+  renderAll();
+  timer = setTimeout(() => {
+    stepIdx = Math.min(stepIdx + 1, frames.length - 1);
+    if (stepIdx >= frames.length - 1) { playing = false; stopTimer(); renderAll(); return; }
+    startTimer();
+  }, Math.round(1100 / SPEEDS[speedIdx]));
+}
+function setPlaying(p) {
+  playing = p;
+  if (playing && stepIdx >= frames.length - 1) stepIdx = 0;
+  startTimer();
+}
+
+document.getElementById("btnReset").onclick = () => { playing = false; stepIdx = 0; startTimer(); };
+document.getElementById("btnPrev").onclick = () => { playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); };
+document.getElementById("btnNext").onclick = () => { playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); };
+document.getElementById("btnPlay").onclick = () => setPlaying(!playing);
+document.getElementById("btnSpeed").onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  document.getElementById("btnSpeed").textContent = "速度: " + SPEEDS[speedIdx] + "x";
+  if (playing) startTimer();
+};
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "algo-demo-theme") {
+    document.documentElement.classList.toggle("dark", !!e.data.dark);
+    reportHeight();
+  }
+});
+function reportHeight() {
+  try { parent.postMessage({ type: "algo-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch (_) {}
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+}
+
+if (window.parent !== window) {
+  // 嵌入网页时由父页面设置高度；默认透明背景，背景色用卡片色
+} else {
+  document.body.classList.add("standalone");
+  document.getElementById("demoOpenLink").style.display = "none";
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+}
+
+loadFrames(false);
+</script>
+</body>
+</html>
