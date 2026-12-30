@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力扣 209 长度最小的子数组（滑动窗口收缩） · 动画演示</title>
+<style>
+  :root {
+    --page-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --stage-bg: #fafbfc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --cell-bg: #ffffff;
+    --cell-border: #d1d5db;
+    --code-bg: #f3f4f6;
+    --code-text: #1f2937;
+    --code-ln: #9ca3af;
+    --code-hl: #dbeafe;
+    --btn-bg: #ffffff;
+    --btn-hover: #f3f4f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark {
+    --page-bg: #0b1120;
+    --card-bg: #0f172a;
+    --stage-bg: #131c31;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263349;
+    --cell-bg: #1e293b;
+    --cell-border: #334155;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-ln: #64748b;
+    --code-hl: rgba(37, 99, 235, 0.32);
+    --btn-bg: #1e293b;
+    --btn-hover: #27354d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.standalone { background: var(--page-bg); padding: 20px 14px; }
+  body.standalone .demo-card { max-width: 940px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .demo-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; }
+  .demo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .demo-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .demo-open { font-size: 12px; color: var(--muted); text-decoration: none; display: none; }
+  body.standalone .demo-open { display: inline; color: var(--accent); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .ctrl-label { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  button.pill { appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; font-family: inherit; }
+  button.pill:hover { background: var(--btn-hover); }
+  button.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  input.custom-input { border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .custom-err { color: #dc2626; font-size: 12px; width: 100%; }
+
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 2px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+  .vars-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .var-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(37,99,235,0.08); color: var(--text); border: 1px solid rgba(37,99,235,0.18); padding: 2px 8px; border-radius: 6px; }
+  .var-chip b { color: var(--accent); font-weight: 600; }
+
+  .stage-box { background: var(--stage-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px 14px; }
+  .row-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row-wrap:last-of-type { margin-bottom: 0; }
+  .row-label { width: 54px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+  .grid-scroll { overflow-x: auto; padding: 10px 6px 8px 4px; flex: 1; min-width: 0; }
+  .cells-grid { display: grid; grid-template-rows: auto minmax(var(--cell-h, 50px), auto) 18px auto; row-gap: 3px; column-gap: var(--cell-gap, 10px); align-items: center; margin: 0 auto; width: max-content; }
+  .cell { grid-row: 2; min-height: var(--cell-h, 50px); border-radius: 10px; border: 1.5px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; font-size: var(--cell-font, 20px); font-weight: 600; position: relative; color: var(--text); transition: border-color .15s, background .15s; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cell .space-mark { color: var(--muted); font-weight: 400; font-size: var(--cell-font, 20px); }
+  .cell-idx { grid-row: 3; text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ptr-slot { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; flex-wrap: wrap; }
+  .ptr-slot.top { grid-row: 1; }
+  .ptr-slot.bottom { grid-row: 4; }
+
+  .st-answer { background: #ecfdf5 !important; border-color: #34d399 !important; color: #065f46 !important; }
+  html.dark .st-answer { background: rgba(16,185,129,0.14) !important; border-color: rgba(16,185,129,0.5) !important; color: #6ee7b7 !important; }
+  .st-active { border-color: #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #eff6ff !important; }
+  html.dark .st-active { background: rgba(37,99,235,0.18) !important; }
+  .st-compare { background: #fff7ed !important; border-color: #fb923c !important; }
+  html.dark .st-compare { background: rgba(251,146,60,0.16) !important; }
+  .st-written { background: #fef9c3 !important; border-color: #eab308 !important; }
+  html.dark .st-written { background: rgba(234,179,8,0.2) !important; }
+  .st-dim { opacity: 0.52; background: transparent !important; }
+  .st-placeholder { border-style: dashed !important; color: var(--muted) !important; background: transparent !important; font-weight: 400 !important; }
+  .st-warn { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  html.dark .st-warn { background: rgba(239,68,68,0.16) !important; color: #fca5a5 !important; }
+
+  .cell-ring { position: absolute; inset: -5px; border-radius: 13px; pointer-events: none; border: 2px dashed #10b981; }
+  .box-overlay { grid-row: 2; pointer-events: none; border-radius: 13px; margin: -7px -4px; position: relative; align-self: stretch; }
+  .box-label { position: absolute; top: -10px; left: 8px; font-size: 10px; background: var(--card-bg); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+  .ptr-badge { color: #fff; font-size: var(--ptr-font, 11px); font-weight: 600; padding: 2px 6px; border-radius: 5px; position: relative; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  .ptr-badge.top::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: inherit; }
+  .ptr-badge.bottom::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-bottom-color: inherit; }
+
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; min-height: 20px; line-height: 1.55; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .code-panel { position: relative; background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 20px; color: var(--code-text); max-height: 340px; }
+  .code-line { display: flex; white-space: pre; padding: 0 10px 0 0; border-left: 3px solid transparent; }
+  .code-line.hl { background: var(--code-hl); border-left-color: var(--accent); }
+  .code-line .ln { width: 28px; flex: none; text-align: right; padding-right: 10px; color: var(--code-ln); user-select: none; }
+  .explain-panel { border: 1px solid var(--border); border-left: 4px solid #2563eb; border-radius: 10px; padding: 13px 15px; font-size: 13.5px; line-height: 1.65; background: var(--card-bg); }
+  .explain-panel.tone-success { border-left-color: #16a34a; }
+  .explain-panel.tone-warn { border-left-color: #ea580c; }
+  .explain-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .explain-text { color: var(--text); opacity: 0.88; }
+  .explain-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px; }
+
+  .playback-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .playback-bar button.pill { padding: 7px 14px; }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; min-width: 84px; }
+  button.pill.primary:hover { background: var(--accent-hover); }
+  .step-counter { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 56px; }
+</style>
+</head>
+<body>
+<div class="demo-card">
+  <div class="demo-header">
+    <h2 class="demo-title" id="demoTitle"></h2>
+    <a class="demo-open" id="demoOpenLink" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <div class="ctrl-row" id="modeRow" style="display:none"></div>
+  <div class="ctrl-row" id="caseRow"></div>
+  <div class="legend-bar" id="legendBar"></div>
+  <div class="stage-box" id="stageBox"></div>
+  <div class="detail-grid">
+    <div class="code-panel" id="codePanel"></div>
+    <div class="explain-panel" id="explainPanel"></div>
+  </div>
+  <div class="playback-bar">
+    <button class="pill" id="btnReset" title="回到第 1 步">⏮ 重置</button>
+    <button class="pill" id="btnPrev">◀ 上一步</button>
+    <button class="pill primary" id="btnPlay">⏸ 暂停</button>
+    <button class="pill" id="btnNext">下一步 ▶</button>
+    <button class="pill" id="btnSpeed" title="切换播放速度">速度: 1x</button>
+    <span class="step-counter" id="stepCounter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"id": "209", "title": "力扣 209 长度最小的子数组（滑动窗口收缩）", "inputLabel": "选 target | 数组：", "modeLabel": "写法对比：", "customPlaceholder": "格式: target | 正整数数组，如 7 | 2 3 1 2 4 3", "modes": [{"key": "main", "label": "与提交版一致（while 连续收缩）", "code": "#include <vector>\n#include <algorithm>\n\nclass Solution {\npublic:\n    int minSubArrayLen(int target, std::vector<int>& nums) {\n\n        int n = static_cast<int>(nums.size());\n        int left = 0;\n        int best = n + 1;\n        long long sum = 0;\n        for (int right = 0; right < n; ++right) {\n            sum += nums[right];\n            while (sum >= target) {\n                best = std::min(best, right - left + 1);\n                sum -= nums[left];\n                ++left;\n            }\n        }\n        if (best == n + 1) return 0;\n        return best;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "right（右边界，扩大窗口）"}, {"type": "badge", "color": "orange", "text": "left（左边界，达标后收缩）"}, {"type": "dashed", "color": "purple", "text": "虚线框 = 当前窗口 [left, right]"}, {"type": "fill", "color": "green", "text": "满足条件的最短子数组"}]}, {"key": "buggy", "label": "常见错法：while 改成 if", "code": "#include <vector>\n#include <algorithm>\n\nclass Solution {\npublic:\n    int minSubArrayLen(int target, std::vector<int>& nums) {\n\n        int n = static_cast<int>(nums.size());\n        int left = 0;\n        int best = n + 1;\n        long long sum = 0;\n        for (int right = 0; right < n; ++right) {\n            sum += nums[right];\n            if (sum >= target) {\n                best = std::min(best, right - left + 1);\n                sum -= nums[left];\n                ++left;\n            }\n        }\n        if (best == n + 1) return 0;\n        return best;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "right"}, {"type": "badge", "color": "orange", "text": "left（if 每轮只缩一次）"}, {"type": "fill", "color": "rose", "text": "收缩后 sum 仍 >= target 却漏缩的窗口"}, {"type": "fill", "color": "green", "text": "真正正确的最短子数组"}]}], "defaultMode": "main", "cases": [{"label": "示例1 t=7 [2,3,1,2,4,3]", "input": {"nums": [2, 3, 1, 2, 4, 3], "target": 7}}, {"label": "示例2 t=4 [1,4,4]", "input": {"nums": [1, 4, 4], "target": 4}}, {"label": "手算 t=7 [2,1,4,3]", "input": {"nums": [2, 1, 4, 3], "target": 7}}, {"label": "错法典型 t=6 [1,1,5]", "input": {"nums": [1, 1, 5], "target": 6}}, {"label": "无解 t=11 [1,1,1]", "input": {"nums": [1, 1, 1], "target": 11}}], "precomputed": {"main": [[{"rows": [{"label": "nums", "cells": [{"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 7}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=7"}], "caption": "target = 7，窗口和 sum = 0，best 先用 n+1 = 7 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 7", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 7}], "caption": "right 扩到 0，把 nums[0] = 2 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 5}, {"name": "target", "value": 7}], "caption": "right 扩到 1，把 nums[1] = 3 加进窗口，sum = 5", "title": "扩大窗口：sum = 5", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 5。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 6}, {"name": "target", "value": 7}], "caption": "right 扩到 2，把 nums[2] = 1 加进窗口，sum = 6", "title": "扩大窗口：sum = 6", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 6。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 3, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 3}, {"name": "left", "value": 0}, {"name": "sum", "value": 8}, {"name": "target", "value": 7}], "caption": "right 扩到 3，把 nums[3] = 2 加进窗口，sum = 8", "title": "扩大窗口：sum = 8", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 3]，长度 4，窗口和 8。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 3, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 6}, {"name": "left", "value": 1}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 4}, {"name": "best", "value": 4}], "caption": "sum >= target：记录长度 4（best=4），减去 nums[0]=2，sum → 6，left → 1", "title": "收缩左端：长度 4，新 sum = 6", "text": "第 15 行用当前窗口长度 4 更新 best（原来是 7，现在是 4）。第 16–17 行去掉左端元素 2 并左移 left，看剩下的窗口和 6 是否还 ≥ 7——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 4, "label": "right=4"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 4, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 4}, {"name": "left", "value": 1}, {"name": "sum", "value": 10}, {"name": "target", "value": 7}], "caption": "right 扩到 4，把 nums[4] = 4 加进窗口，sum = 10", "title": "扩大窗口：sum = 10", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [1, 4]，长度 4，窗口和 10。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 4, "label": "right=4"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 4, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 7}, {"name": "left", "value": 2}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 4}, {"name": "best", "value": 4}], "caption": "sum >= target：记录长度 4（best=4），减去 nums[1]=3，sum → 7，left → 2", "title": "收缩左端：长度 4，新 sum = 7", "text": "第 15 行用当前窗口长度 4 更新 best（原来是 4，现在是 4）。第 16–17 行去掉左端元素 3 并左移 left，看剩下的窗口和 7 是否还 ≥ 7——仍然达标，继续 while 收缩！", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "left=3"}, {"pos": "top", "color": "blue", "idx": 4, "label": "right=4"}], "boxes": [{"color": "purple", "style": "dashed", "from": 3, "to": 4, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 6}, {"name": "left", "value": 3}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 3}, {"name": "best", "value": 3}], "caption": "sum >= target：记录长度 3（best=3），减去 nums[2]=1，sum → 6，left → 3", "title": "收缩左端：长度 3，新 sum = 6", "text": "第 15 行用当前窗口长度 3 更新 best（原来是 4，现在是 3）。第 16–17 行去掉左端元素 1 并左移 left，看剩下的窗口和 6 是否还 ≥ 7——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "compare", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "left=3"}, {"pos": "top", "color": "blue", "idx": 5, "label": "right=5"}], "boxes": [{"color": "purple", "style": "dashed", "from": 3, "to": 5, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 5}, {"name": "left", "value": 3}, {"name": "sum", "value": 9}, {"name": "target", "value": 7}], "caption": "right 扩到 5，把 nums[5] = 3 加进窗口，sum = 9", "title": "扩大窗口：sum = 9", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [3, 5]，长度 3，窗口和 9。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 4, "label": "left=4"}, {"pos": "top", "color": "blue", "idx": 5, "label": "right=5"}], "boxes": [{"color": "purple", "style": "dashed", "from": 4, "to": 5, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 7}, {"name": "left", "value": 4}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 3}, {"name": "best", "value": 3}], "caption": "sum >= target：记录长度 3（best=3），减去 nums[3]=2，sum → 7，left → 4", "title": "收缩左端：长度 3，新 sum = 7", "text": "第 15 行用当前窗口长度 3 更新 best（原来是 3，现在是 3）。第 16–17 行去掉左端元素 2 并左移 left，看剩下的窗口和 7 是否还 ≥ 7——仍然达标，继续 while 收缩！", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 5, "label": "left=5"}, {"pos": "top", "color": "blue", "idx": 5, "label": "right=5"}], "boxes": [{"color": "purple", "style": "dashed", "from": 5, "to": 5, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 3}, {"name": "left", "value": 5}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 2}, {"name": "best", "value": 2}], "caption": "sum >= target：记录长度 2（best=2），减去 nums[4]=4，sum → 3，left → 5", "title": "收缩左端：长度 2，新 sum = 3", "text": "第 15 行用当前窗口长度 2 更新 best（原来是 3，现在是 2）。第 16–17 行去掉左端元素 4 并左移 left，看剩下的窗口和 3 是否还 ≥ 7——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 4, "to": 5, "label": "答案窗口"}]}], "lines": [21], "vars": [{"name": "best", "value": 2}, {"name": "结果", "value": 2}], "caption": "循环结束，返回 best = 2", "title": "返回 2", "text": "绿底框出的区间 [4, 5] 和 ≥ 7 且长度最短，返回 best = 2。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 4}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=4"}], "caption": "target = 4，窗口和 sum = 0，best 先用 n+1 = 4 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 4", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 1}, {"name": "target", "value": 4}], "caption": "right 扩到 0，把 nums[0] = 1 加进窗口，sum = 1", "title": "扩大窗口：sum = 1", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 5}, {"name": "target", "value": 4}], "caption": "right 扩到 1，把 nums[1] = 4 加进窗口，sum = 5", "title": "扩大窗口：sum = 5", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 5。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 1, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 4}, {"name": "left", "value": 1}, {"name": "target", "value": 4}, {"name": "本轮长度", "value": 2}, {"name": "best", "value": 2}], "caption": "sum >= target：记录长度 2（best=2），减去 nums[0]=1，sum → 4，left → 1", "title": "收缩左端：长度 2，新 sum = 4", "text": "第 15 行用当前窗口长度 2 更新 best（原来是 4，现在是 2）。第 16–17 行去掉左端元素 1 并左移 left，看剩下的窗口和 4 是否还 ≥ 4——仍然达标，继续 while 收缩！", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": []}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 0}, {"name": "left", "value": 2}, {"name": "target", "value": 4}, {"name": "本轮长度", "value": 1}, {"name": "best", "value": 1}], "caption": "sum >= target：记录长度 1（best=1），减去 nums[1]=4，sum → 0，left → 2", "title": "收缩左端：长度 1，新 sum = 0", "text": "第 15 行用当前窗口长度 1 更新 best（原来是 2，现在是 1）。第 16–17 行去掉左端元素 4 并左移 left，看剩下的窗口和 0 是否还 ≥ 4——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "compare", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 2}, {"name": "sum", "value": 4}, {"name": "target", "value": 4}], "caption": "right 扩到 2，把 nums[2] = 4 加进窗口，sum = 4", "title": "扩大窗口：sum = 4", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [2, 2]，长度 1，窗口和 4。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}, {"v": "·", "cls": "placeholder", "ring": "", "synthetic": true}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "left=3"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": []}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 0}, {"name": "left", "value": 3}, {"name": "target", "value": 4}, {"name": "本轮长度", "value": 1}, {"name": "best", "value": 1}], "caption": "sum >= target：记录长度 1（best=1），减去 nums[2]=4，sum → 0，left → 3", "title": "收缩左端：长度 1，新 sum = 0", "text": "第 15 行用当前窗口长度 1 更新 best（原来是 1，现在是 1）。第 16–17 行去掉左端元素 4 并左移 left，看剩下的窗口和 0 是否还 ≥ 4——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 1, "to": 1, "label": "答案窗口"}]}], "lines": [21], "vars": [{"name": "best", "value": 1}, {"name": "结果", "value": 1}], "caption": "循环结束，返回 best = 1", "title": "返回 1", "text": "绿底框出的区间 [1, 1] 和 ≥ 4 且长度最短，返回 best = 1。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 2, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 7}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=5"}], "caption": "target = 7，窗口和 sum = 0，best 先用 n+1 = 5 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 5", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 7}], "caption": "right 扩到 0，把 nums[0] = 2 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 3}, {"name": "target", "value": 7}], "caption": "right 扩到 1，把 nums[1] = 1 加进窗口，sum = 3", "title": "扩大窗口：sum = 3", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 3。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 7}, {"name": "target", "value": 7}], "caption": "right 扩到 2，把 nums[2] = 4 加进窗口，sum = 7", "title": "扩大窗口：sum = 7", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 7。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 2, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 5}, {"name": "left", "value": 1}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 3}, {"name": "best", "value": 3}], "caption": "sum >= target：记录长度 3（best=3），减去 nums[0]=2，sum → 5，left → 1", "title": "收缩左端：长度 3，新 sum = 5", "text": "第 15 行用当前窗口长度 3 更新 best（原来是 5，现在是 3）。第 16–17 行去掉左端元素 2 并左移 left，看剩下的窗口和 5 是否还 ≥ 7——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "compare", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 3, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 3}, {"name": "left", "value": 1}, {"name": "sum", "value": 8}, {"name": "target", "value": 7}], "caption": "right 扩到 3，把 nums[3] = 3 加进窗口，sum = 8", "title": "扩大窗口：sum = 8", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [1, 3]，长度 3，窗口和 8。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 3, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 7}, {"name": "left", "value": 2}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 3}, {"name": "best", "value": 3}], "caption": "sum >= target：记录长度 3（best=3），减去 nums[1]=1，sum → 7，left → 2", "title": "收缩左端：长度 3，新 sum = 7", "text": "第 15 行用当前窗口长度 3 更新 best（原来是 3，现在是 3）。第 16–17 行去掉左端元素 1 并左移 left，看剩下的窗口和 7 是否还 ≥ 7——仍然达标，继续 while 收缩！", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "left=3"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 3, "to": 3, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 3}, {"name": "left", "value": 3}, {"name": "target", "value": 7}, {"name": "本轮长度", "value": 2}, {"name": "best", "value": 2}], "caption": "sum >= target：记录长度 2（best=2），减去 nums[2]=4，sum → 3，left → 3", "title": "收缩左端：长度 2，新 sum = 3", "text": "第 15 行用当前窗口长度 2 更新 best（原来是 3，现在是 2）。第 16–17 行去掉左端元素 4 并左移 left，看剩下的窗口和 3 是否还 ≥ 7——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 2, "to": 3, "label": "答案窗口"}]}], "lines": [21], "vars": [{"name": "best", "value": 2}, {"name": "结果", "value": 2}], "caption": "循环结束，返回 best = 2", "title": "返回 2", "text": "绿底框出的区间 [2, 3] 和 ≥ 7 且长度最短，返回 best = 2。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 5, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 6}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=4"}], "caption": "target = 6，窗口和 sum = 0，best 先用 n+1 = 4 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 4", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 1}, {"name": "target", "value": 6}], "caption": "right 扩到 0，把 nums[0] = 1 加进窗口，sum = 1", "title": "扩大窗口：sum = 1", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 6}], "caption": "right 扩到 1，把 nums[1] = 1 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 7}, {"name": "target", "value": 6}], "caption": "right 扩到 2，把 nums[2] = 5 加进窗口，sum = 7", "title": "扩大窗口：sum = 7", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 7。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 2, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 6}, {"name": "left", "value": 1}, {"name": "target", "value": 6}, {"name": "本轮长度", "value": 3}, {"name": "best", "value": 3}], "caption": "sum >= target：记录长度 3（best=3），减去 nums[0]=1，sum → 6，left → 1", "title": "收缩左端：长度 3，新 sum = 6", "text": "第 15 行用当前窗口长度 3 更新 best（原来是 4，现在是 3）。第 16–17 行去掉左端元素 1 并左移 left，看剩下的窗口和 6 是否还 ≥ 6——仍然达标，继续 while 收缩！", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 2, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 5}, {"name": "left", "value": 2}, {"name": "target", "value": 6}, {"name": "本轮长度", "value": 2}, {"name": "best", "value": 2}], "caption": "sum >= target：记录长度 2（best=2），减去 nums[1]=1，sum → 5，left → 2", "title": "收缩左端：长度 2，新 sum = 5", "text": "第 15 行用当前窗口长度 2 更新 best（原来是 3，现在是 2）。第 16–17 行去掉左端元素 1 并左移 left，看剩下的窗口和 5 是否还 ≥ 6——已小于 target，停止收缩。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 5}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 1, "to": 2, "label": "答案窗口"}]}], "lines": [21], "vars": [{"name": "best", "value": 2}, {"name": "结果", "value": 2}], "caption": "循环结束，返回 best = 2", "title": "返回 2", "text": "绿底框出的区间 [1, 2] 和 ≥ 6 且长度最短，返回 best = 2。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 11}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=4"}], "caption": "target = 11，窗口和 sum = 0，best 先用 n+1 = 4 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 4", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 1}, {"name": "target", "value": 11}], "caption": "right 扩到 0，把 nums[0] = 1 加进窗口，sum = 1", "title": "扩大窗口：sum = 1", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 11}], "caption": "right 扩到 1，把 nums[1] = 1 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 1}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 3}, {"name": "target", "value": 11}], "caption": "right 扩到 2，把 nums[2] = 1 加进窗口，sum = 3", "title": "扩大窗口：sum = 3", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 3。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}], "pointers": [], "boxes": []}], "lines": [20], "vars": [{"name": "best", "value": 0}, {"name": "结果", "value": 0}], "caption": "best 仍是初值 4，第 20 行转成 0", "title": "返回 0", "text": "整段数组加起来也没达到 target，best 仍是 4，第 20 行把 n+1 转成约定的返回值 0。", "tone": "success"}]], "buggy": [[{"rows": [{"label": "nums", "cells": [{"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 7}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=7"}], "caption": "target = 7，窗口和 sum = 0，best 先用 n+1 = 7 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 7", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 7}], "caption": "right 扩到 0，把 nums[0] = 2 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 5}, {"name": "target", "value": 7}], "caption": "right 扩到 1，把 nums[1] = 3 加进窗口，sum = 5", "title": "扩大窗口：sum = 5", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 5。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 6}, {"name": "target", "value": 7}], "caption": "right 扩到 2，把 nums[2] = 1 加进窗口，sum = 6", "title": "扩大窗口：sum = 6", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 6。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 3, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 3}, {"name": "left", "value": 0}, {"name": "sum", "value": 8}, {"name": "target", "value": 7}], "caption": "right 扩到 3，把 nums[3] = 2 加进窗口，sum = 8", "title": "扩大窗口：sum = 8", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 3]，长度 4，窗口和 8。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 3, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 6}, {"name": "left", "value": 1}, {"name": "target", "value": 7}, {"name": "仍达标", "value": "false"}, {"name": "best", "value": 4}], "caption": "if 只收缩一次：去掉 nums[0] 后 left=1，sum=6", "title": "if 收缩了一次左端（本轮条件已不满足）", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 2 后 sum 变为 6，left 移到 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 4, "label": "right=4"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 4, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 4}, {"name": "left", "value": 1}, {"name": "sum", "value": 10}, {"name": "target", "value": 7}], "caption": "right 扩到 4，把 nums[4] = 4 加进窗口，sum = 10", "title": "扩大窗口：sum = 10", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [1, 4]，长度 4，窗口和 10。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 4, "label": "right=4"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 4, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 7}, {"name": "left", "value": 2}, {"name": "target", "value": 7}, {"name": "仍达标", "value": "true"}, {"name": "best", "value": 4}], "caption": "if 只收缩一次：去掉 nums[1] 后 left=2，sum=7，仍 >= target 但不再缩了！", "title": "错法：sum 仍 >= target，if 却直接退出", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 3 后 sum 变为 7，left 移到 2。可此时 sum = 7 依然 ≥ 7，本可以继续向右缩窗口找更短长度，if 却已经结束了！", "tone": "warn"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "compare", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 5, "label": "right=5"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 5, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 5}, {"name": "left", "value": 2}, {"name": "sum", "value": 10}, {"name": "target", "value": 7}], "caption": "right 扩到 5，把 nums[5] = 3 加进窗口，sum = 10", "title": "扩大窗口：sum = 10", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [2, 5]，长度 4，窗口和 10。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "left=3"}, {"pos": "top", "color": "blue", "idx": 5, "label": "right=5"}], "boxes": [{"color": "purple", "style": "dashed", "from": 3, "to": 5, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 9}, {"name": "left", "value": 3}, {"name": "target", "value": 7}, {"name": "仍达标", "value": "true"}, {"name": "best", "value": 4}], "caption": "if 只收缩一次：去掉 nums[2] 后 left=3，sum=9，仍 >= target 但不再缩了！", "title": "错法：sum 仍 >= target，if 却直接退出", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 1 后 sum 变为 9，left 移到 3。可此时 sum = 9 依然 ≥ 7，本可以继续向右缩窗口找更短长度，if 却已经结束了！", "tone": "warn"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 4, "to": 5, "label": "正确最短窗口"}]}], "lines": [21], "vars": [{"name": "错法结果", "value": 4}, {"name": "正确答案", "value": 2}], "caption": "循环结束，返回 best = 4", "title": "错法结果：返回 4，正确答案应为 2", "text": "错法因为每轮只用 if 缩一次左端，漏掉了连续收缩能得到的更短窗口。正确答案是绿底框出的 [4, 5] 这一段，长度应为 2。", "tone": "warn"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 4}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=4"}], "caption": "target = 4，窗口和 sum = 0，best 先用 n+1 = 4 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 4", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 1}, {"name": "target", "value": 4}], "caption": "right 扩到 0，把 nums[0] = 1 加进窗口，sum = 1", "title": "扩大窗口：sum = 1", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 5}, {"name": "target", "value": 4}], "caption": "right 扩到 1，把 nums[1] = 4 加进窗口，sum = 5", "title": "扩大窗口：sum = 5", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 5。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 1, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 4}, {"name": "left", "value": 1}, {"name": "target", "value": 4}, {"name": "仍达标", "value": "true"}, {"name": "best", "value": 2}], "caption": "if 只收缩一次：去掉 nums[0] 后 left=1，sum=4，仍 >= target 但不再缩了！", "title": "错法：sum 仍 >= target，if 却直接退出", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 1 后 sum 变为 4，left 移到 1。可此时 sum = 4 依然 ≥ 4，本可以继续向右缩窗口找更短长度，if 却已经结束了！", "tone": "warn"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "compare", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 1}, {"name": "sum", "value": 8}, {"name": "target", "value": 4}], "caption": "right 扩到 2，把 nums[2] = 4 加进窗口，sum = 8", "title": "扩大窗口：sum = 8", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [1, 2]，长度 2，窗口和 8。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 4}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 2, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 4}, {"name": "left", "value": 2}, {"name": "target", "value": 4}, {"name": "仍达标", "value": "true"}, {"name": "best", "value": 2}], "caption": "if 只收缩一次：去掉 nums[1] 后 left=2，sum=4，仍 >= target 但不再缩了！", "title": "错法：sum 仍 >= target，if 却直接退出", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 4 后 sum 变为 4，left 移到 2。可此时 sum = 4 依然 ≥ 4，本可以继续向右缩窗口找更短长度，if 却已经结束了！", "tone": "warn"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 4}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 1, "to": 1, "label": "正确最短窗口"}]}], "lines": [21], "vars": [{"name": "错法结果", "value": 2}, {"name": "正确答案", "value": 1}], "caption": "循环结束，返回 best = 2", "title": "错法结果：返回 2，正确答案应为 1", "text": "错法因为每轮只用 if 缩一次左端，漏掉了连续收缩能得到的更短窗口。正确答案是绿底框出的 [1, 1] 这一段，长度应为 1。", "tone": "warn"}], [{"rows": [{"label": "nums", "cells": [{"v": 2, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 7}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=5"}], "caption": "target = 7，窗口和 sum = 0，best 先用 n+1 = 5 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 5", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 7}], "caption": "right 扩到 0，把 nums[0] = 2 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 3}, {"name": "target", "value": 7}], "caption": "right 扩到 1，把 nums[1] = 1 加进窗口，sum = 3", "title": "扩大窗口：sum = 3", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 3。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 7}, {"name": "target", "value": 7}], "caption": "right 扩到 2，把 nums[2] = 4 加进窗口，sum = 7", "title": "扩大窗口：sum = 7", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 7。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 2, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 5}, {"name": "left", "value": 1}, {"name": "target", "value": 7}, {"name": "仍达标", "value": "false"}, {"name": "best", "value": 3}], "caption": "if 只收缩一次：去掉 nums[0] 后 left=1，sum=5", "title": "if 收缩了一次左端（本轮条件已不满足）", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 2 后 sum 变为 5，left 移到 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "compare", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 3, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 3}, {"name": "left", "value": 1}, {"name": "sum", "value": 8}, {"name": "target", "value": 7}], "caption": "right 扩到 3，把 nums[3] = 3 加进窗口，sum = 8", "title": "扩大窗口：sum = 8", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [1, 3]，长度 3，窗口和 8。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 4}, {"cls": "", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "left=2"}, {"pos": "top", "color": "blue", "idx": 3, "label": "right=3"}], "boxes": [{"color": "purple", "style": "dashed", "from": 2, "to": 3, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 7}, {"name": "left", "value": 2}, {"name": "target", "value": 7}, {"name": "仍达标", "value": "true"}, {"name": "best", "value": 3}], "caption": "if 只收缩一次：去掉 nums[1] 后 left=2，sum=7，仍 >= target 但不再缩了！", "title": "错法：sum 仍 >= target，if 却直接退出", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 1 后 sum 变为 7，left 移到 2。可此时 sum = 7 依然 ≥ 7，本可以继续向右缩窗口找更短长度，if 却已经结束了！", "tone": "warn"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 2, "to": 3, "label": "正确最短窗口"}]}], "lines": [21], "vars": [{"name": "错法结果", "value": 3}, {"name": "正确答案", "value": 2}], "caption": "循环结束，返回 best = 3", "title": "错法结果：返回 3，正确答案应为 2", "text": "错法因为每轮只用 if 缩一次左端，漏掉了连续收缩能得到的更短窗口。正确答案是绿底框出的 [2, 3] 这一段，长度应为 2。", "tone": "warn"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 5, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 6}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=4"}], "caption": "target = 6，窗口和 sum = 0，best 先用 n+1 = 4 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 4", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 1}, {"name": "target", "value": 6}], "caption": "right 扩到 0，把 nums[0] = 1 加进窗口，sum = 1", "title": "扩大窗口：sum = 1", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 6}], "caption": "right 扩到 1，把 nums[1] = 1 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 7}, {"name": "target", "value": 6}], "caption": "right 扩到 2，把 nums[2] = 5 加进窗口，sum = 7", "title": "扩大窗口：sum = 7", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 7。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "left=1"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 1, "to": 2, "label": ""}]}], "lines": [14, 15, 16, 17], "vars": [{"name": "sum", "value": 6}, {"name": "left", "value": 1}, {"name": "target", "value": 6}, {"name": "仍达标", "value": "true"}, {"name": "best", "value": 3}], "caption": "if 只收缩一次：去掉 nums[0] 后 left=1，sum=6，仍 >= target 但不再缩了！", "title": "错法：sum 仍 >= target，if 却直接退出", "text": "错法把第 14 行写成了 `if`，所以只执行一次收缩：去掉 1 后 sum 变为 6，left 移到 1。可此时 sum = 6 依然 ≥ 6，本可以继续向右缩窗口找更短长度，if 却已经结束了！", "tone": "warn"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 5}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 1, "to": 2, "label": "正确最短窗口"}]}], "lines": [21], "vars": [{"name": "错法结果", "value": 3}, {"name": "正确答案", "value": 2}], "caption": "循环结束，返回 best = 3", "title": "错法结果：返回 3，正确答案应为 2", "text": "错法因为每轮只用 if 缩一次左端，漏掉了连续收缩能得到的更短窗口。正确答案是绿底框出的 [1, 2] 这一段，长度应为 2。", "tone": "warn"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": []}], "lines": [8, 9, 10, 11], "vars": [{"name": "target", "value": 11}, {"name": "left", "value": 0}, {"name": "sum", "value": 0}, {"name": "best", "value": "n+1=4"}], "caption": "target = 11，窗口和 sum = 0，best 先用 n+1 = 4 当“还没找到”的标记", "title": "初始化：sum = 0，best = n+1 = 4", "text": "因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 0, "label": "right=0"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 0, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 0}, {"name": "left", "value": 0}, {"name": "sum", "value": 1}, {"name": "target", "value": 11}], "caption": "right 扩到 0，把 nums[0] = 1 加进窗口，sum = 1", "title": "扩大窗口：sum = 1", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 0]，长度 1，窗口和 1。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 1, "label": "right=1"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 1, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 1}, {"name": "left", "value": 0}, {"name": "sum", "value": 2}, {"name": "target", "value": 11}], "caption": "right 扩到 1，把 nums[1] = 1 加进窗口，sum = 2", "title": "扩大窗口：sum = 2", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 1]，长度 2，窗口和 2。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "", "ring": "", "v": 1}, {"cls": "", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 1}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "left=0"}, {"pos": "top", "color": "blue", "idx": 2, "label": "right=2"}], "boxes": [{"color": "purple", "style": "dashed", "from": 0, "to": 2, "label": ""}]}], "lines": [12, 13], "vars": [{"name": "right", "value": 2}, {"name": "left", "value": 0}, {"name": "sum", "value": 3}, {"name": "target", "value": 11}], "caption": "right 扩到 2，把 nums[2] = 1 加进窗口，sum = 3", "title": "扩大窗口：sum = 3", "text": "第 12–13 行把 `nums[right]` 加进 sum。现在窗口是 [0, 2]，长度 3，窗口和 3。", "tone": "info"}, {"rows": [{"label": "nums", "cells": [{"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 1}], "pointers": [], "boxes": []}], "lines": [20], "vars": [{"name": "错法结果", "value": 0}, {"name": "正确答案", "value": 0}], "caption": "best 仍是初值 4，第 20 行转成 0", "title": "本例返回 0（碰巧与正确答案一致）", "text": "本例数组总和达不到 target，正确与错法最终都返回 0（无解），结果碰巧一致。点「示例1」「手算」或「错法典型」就能看到错法算出的长度偏大。", "tone": "info"}]]}};
+const GENERATE_FRAMES = new Function("input", "modeKey", "const nums = input.nums;\nconst target = input.target;\nconst n = nums.length;\nconst buggy = modeKey === 'buggy';\n\nconst bruteMin = () => {\n  let best = 0;\n  for (let a = 0; a < n; a++) {\n    let s = 0;\n    for (let b = a; b < n; b++) {\n      s += nums[b];\n      if (s >= target) { best = best === 0 ? b - a + 1 : Math.min(best, b - a + 1); break; }\n    }\n  }\n  return best;\n};\nconst refBest = bruteMin();\n\nlet left = 0, best = n + 1, sum = 0, bestL = -1, bestR = -1;\nconst frames = [];\n\nframes.push({\n  array: nums.slice(), arrayLabel: 'nums',\n  pointers: [{ idx: 0, label: 'left=0', pos: 'bottom', color: 'orange' }, { idx: 0, label: 'right=0', pos: 'top', color: 'blue' }],\n  lines: [8, 9, 10, 11],\n  vars: { target, left: 0, sum: 0, best: `n+1=${n + 1}` },\n  caption: `target = ${target}，窗口和 sum = 0，best 先用 n+1 = ${n + 1} 当“还没找到”的标记`,\n  title: `初始化：sum = 0，best = n+1 = ${n + 1}`,\n  text: '因为数组里全是正整数，窗口和随右端扩大只增不减。`best` 先放 `n+1`（任何真实长度都 ≤ n，所以初值不会挡住合法答案），最后若仍是 `n+1` 就说明不存在达标子数组。'\n});\n\nfor (let right = 0; right < n; right++) {\n  sum += nums[right];\n  const box = l => [{ from: l, to: right, color: 'purple', style: 'dashed', label: '' }];\n  const cellView = (l, mode) => nums.map((v, j) => {\n    if (j < l || j > right) return { v, cls: 'dim' };\n    if (j === right) return { v, cls: 'compare' };\n    return { v, cls: mode === 'leftOut' && j < l ? 'dim' : '' };\n  });\n\n  frames.push({\n    array: nums.map((v, j) => ({ v, cls: j >= left && j <= right ? (j === right ? 'compare' : '') : 'dim' })),\n    arrayLabel: 'nums',\n    pointers: [{ idx: left, label: `left=${left}`, pos: 'bottom', color: 'orange' }, { idx: right, label: `right=${right}`, pos: 'top', color: 'blue' }],\n    boxes: box(left),\n    lines: [12, 13],\n    vars: { right, left, sum, target },\n    caption: `right 扩到 ${right}，把 nums[${right}] = ${nums[right]} 加进窗口，sum = ${sum}`,\n    title: `扩大窗口：sum = ${sum}`,\n    text: `第 12–13 行把 ` + '`nums[right]`' + ` 加进 sum。现在窗口是 [${left}, ${right}]，长度 ${right - left + 1}，窗口和 ${sum}。`\n  });\n\n  const canLoop = buggy ? (sum >= target) : true;\n  let looped = false;\n  if (buggy) {\n    if (sum >= target) {\n      const oldLeft = left;\n      const len = right - oldLeft + 1;\n      if (len < best) { best = len; bestL = oldLeft; bestR = right; }\n      sum -= nums[oldLeft];\n      left = oldLeft + 1;\n      looped = true;\n      frames.push({\n        array: nums.map((v, j) => {\n          const inWin = j >= left && j <= right;\n          const leftover = j === oldLeft && sum >= target - (nums[oldLeft] || 0); // placeholder, overwritten below\n          return { v, cls: inWin ? '' : 'dim' };\n        }).map((c, j) => (j === oldLeft ? { v: nums[j], cls: 'dim' } : c)),\n        arrayLabel: 'nums',\n        pointers: [{ idx: left, label: `left=${left}`, pos: 'bottom', color: 'orange' }, { idx: right, label: `right=${right}`, pos: 'top', color: 'blue' }],\n        boxes: left <= right ? box(left) : [],\n        lines: [14, 15, 16, 17],\n        vars: { sum, left, target, 仍达标: String(sum >= target), best },\n        caption: `if 只收缩一次：去掉 nums[${oldLeft}] 后 left=${left}，sum=${sum}${sum >= target ? '，仍 >= target 但不再缩了！' : ''}`,\n        title: sum >= target ? '错法：sum 仍 >= target，if 却直接退出' : 'if 收缩了一次左端（本轮条件已不满足）',\n        text: `错法把第 14 行写成了 \\`if\\`，所以只执行一次收缩：去掉 ${nums[oldLeft]} 后 sum 变为 ${sum}，left 移到 ${left}` + (sum >= target ? `。可此时 sum = ${sum} 依然 ≥ ${target}，本可以继续向右缩窗口找更短长度，if 却已经结束了！` : '。'),\n        tone: sum >= target ? 'warn' : 'info'\n      });\n    }\n  } else {\n    while (sum >= target) {\n      const oldLeft = left;\n      const len = right - oldLeft + 1;\n      const bestBefore = best;\n      if (len < best) { best = len; bestL = oldLeft; bestR = right; }\n      sum -= nums[oldLeft];\n      left = oldLeft + 1;\n      frames.push({\n        array: nums.map((v, j) => ({ v, cls: j >= left && j <= right ? '' : 'dim' })),\n        arrayLabel: 'nums',\n        pointers: left <= n ? [{ idx: left, label: `left=${left}`, pos: 'bottom', color: 'orange' }, { idx: right, label: `right=${right}`, pos: 'top', color: 'blue' }] : [{ idx: right, label: `right=${right}`, pos: 'top', color: 'blue' }],\n        boxes: left <= right ? box(left) : [],\n        lines: [14, 15, 16, 17],\n        vars: { sum, left, target, 本轮长度: len, best },\n        caption: `sum >= target：记录长度 ${len}（best=${best}），减去 nums[${oldLeft}]=${nums[oldLeft]}，sum → ${sum}，left → ${left}`,\n        title: `收缩左端：长度 ${len}，新 sum = ${sum}`,\n        text: `第 15 行用当前窗口长度 ${len} 更新 best（原来是 ${bestBefore}，现在是 ${best}）。第 16–17 行去掉左端元素 ${nums[oldLeft]} 并左移 left，看剩下的窗口和 ${sum} 是否还 ≥ ${target}${sum >= target ? '——仍然达标，继续 while 收缩！' : '——已小于 target，停止收缩。'}`,\n        tone: 'info'\n      });\n    }\n  }\n}\n\nconst mainAns = best === n + 1 ? 0 : best;\nconst wrong = buggy && mainAns !== refBest;\nconst finalL = wrong ? (function() {\n  for (let a = 0; a < n; a++) {\n    let s = 0;\n    for (let b = a; b < n; b++) { s += nums[b]; if (s >= target) { if (b - a + 1 === refBest) return [a, b]; break; } }\n  }\n  return [-1, -1];\n})() : [bestL, bestR];\nconst showL = wrong ? finalL[0] : (mainAns > 0 ? finalL[0] : -1);\nconst showR = wrong ? finalL[1] : (mainAns > 0 ? finalL[1] : -1);\n\nframes.push({\n  array: nums.map((v, j) => ({ v, cls: (showL >= 0 && j >= showL && j <= showR) ? 'answer' : 'dim' })),\n  arrayLabel: 'nums',\n  pointers: [],\n  boxes: showL >= 0 ? [{ from: showL, to: showR, color: 'green', style: 'solid', label: wrong ? '正确最短窗口' : '答案窗口' }] : [],\n  lines: mainAns === 0 ? [20] : [21],\n  vars: buggy ? { 错法结果: mainAns, 正确答案: refBest } : { best: mainAns, 结果: mainAns },\n  caption: mainAns === 0 ? `best 仍是初值 ${n + 1}，第 20 行转成 0` : `循环结束，返回 best = ${mainAns}`,\n  title: wrong ? `错法结果：返回 ${mainAns}，正确答案应为 ${refBest}` : (buggy ? `本例返回 ${mainAns}（碰巧与正确答案一致）` : `返回 ${mainAns}`),\n  text: wrong\n    ? `错法因为每轮只用 if 缩一次左端，漏掉了连续收缩能得到的更短窗口。正确答案是绿底框出的 [${showL}, ${showR}] 这一段，长度应为 ${refBest}。`\n    : (buggy\n      ? `本例数组总和达不到 target，正确与错法最终都返回 0（无解），结果碰巧一致。点「示例1」「手算」或「错法典型」就能看到错法算出的长度偏大。`\n      : (mainAns === 0\n        ? `整段数组加起来也没达到 target，best 仍是 ${n + 1}，第 20 行把 n+1 转成约定的返回值 0。`\n        : `绿底框出的区间 [${showL}, ${showR}] 和 ≥ ${target} 且长度最短，返回 best = ${mainAns}。`)),\n  tone: wrong ? 'warn' : (buggy ? 'info' : 'success')\n});\nreturn frames;");
+const PARSE_CUSTOM = "const parts = text.split('|');\nif (parts.length !== 2) throw new Error('请用 | 分隔 target 和数组，例如 7 | 2 3 1 2 4 3');\nconst target = Number(parts[0].trim());\nconst nums = parts[1].trim().split(/\\s+/).filter(Boolean).map(Number);\nif (!Number.isInteger(target) || target <= 0) throw new Error('target 必须是正整数');\nif (!nums.length || nums.length > 20) throw new Error('数组长度需在 1~20 之间');\nif (nums.some(x => !Number.isInteger(x) || x <= 0)) throw new Error('本题要求数组元素都是正整数');\nreturn { nums: nums, target: target };" === null ? null : new Function("text", "const parts = text.split('|');\nif (parts.length !== 2) throw new Error('请用 | 分隔 target 和数组，例如 7 | 2 3 1 2 4 3');\nconst target = Number(parts[0].trim());\nconst nums = parts[1].trim().split(/\\s+/).filter(Boolean).map(Number);\nif (!Number.isInteger(target) || target <= 0) throw new Error('target 必须是正整数');\nif (!nums.length || nums.length > 20) throw new Error('数组长度需在 1~20 之间');\nif (nums.some(x => !Number.isInteger(x) || x <= 0)) throw new Error('本题要求数组元素都是正整数');\nreturn { nums: nums, target: target };");
+
+const COLORS = {
+  blue:   { badge: "#2563eb", border: "#3b82f6", bg: "#eff6ff", text: "#1d4ed8" },
+  green:  { badge: "#10b981", border: "#10b981", bg: "#ecfdf5", text: "#047857" },
+  orange: { badge: "#f97316", border: "#f97316", bg: "#fff7ed", text: "#c2410c" },
+  purple: { badge: "#8b5cf6", border: "#8b5cf6", bg: "#f5f3ff", text: "#6d28d9" },
+  rose:   { badge: "#e11d48", border: "#e11d48", bg: "#fff1f2", text: "#be123c" },
+  slate:  { badge: "#475569", border: "#64748b", bg: "#f8fafc", text: "#334155" }
+};
+const SPEEDS = [0.5, 1, 1.5, 2, 4];
+const STATE_CLASSES = ["st-answer", "st-active", "st-compare", "st-written", "st-dim", "st-placeholder", "st-warn"];
+
+let modeIdx = Math.max(0, DATA.modes.findIndex(m => m.key === (DATA.defaultMode || DATA.modes[0].key)));
+let caseIdx = 0;
+let customInput = null;
+let frames = [];
+let stepIdx = 0;
+let playing = false;
+let speedIdx = 1;
+let timer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+}
+function isDarkMode() {
+  return new URLSearchParams(location.search).get("theme") === "dark" || document.documentElement.classList.contains("dark");
+}
+function currentMode() { return DATA.modes[modeIdx]; }
+function currentCase() { return DATA.cases[caseIdx]; }
+
+function normalizeFrame(f) {
+  const out = Object.assign({}, f);
+  if (!out.rows) {
+    out.rows = [{
+      label: f.arrayLabel || "",
+      cells: f.array || [],
+      pointers: f.pointers || [],
+      boxes: f.boxes || []
+    }];
+  }
+  out.rows = out.rows.map(r => {
+    const ptrs = r.pointers || [];
+    const cells = (r.cells || []).map(c => {
+      if (c !== null && typeof c === "object") return c;
+      return { v: c, cls: "", ring: "" };
+    });
+    // 指针指向末尾下一格（如 end = s.size()）时补一个占位格承接指针标签
+    const maxP = ptrs.reduce((m, p) => Math.max(m, Number(p.idx) || 0), -1);
+    while (cells.length <= maxP) cells.push({ v: null, cls: "placeholder", ring: "" });
+    return {
+      label: r.label || "",
+      cells,
+      pointers: ptrs,
+      boxes: r.boxes || []
+    };
+  });
+  out.lines = f.lines || (typeof f.line === "number" && f.line > 0 ? [f.line] : []);
+  out.vars = f.vars ? (Array.isArray(f.vars) ? f.vars : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  out.caption = out.caption || "";
+  return out;
+}
+
+function loadFrames(keepIndex) {
+  stopTimer();
+  if (caseIdx === -1) {
+    const modeKey = currentMode().key;
+    try {
+      frames = GENERATE_FRAMES(customInput, modeKey).map(normalizeFrame);
+      if (!frames.length) throw new Error("empty frames");
+    } catch (e) {
+      frames = GENERATE_FRAMES(DATA.cases[0].input, modeKey).map(normalizeFrame);
+      caseIdx = 0; customInput = null;
+    }
+  } else {
+    frames = DATA.precomputed[currentMode().key][caseIdx].map(normalizeFrame);
+  }
+  stepIdx = keepIndex ? Math.min(stepIdx, frames.length - 1) : 0;
+  renderControls();
+  renderAll();
+  startTimer();
+}
+
+function renderControls() {
+  document.getElementById("demoTitle").textContent = DATA.title + " · 动画演示";
+  const modeRow = document.getElementById("modeRow");
+  modeRow.innerHTML = "";
+  if (DATA.modes.length > 1) {
+    modeRow.style.display = "flex";
+    if (DATA.modeLabel) {
+      const lab = document.createElement("span");
+      lab.className = "ctrl-label";
+      lab.textContent = DATA.modeLabel;
+      modeRow.appendChild(lab);
+    }
+    DATA.modes.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === modeIdx ? " active" : "");
+      b.textContent = m.label || m.key;
+      b.onclick = () => {
+        modeIdx = i;
+        if (caseIdx === -1) caseIdx = 0;
+        customInput = null;
+        loadFrames(false);
+      };
+      modeRow.appendChild(b);
+    });
+  } else {
+    modeRow.style.display = "none";
+  }
+
+  const caseRow = document.getElementById("caseRow");
+  caseRow.innerHTML = "";
+  const clab = document.createElement("span");
+  clab.className = "ctrl-label";
+  clab.textContent = DATA.inputLabel || "选数组：";
+  caseRow.appendChild(clab);
+  DATA.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (caseIdx === i ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { caseIdx = i; customInput = null; loadFrames(false); };
+    caseRow.appendChild(b);
+  });
+  if (PARSE_CUSTOM) {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "custom-input";
+    inp.placeholder = DATA.customPlaceholder || "自定义输入";
+    inp.value = customInput !== null ? (DATA.currentCustomText || "") : "";
+    inp.id = "customInputBox";
+    inp.onkeydown = (e) => { if (e.key === "Enter") loadCustom(inp.value); };
+    caseRow.appendChild(inp);
+    const lb = document.createElement("button");
+    lb.type = "button";
+    lb.className = "pill";
+    lb.textContent = "载入";
+    lb.onclick = () => loadCustom(inp.value);
+    caseRow.appendChild(lb);
+    const errSpan = document.createElement("span");
+    errSpan.id = "customErr";
+    errSpan.className = "custom-err";
+    errSpan.style.display = "none";
+    caseRow.appendChild(errSpan);
+  }
+}
+
+function loadCustom(text) {
+  const errEl = document.getElementById("customErr");
+  try {
+    const parsed = PARSE_CUSTOM(text);
+    if (parsed === null || parsed === undefined) throw new Error("输入为空");
+    // 先验证能生成步骤再切换
+    const test = GENERATE_FRAMES(parsed, currentMode().key);
+    if (!test || !test.length) throw new Error("没有可演示的步骤");
+    customInput = parsed;
+    DATA.currentCustomText = text;
+    caseIdx = -1;
+    const inp = document.getElementById("customInputBox");
+    if (inp) inp.value = text;
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    loadFrames(false);
+  } catch (e) {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = "自定义输入有误：" + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+function renderLegend(frame) {
+  const bar = document.getElementById("legendBar");
+  bar.innerHTML = "";
+  const legend = currentMode().legend || DATA.legend || [];
+  legend.forEach(item => {
+    const wrap = document.createElement("span");
+    wrap.className = "legend-item";
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    const col = COLORS[item.color || "blue"] || COLORS.blue;
+    if (item.type === "dashed") {
+      sw.style.background = "transparent";
+      sw.style.border = "2px dashed " + col.border;
+      sw.style.height = "13px";
+    } else if (item.type === "outline") {
+      sw.style.background = item.bg || "var(--cell-bg)";
+      sw.style.border = "2px solid " + col.border;
+    } else if (item.type === "badge") {
+      sw.style.background = col.badge;
+      sw.style.borderRadius = "3px";
+    } else {
+      sw.style.background = col.bg;
+      sw.style.border = "1.5px solid " + col.border;
+    }
+    const txt = document.createElement("span");
+    txt.textContent = item.text;
+    wrap.appendChild(sw);
+    wrap.appendChild(txt);
+    bar.appendChild(wrap);
+  });
+  if (frame.vars && frame.vars.length) {
+    const vg = document.createElement("div");
+    vg.className = "vars-group";
+    frame.vars.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "var-chip";
+      chip.innerHTML = "<b>" + escapeHtml(v.name) + "</b> = " + escapeHtml(v.value);
+      vg.appendChild(chip);
+    });
+    bar.appendChild(vg);
+  }
+}
+
+function renderStage(frame) {
+  const box = document.getElementById("stageBox");
+  box.innerHTML = "";
+  frame.rows.forEach(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "row-wrap";
+    if (r.label) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      lab.textContent = r.label;
+      wrap.appendChild(lab);
+    } else if (frame.rows.some(x => x.label)) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      wrap.appendChild(lab);
+    }
+    if (!r.cells.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "color:var(--muted);font-size:13px;padding:12px 4px;";
+      empty.textContent = "空数组（没有元素）";
+      wrap.appendChild(empty);
+      box.appendChild(wrap);
+      return;
+    }
+    const scroller = document.createElement("div");
+    scroller.className = "grid-scroll";
+    const grid = document.createElement("div");
+    grid.className = "cells-grid";
+    const n = r.cells.length;
+    const availW = Math.max(240, (box.clientWidth || 640) - (r.label ? 88 : 40));
+    let gap = n <= 7 ? 12 : (n <= 11 ? 8 : 5);
+    let cellW = n <= 7 ? 58 : Math.min(58, Math.floor((availW - (n - 1) * gap) / n));
+    cellW = Math.max(28, cellW);
+    const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
+    const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
+    grid.style.setProperty("--cell-gap", gap + "px");
+    grid.style.setProperty("--cell-h", cellH + "px");
+    grid.style.setProperty("--cell-font", fontPx + "px");
+    grid.style.setProperty("--ptr-font", cellW >= 44 ? "11px" : "10px");
+
+    r.boxes.forEach(bx => {
+      const d = document.createElement("div");
+      d.className = "box-overlay";
+      d.style.gridColumn = `${bx.from + 1} / ${bx.to + 2}`;
+      const col = COLORS[bx.color || "green"] || COLORS.green;
+      const isDashed = bx.style !== "solid";
+      d.style.border = `2px ${isDashed ? "dashed" : "solid"} ${col.border}`;
+      if (bx.label) {
+        const lb = document.createElement("span");
+        lb.className = "box-label";
+        lb.style.color = col.text;
+        lb.textContent = bx.label;
+        d.appendChild(lb);
+      }
+      grid.appendChild(d);
+    });
+
+    r.cells.forEach((c, idx) => {
+      const cell = document.createElement("div");
+      const clsList = (c.cls || "").split(/\s+/).filter(Boolean).map(x => "st-" + x.replace(/^st-/, ""));
+      cell.className = "cell " + clsList.filter(x => STATE_CLASSES.includes(x)).join(" ");
+      cell.style.gridColumn = String(idx + 1);
+      const val = c.text !== undefined ? c.text : c.v;
+      if (val === " " || val === "") {
+        cell.innerHTML = '<span class="space-mark">␣</span>';
+        cell.title = "空格字符（' '）";
+      } else {
+        cell.textContent = val === null || val === undefined ? "·" : String(val);
+      }
+      if (c.ring) {
+        const ring = document.createElement("div");
+        ring.className = "cell-ring";
+        const [rColor, rStyle] = String(c.ring).split("-");
+        const col = COLORS[rColor || "green"] || COLORS.green;
+        ring.style.borderColor = col.border;
+        if (rStyle === "solid") ring.style.borderStyle = "solid";
+        ring.title = c.ringTitle || "";
+        cell.appendChild(ring);
+      }
+      grid.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "cell-idx";
+      idxEl.style.gridColumn = String(idx + 1);
+      idxEl.textContent = c.hideIndex ? "" : String(idx);
+      grid.appendChild(idxEl);
+    });
+
+    // 上下指针标签：同一格多个指针自动并排显示
+    [ "top", "bottom" ].forEach(pos => {
+      const byCol = new Map();
+      r.pointers.filter(p => (p.pos || "top") === pos).forEach(p => {
+        if (p.idx < 0 || p.idx >= n) return;
+        if (!byCol.has(p.idx)) byCol.set(p.idx, []);
+        byCol.get(p.idx).push(p);
+      });
+      byCol.forEach((list, colIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "ptr-slot " + pos;
+        slot.style.gridColumn = String(colIdx + 1);
+        list.forEach(p => {
+          const col = COLORS[p.color || "blue"] || COLORS.blue;
+          const b = document.createElement("div");
+          b.className = "ptr-badge " + pos;
+          b.style.background = col.badge;
+          b.style.borderTopColor = col.badge;
+          b.style.borderBottomColor = col.badge;
+          b.style.color = "#fff";
+          b.textContent = p.label;
+          slot.appendChild(b);
+        });
+        grid.appendChild(slot);
+      });
+    });
+
+    scroller.appendChild(grid);
+    wrap.appendChild(scroller);
+    box.appendChild(wrap);
+
+    // 超出可视宽度的长数组：自动横向滚动跟随当前指针与中点格
+    if (grid.scrollWidth > scroller.clientWidth + 2) {
+      const focusIdxs = r.pointers
+        .map(p => Math.min(n - 1, Math.max(0, p.idx)))
+        .filter(i => Number.isFinite(i));
+      r.cells.forEach((c, idx) => {
+        const cls = String(c.cls || "").split(/\s+/);
+        if (cls.includes("compare")) focusIdxs.push(idx);
+      });
+      if (focusIdxs.length) {
+        const lo = Math.min(...focusIdxs);
+        const hi = Math.max(...focusIdxs);
+        const colLeft = i => i * (cellW + gap);
+        const spanLeft = colLeft(lo);
+        const spanRight = colLeft(hi) + cellW;
+        const viewW = scroller.clientWidth;
+        const pad = 36;
+        let target = (colLeft(focusIdxs[0])) - pad;
+        if (spanRight - spanLeft + pad * 2 > viewW) {
+          target = (spanLeft + spanRight) / 2 - viewW / 2;
+        } else if (spanRight + pad > scroller.scrollLeft + viewW) {
+          target = spanRight + pad - viewW;
+        }
+        const maxScroll = grid.scrollWidth - viewW;
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+      }
+    }
+  });
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = fmtInline(frame.caption || "");
+  box.appendChild(cap);
+}
+
+function renderDetail(frame) {
+  const mode = currentMode();
+  const code = (mode.code || DATA.code || "").replace(/\r/g, "").trimEnd();
+  const lines = code.split("\n");
+  const panel = document.getElementById("codePanel");
+  panel.innerHTML = "";
+  let activeEl = null;
+  lines.forEach((ln, i) => {
+    const d = document.createElement("div");
+    const isHl = frame.lines.includes(i + 1);
+    d.className = "code-line" + (isHl ? " hl" : "");
+    d.innerHTML = `<span class="ln">${i + 1}</span><span>${escapeHtml(ln) || " "}</span>`;
+    panel.appendChild(d);
+    if (isHl && !activeEl) activeEl = d;
+  });
+  if (activeEl) {
+    const lineTop = activeEl.offsetTop;
+    const lineBottom = lineTop + activeEl.offsetHeight;
+    if (lineTop < panel.scrollTop + 8 || lineBottom > panel.scrollTop + panel.clientHeight - 8) {
+      panel.scrollTop = Math.max(0, lineTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2);
+    }
+  }
+  const exp = document.getElementById("explainPanel");
+  const tone = frame.tone || "info";
+  exp.className = "explain-panel" + (tone === "success" ? " tone-success" : tone === "warn" ? " tone-warn" : "");
+  exp.innerHTML = `<div class="explain-title">${escapeHtml(frame.title || "")}</div><div class="explain-text">${fmtInline(frame.text || "")}</div>`;
+}
+
+function renderAll() {
+  if (!frames.length) return;
+  const f = frames[stepIdx];
+  renderLegend(f);
+  renderStage(f);
+  renderDetail(f);
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${frames.length}`;
+  document.getElementById("btnPlay").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+}
+
+function stopTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+function startTimer() {
+  stopTimer();
+  if (!playing) { renderAll(); return; }
+  if (stepIdx >= frames.length - 1) { playing = false; renderAll(); return; }
+  renderAll();
+  timer = setTimeout(() => {
+    stepIdx = Math.min(stepIdx + 1, frames.length - 1);
+    if (stepIdx >= frames.length - 1) { playing = false; stopTimer(); renderAll(); return; }
+    startTimer();
+  }, Math.round(1100 / SPEEDS[speedIdx]));
+}
+function setPlaying(p) {
+  playing = p;
+  if (playing && stepIdx >= frames.length - 1) stepIdx = 0;
+  startTimer();
+}
+
+document.getElementById("btnReset").onclick = () => { playing = false; stepIdx = 0; startTimer(); };
+document.getElementById("btnPrev").onclick = () => { playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); };
+document.getElementById("btnNext").onclick = () => { playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); };
+document.getElementById("btnPlay").onclick = () => setPlaying(!playing);
+document.getElementById("btnSpeed").onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  document.getElementById("btnSpeed").textContent = "速度: " + SPEEDS[speedIdx] + "x";
+  if (playing) startTimer();
+};
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "algo-demo-theme") {
+    document.documentElement.classList.toggle("dark", !!e.data.dark);
+    reportHeight();
+  }
+});
+function reportHeight() {
+  try { parent.postMessage({ type: "algo-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch (_) {}
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+}
+
+if (window.parent !== window) {
+  // 嵌入网页时由父页面设置高度；默认透明背景，背景色用卡片色
+} else {
+  document.body.classList.add("standalone");
+  document.getElementById("demoOpenLink").style.display = "none";
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+}
+
+loadFrames(false);
+</script>
+</body>
+</html>
