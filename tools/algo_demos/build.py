@@ -67,9 +67,27 @@ function normalizeFrame(f) {
   });
   const lines = f.lines || (typeof f.line === 'number' && f.line > 0 ? [f.line] : []);
   const vars = f.vars ? (Array.isArray(f.vars) ? f.vars.map(v => ({ name: String(v.name), value: v.value })) : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  let graph = null;
+  if (f.graph) {
+    const nodes = f.graph.nodes || [];
+    if (!Array.isArray(nodes) || !nodes.length) throw new Error('graph.nodes 为空');
+    const ids = new Set();
+    nodes.forEach(nd => {
+      if (!nd || typeof nd.id !== 'string') throw new Error('graph 节点缺少 id');
+      if (!Number.isFinite(nd.x) || !Number.isFinite(nd.y)) throw new Error(`graph 节点 ${nd.id} 缺少 x/y 坐标`);
+      if (ids.has(nd.id)) throw new Error(`graph 节点 id 重复: ${nd.id}`);
+      ids.add(nd.id);
+    });
+    (f.graph.edges || []).forEach(e => {
+      if (!ids.has(e.from)) throw new Error(`graph 边起点不存在: ${e.from}`);
+      if (e.to !== null && e.to !== undefined && !ids.has(e.to)) throw new Error(`graph 边终点不存在: ${e.to}`);
+    });
+    graph = { width: f.graph.width || 680, height: f.graph.height || 220, nodes, edges: f.graph.edges || [] };
+  }
   return {
     rows: out.rows, lines, vars,
-    caption: f.caption || '', title: f.title || '', text: f.text || '', tone: f.tone || 'info'
+    caption: f.caption || '', title: f.title || '', text: f.text || '', tone: f.tone || 'info',
+    graph
   };
 }
 

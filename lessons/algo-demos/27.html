@@ -150,7 +150,7 @@
 </div>
 
 <script>
-const DATA = {"id": "27", "title": "力扣 27 移除元素（快慢指针写法）", "inputLabel": "选输入：", "modeLabel": "写法对比：", "customPlaceholder": "自定义如: 2 | 0 1 2 2 3", "modes": [{"key": "main", "label": "", "code": "#include <vector>\n\nclass Solution {\npublic:\n    int removeElement(std::vector<int>& nums, int val) {\n\n        int kept = 0;\n        for (int value : nums) {\n            if (value != val) {\n                nums[kept] = value;\n                ++kept;\n            }\n        }\n        return kept;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "value（本轮读到的数）"}, {"type": "badge", "color": "orange", "text": "kept（下一个要写的位置）"}, {"type": "fill", "color": "green", "text": "前 kept 格（已保留的非 val 元素）"}]}], "defaultMode": "main", "cases": [{"label": "示例1 [3,2,2,3] val=3", "input": {"nums": [3, 2, 2, 3], "val": 3}}, {"label": "示例2 [0,1,2,2,3,0,4,2] val=2", "input": {"nums": [0, 1, 2, 2, 3, 0, 4, 2], "val": 2}}, {"label": "没有 val [1,2,3] val=4", "input": {"nums": [1, 2, 3], "val": 4}}, {"label": "全是 val [5,5] val=5", "input": {"nums": [5, 5], "val": 5}}], "precomputed": {"main": [[{"rows": [{"label": "nums", "cells": [{"v": 3, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 3}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 3 的元素，返回新长度 kept", "title": "要移除的值 val = 3，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "dim", "ring": "", "v": 3}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [9], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 0}], "caption": "遇到 value = 3，kept 停在 0 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 3 等于 val，跳过", "text": "第 0 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "kept=1"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 0}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 1}], "caption": "value = 2 ≠ 3，写入下标 0 后 kept 变为 1", "title": "value = 2 不等于 val，保留到第 0 格", "text": "条件 value != val 成立。把 nums[1] 的 2 写到 nums[0]（覆盖旧值 3），然后 ++kept。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "value = 2 ≠ 3，写入下标 1 后 kept 变为 2", "title": "value = 2 不等于 val，保留到第 1 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[1]（值不变），然后 kept 加 1 到 2。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 2}], "caption": "遇到 value = 3，kept 停在 2 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 3 等于 val，跳过", "text": "第 3 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1, "label": "前 2 格"}]}], "lines": [14], "vars": [{"name": "kept", "value": 2}], "caption": "返回 kept = 2，前 2 格 = [2, 2]", "title": "结束：返回 2", "text": "原数组长度 4，共跳过 2 个等于 3 的元素。前 2 格为 [2, 2]，后面的格子判题不检查。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 0, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 2}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 2 的元素，返回新长度 kept", "title": "要移除的值 val = 2，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "kept=1"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 0}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 0}, {"name": "kept", "value": 1}], "caption": "value = 0 ≠ 2，写入下标 0 后 kept 变为 1", "title": "value = 0 不等于 val，保留到第 0 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[0]（值不变），然后 kept 加 1 到 1。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 1}, {"name": "kept", "value": 2}], "caption": "value = 1 ≠ 2，写入下标 1 后 kept 变为 2", "title": "value = 1 不等于 val，保留到第 1 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[1]（值不变），然后 kept 加 1 到 2。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "遇到 value = 2，kept 停在 2 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 2 等于 val，跳过", "text": "第 2 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"v": 2, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 2}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "遇到 value = 2，kept 停在 2 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 2 等于 val，跳过", "text": "第 3 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "kept=3"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 2}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 3}], "caption": "value = 3 ≠ 2，写入下标 2 后 kept 变为 3", "title": "value = 3 不等于 val，保留到第 2 格", "text": "条件 value != val 成立。把 nums[4] 的 3 写到 nums[2]（覆盖旧值 2），然后 ++kept。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 4, "label": "kept=4"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 3}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 0}, {"name": "kept", "value": 4}], "caption": "value = 0 ≠ 2，写入下标 3 后 kept 变为 4", "title": "value = 0 不等于 val，保留到第 3 格", "text": "条件 value != val 成立。把 nums[5] 的 0 写到 nums[3]（覆盖旧值 2），然后 ++kept。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 4}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 5, "label": "kept=5"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 4}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 4}, {"name": "kept", "value": 5}], "caption": "value = 4 ≠ 2，写入下标 4 后 kept 变为 5", "title": "value = 4 不等于 val，保留到第 4 格", "text": "条件 value != val 成立。把 nums[6] 的 4 写到 nums[4]（覆盖旧值 3），然后 ++kept。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 4}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 2}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 5, "label": "kept=5"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 4}]}], "lines": [9], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 5}], "caption": "遇到 value = 2，kept 停在 5 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 2 等于 val，跳过", "text": "第 7 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 0}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 2}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 4, "label": "前 5 格"}]}], "lines": [14], "vars": [{"name": "kept", "value": 5}], "caption": "返回 kept = 5，前 5 格 = [0, 1, 3, 0, 4]", "title": "结束：返回 5", "text": "原数组长度 8，共跳过 3 个等于 2 的元素。前 5 格为 [0, 1, 3, 0, 4]，后面的格子判题不检查。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 4}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 4 的元素，返回新长度 kept", "title": "要移除的值 val = 4，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "kept=1"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 0}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 1}, {"name": "kept", "value": 1}], "caption": "value = 1 ≠ 4，写入下标 0 后 kept 变为 1", "title": "value = 1 不等于 val，保留到第 0 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[0]（值不变），然后 kept 加 1 到 1。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 2}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "value = 2 ≠ 4，写入下标 1 后 kept 变为 2", "title": "value = 2 不等于 val，保留到第 1 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[1]（值不变），然后 kept 加 1 到 2。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 2}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 3}], "caption": "value = 3 ≠ 4，写入下标 2 后 kept 变为 3", "title": "value = 3 不等于 val，保留到第 2 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[2]（值不变），然后 kept 加 1 到 3。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 2, "label": "前 3 格"}]}], "lines": [14], "vars": [{"name": "kept", "value": 3}], "caption": "返回 kept = 3，前 3 格 = [1, 2, 3]", "title": "结束：返回 3", "text": "原数组长度 3，共跳过 0 个等于 4 的元素。前 3 格为 [1, 2, 3]，后面的格子判题不检查。", "tone": "success"}], [{"rows": [{"label": "nums", "cells": [{"v": 5, "cls": "", "ring": ""}, {"v": 5, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 5}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 5 的元素，返回新长度 kept", "title": "要移除的值 val = 5，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "dim", "ring": "", "v": 5}, {"v": 5, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [9], "vars": [{"name": "value", "value": 5}, {"name": "kept", "value": 0}], "caption": "遇到 value = 5，kept 停在 0 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 5 等于 val，跳过", "text": "第 0 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"v": 5, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [9], "vars": [{"name": "value", "value": 5}, {"name": "kept", "value": 0}], "caption": "遇到 value = 5，kept 停在 0 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 5 等于 val，跳过", "text": "第 1 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info"}, {"rows": [{"label": "", "cells": [{"cls": "dim", "ring": "", "v": 5}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [], "boxes": []}], "lines": [14], "vars": [{"name": "kept", "value": 0}], "caption": "返回 kept = 0，前 0 格 = []", "title": "结束：返回 0", "text": "原数组长度 2，共跳过 2 个等于 5 的元素。前 0 格为 []，后面的格子判题不检查。", "tone": "success"}]]}};
+const DATA = {"id": "27", "title": "力扣 27 移除元素（快慢指针写法）", "inputLabel": "选输入：", "modeLabel": "写法对比：", "customPlaceholder": "自定义如: 2 | 0 1 2 2 3", "modes": [{"key": "main", "label": "", "code": "#include <vector>\n\nclass Solution {\npublic:\n    int removeElement(std::vector<int>& nums, int val) {\n\n        int kept = 0;\n        for (int value : nums) {\n            if (value != val) {\n                nums[kept] = value;\n                ++kept;\n            }\n        }\n        return kept;\n    }\n};", "legend": [{"type": "badge", "color": "blue", "text": "value（本轮读到的数）"}, {"type": "badge", "color": "orange", "text": "kept（下一个要写的位置）"}, {"type": "fill", "color": "green", "text": "前 kept 格（已保留的非 val 元素）"}]}], "defaultMode": "main", "cases": [{"label": "示例1 [3,2,2,3] val=3", "input": {"nums": [3, 2, 2, 3], "val": 3}}, {"label": "示例2 [0,1,2,2,3,0,4,2] val=2", "input": {"nums": [0, 1, 2, 2, 3, 0, 4, 2], "val": 2}}, {"label": "没有 val [1,2,3] val=4", "input": {"nums": [1, 2, 3], "val": 4}}, {"label": "全是 val [5,5] val=5", "input": {"nums": [5, 5], "val": 5}}], "precomputed": {"main": [[{"rows": [{"label": "nums", "cells": [{"v": 3, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 3}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 3 的元素，返回新长度 kept", "title": "要移除的值 val = 3，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "dim", "ring": "", "v": 3}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [9], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 0}], "caption": "遇到 value = 3，kept 停在 0 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 3 等于 val，跳过", "text": "第 0 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "kept=1"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 0}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 1}], "caption": "value = 2 ≠ 3，写入下标 0 后 kept 变为 1", "title": "value = 2 不等于 val，保留到第 0 格", "text": "条件 value != val 成立。把 nums[1] 的 2 写到 nums[0]（覆盖旧值 3），然后 ++kept。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "value = 2 ≠ 3，写入下标 1 后 kept 变为 2", "title": "value = 2 不等于 val，保留到第 1 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[1]（值不变），然后 kept 加 1 到 2。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 2}], "caption": "遇到 value = 3，kept 停在 2 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 3 等于 val，跳过", "text": "第 3 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 2}, {"cls": "dim", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1, "label": "前 2 格"}]}], "lines": [14], "vars": [{"name": "kept", "value": 2}], "caption": "返回 kept = 2，前 2 格 = [2, 2]", "title": "结束：返回 2", "text": "原数组长度 4，共跳过 2 个等于 3 的元素。前 2 格为 [2, 2]，后面的格子判题不检查。", "tone": "success", "graph": null}], [{"rows": [{"label": "nums", "cells": [{"v": 0, "cls": "", "ring": ""}, {"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 2}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 2 的元素，返回新长度 kept", "title": "要移除的值 val = 2，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "kept=1"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 0}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 0}, {"name": "kept", "value": 1}], "caption": "value = 0 ≠ 2，写入下标 0 后 kept 变为 1", "title": "value = 0 不等于 val，保留到第 0 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[0]（值不变），然后 kept 加 1 到 1。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"v": 2, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 1}, {"name": "kept", "value": 2}], "caption": "value = 1 ≠ 2，写入下标 1 后 kept 变为 2", "title": "value = 1 不等于 val，保留到第 1 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[1]（值不变），然后 kept 加 1 到 2。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "dim", "ring": "", "v": 2}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "遇到 value = 2，kept 停在 2 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 2 等于 val，跳过", "text": "第 2 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"v": 2, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 2}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "遇到 value = 2，kept 停在 2 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 2 等于 val，跳过", "text": "第 3 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 3, "label": "kept=3"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 2}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 3}], "caption": "value = 3 ≠ 2，写入下标 2 后 kept 变为 3", "title": "value = 3 不等于 val，保留到第 2 格", "text": "条件 value != val 成立。把 nums[4] 的 3 写到 nums[2]（覆盖旧值 2），然后 ++kept。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"v": 3, "cls": "", "ring": ""}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 4, "label": "kept=4"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 3}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 0}, {"name": "kept", "value": 4}], "caption": "value = 0 ≠ 2，写入下标 3 后 kept 变为 4", "title": "value = 0 不等于 val，保留到第 3 格", "text": "条件 value != val 成立。把 nums[5] 的 0 写到 nums[3]（覆盖旧值 2），然后 ++kept。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 4}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 5, "label": "kept=5"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 4}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 4}, {"name": "kept", "value": 5}], "caption": "value = 4 ≠ 2，写入下标 4 后 kept 变为 5", "title": "value = 4 不等于 val，保留到第 4 格", "text": "条件 value != val 成立。把 nums[6] 的 4 写到 nums[4]（覆盖旧值 3），然后 ++kept。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 4}, {"v": 0, "cls": "", "ring": ""}, {"v": 4, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 2}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 5, "label": "kept=5"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 4}]}], "lines": [9], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 5}], "caption": "遇到 value = 2，kept 停在 5 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 2 等于 val，跳过", "text": "第 7 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 3}, {"cls": "answer", "ring": "", "v": 0}, {"cls": "answer", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 0}, {"cls": "dim", "ring": "", "v": 4}, {"cls": "dim", "ring": "", "v": 2}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 4, "label": "前 5 格"}]}], "lines": [14], "vars": [{"name": "kept", "value": 5}], "caption": "返回 kept = 5，前 5 格 = [0, 1, 3, 0, 4]", "title": "结束：返回 5", "text": "原数组长度 8，共跳过 3 个等于 2 的元素。前 5 格为 [0, 1, 3, 0, 4]，后面的格子判题不检查。", "tone": "success", "graph": null}], [{"rows": [{"label": "nums", "cells": [{"v": 1, "cls": "", "ring": ""}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 4}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 4 的元素，返回新长度 kept", "title": "要移除的值 val = 4，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"v": 2, "cls": "", "ring": ""}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 1, "label": "kept=1"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 0}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 1}, {"name": "kept", "value": 1}], "caption": "value = 1 ≠ 4，写入下标 0 后 kept 变为 1", "title": "value = 1 不等于 val，保留到第 0 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[0]（值不变），然后 kept 加 1 到 1。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 2}, {"v": 3, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 2, "label": "kept=2"}], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 1}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 2}, {"name": "kept", "value": 2}], "caption": "value = 2 ≠ 4，写入下标 1 后 kept 变为 2", "title": "value = 2 不等于 val，保留到第 1 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[1]（值不变），然后 kept 加 1 到 2。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 2}]}], "lines": [9, 10, 11], "vars": [{"name": "value", "value": 3}, {"name": "kept", "value": 3}], "caption": "value = 3 ≠ 4，写入下标 2 后 kept 变为 3", "title": "value = 3 不等于 val，保留到第 2 格", "text": "条件 value != val 成立。写回它本来就在的位置 nums[2]（值不变），然后 kept 加 1 到 3。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "answer", "ring": "", "v": 1}, {"cls": "answer", "ring": "", "v": 2}, {"cls": "answer", "ring": "", "v": 3}], "pointers": [], "boxes": [{"color": "green", "style": "solid", "from": 0, "to": 2, "label": "前 3 格"}]}], "lines": [14], "vars": [{"name": "kept", "value": 3}], "caption": "返回 kept = 3，前 3 格 = [1, 2, 3]", "title": "结束：返回 3", "text": "原数组长度 3，共跳过 0 个等于 4 的元素。前 3 格为 [1, 2, 3]，后面的格子判题不检查。", "tone": "success", "graph": null}], [{"rows": [{"label": "nums", "cells": [{"v": 5, "cls": "", "ring": ""}, {"v": 5, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [7], "vars": [{"name": "val", "value": 5}, {"name": "kept", "value": 0}], "caption": "目标：移除所有等于 5 的元素，返回新长度 kept", "title": "要移除的值 val = 5，kept 从 0 开始", "text": "`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "dim", "ring": "", "v": 5}, {"v": 5, "cls": "", "ring": ""}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [9], "vars": [{"name": "value", "value": 5}, {"name": "kept", "value": 0}], "caption": "遇到 value = 5，kept 停在 0 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 5 等于 val，跳过", "text": "第 0 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"v": 5, "cls": "", "ring": ""}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [{"pos": "bottom", "color": "orange", "idx": 0, "label": "kept=0"}], "boxes": []}], "lines": [9], "vars": [{"name": "value", "value": 5}, {"name": "kept", "value": 0}], "caption": "遇到 value = 5，kept 停在 0 不动，它原来的位置会被后面的非 val 覆盖", "title": "value = 5 等于 val，跳过", "text": "第 1 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。", "tone": "info", "graph": null}, {"rows": [{"label": "", "cells": [{"cls": "dim", "ring": "", "v": 5}, {"cls": "dim", "ring": "", "v": 5}], "pointers": [], "boxes": []}], "lines": [14], "vars": [{"name": "kept", "value": 0}], "caption": "返回 kept = 0，前 0 格 = []", "title": "结束：返回 0", "text": "原数组长度 2，共跳过 2 个等于 5 的元素。前 0 格为 []，后面的格子判题不检查。", "tone": "success", "graph": null}]]}};
 const GENERATE_FRAMES = new Function("input", "modeKey", "const nums = input.nums, val = input.val;\nconst n = nums.length;\nconst arr = nums.slice();\nlet kept = 0;\nconst frames = [];\n\nframes.push({\n  array: arr.slice(), arrayLabel: 'nums',\n  pointers: [{ idx: 0, label: 'kept=0', pos: 'bottom', color: 'orange' }],\n  line: 7,\n  vars: { val: val, kept: kept },\n  caption: `目标：移除所有等于 ${val} 的元素，返回新长度 kept`,\n  title: `要移除的值 val = ${val}，kept 从 0 开始`,\n  text: '`kept` 记录前 kept 格里保留了多少个不等于 val 的数。它永远指向下一处可以写入的位置。'\n});\n\nfor (let i = 0; i < n; i++) {\n  const value = nums[i];\n  if (value !== val) {\n    const writeIdx = kept;\n    const old = arr[writeIdx];\n    arr[writeIdx] = value;\n    kept++;\n    frames.push({\n      array: arr.map((v, idx) => idx < kept ? { v: v, cls: 'answer' } : v),\n      pointers: kept < n ? [{ idx: kept, label: `kept=${kept}`, pos: 'bottom', color: 'orange' }] : [],\n      boxes: [{ from: 0, to: kept - 1, color: 'green', style: 'solid' }],\n      lines: [9, 10, 11],\n      vars: { value: value, kept: kept },\n      caption: `value = ${value} ≠ ${val}，写入下标 ${writeIdx} 后 kept 变为 ${kept}`,\n      title: `value = ${value} 不等于 val，保留到第 ${writeIdx} 格`,\n      text: old === value\n        ? `条件 value != val 成立。写回它本来就在的位置 nums[${writeIdx}]（值不变），然后 kept 加 1 到 ${kept}。`\n        : `条件 value != val 成立。把 nums[${i}] 的 ${value} 写到 nums[${writeIdx}]（覆盖旧值 ${old}），然后 ++kept。`\n    });\n  } else {\n    frames.push({\n      array: arr.map((v, idx) => idx < kept ? { v: v, cls: 'answer' } : (idx === i ? { v: v, cls: 'dim' } : v)),\n      pointers: kept < n ? [{ idx: kept, label: `kept=${kept}`, pos: 'bottom', color: 'orange' }] : [],\n      boxes: kept > 0 ? [{ from: 0, to: kept - 1, color: 'green', style: 'solid' }] : [],\n      line: 9,\n      vars: { value: value, kept: kept },\n      caption: `遇到 value = ${val}，kept 停在 ${kept} 不动，它原来的位置会被后面的非 val 覆盖`,\n      title: `value = ${value} 等于 val，跳过`,\n      text: `第 ${i} 格是要移除的数。if 条件 value != val 为假，不进入循环体：既不写 nums[kept]，也不让 kept 增加。`\n    });\n  }\n}\n\nframes.push({\n  array: arr.map((v, idx) => idx < kept ? { v: v, cls: 'answer' } : { v: v, cls: 'dim' }),\n  boxes: kept > 0 ? [{ from: 0, to: kept - 1, color: 'green', style: 'solid', label: `前 ${kept} 格` }] : [],\n  line: 14,\n  vars: { kept: kept },\n  caption: `返回 kept = ${kept}，前 ${kept} 格 = [${arr.slice(0, kept).join(', ')}]`,\n  title: `结束：返回 ${kept}`,\n  text: `原数组长度 ${n}，共跳过 ${n - kept} 个等于 ${val} 的元素。前 ${kept} 格为 [${arr.slice(0, kept).join(', ')}]，后面的格子判题不检查。`,\n  tone: 'success'\n});\nreturn frames;");
 const PARSE_CUSTOM = "const parts = text.split('|');\nif (parts.length !== 2) throw new Error('请按“val | 数组”格式输入，例如：2 | 0 1 2 2 3');\nif (!/^-?\\d+$/.test(parts[0].trim())) throw new Error('竖线左边必须是整数 val');\nconst v = Number(parts[0].trim());\nconst t = parts[1].trim();\nconst nums = t ? t.split(/[\\s,，]+/).filter(Boolean).map(s => {\n  if (!/^-?\\d+$/.test(s)) throw new Error(`“${s}” 不是整数`);\n  return Number(s);\n}) : [];\nif (!nums.length) throw new Error('数组至少需要一个元素');\nif (nums.length > 20) throw new Error('最多演示 20 个数');\nreturn { nums: nums, val: v };" === null ? null : new Function("text", "const parts = text.split('|');\nif (parts.length !== 2) throw new Error('请按“val | 数组”格式输入，例如：2 | 0 1 2 2 3');\nif (!/^-?\\d+$/.test(parts[0].trim())) throw new Error('竖线左边必须是整数 val');\nconst v = Number(parts[0].trim());\nconst t = parts[1].trim();\nconst nums = t ? t.split(/[\\s,，]+/).filter(Boolean).map(s => {\n  if (!/^-?\\d+$/.test(s)) throw new Error(`“${s}” 不是整数`);\n  return Number(s);\n}) : [];\nif (!nums.length) throw new Error('数组至少需要一个元素');\nif (nums.length > 20) throw new Error('最多演示 20 个数');\nreturn { nums: nums, val: v };");
 
@@ -371,9 +371,256 @@ function renderLegend(frame) {
   }
 }
 
+function renderGraph(g, box) {
+  const dark = isDarkMode();
+  const W = g.width || 680, H = g.height || 220;
+  const NS = "http://www.w3.org/2000/svg";
+  const scroll = document.createElement("div");
+  scroll.style.cssText = "width:100%;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.style.display = "block";
+  const avail = box.clientWidth || 680;
+  if (W <= avail - 4) { svg.style.width = "100%"; svg.style.height = "auto"; }
+  else { svg.style.width = W + "px"; svg.style.height = H + "px"; }
+
+  const strokeFor = {
+    slate: dark ? "#94a3b8" : "#64748b",
+    blue: dark ? "#60a5fa" : "#2563eb",
+    green: dark ? "#34d399" : "#10b981",
+    orange: dark ? "#fb923c" : "#f97316",
+    purple: dark ? "#a78bfa" : "#8b5cf6",
+    rose: dark ? "#fb7185" : "#e11d48"
+  };
+  const edgeColorKey = c => strokeFor[c] ? c : "slate";
+  const estTextW = (s, fontSize) => {
+    let w = 0;
+    String(s).split("").forEach(ch => { w += ch.charCodeAt(0) > 255 ? fontSize : fontSize * 0.58; });
+    return w;
+  };
+
+  const defs = document.createElementNS(NS, "defs");
+  Object.keys(strokeFor).forEach(k => {
+    const m = document.createElementNS(NS, "marker");
+    m.setAttribute("id", "gmk-" + k);
+    m.setAttribute("viewBox", "0 0 10 10");
+    m.setAttribute("refX", "8.5");
+    m.setAttribute("refY", "5");
+    m.setAttribute("markerWidth", "7");
+    m.setAttribute("markerHeight", "7");
+    m.setAttribute("orient", "auto-start-reverse");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", "M 0 1.2 L 9 5 L 0 8.8 z");
+    p.setAttribute("fill", strokeFor[k]);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+
+  const byId = {};
+  (g.nodes || []).forEach(n => { byId[n.id] = n; });
+  const halfSize = n => {
+    if (n.shape === "circle") { const r = n.r || 20; return { hw: r, hh: r }; }
+    return { hw: (n.w || 58) / 2, hh: (n.h || 44) / 2 };
+  };
+  const portPoint = (n, tx, ty, side) => {
+    const { hw, hh } = halfSize(n);
+    if (side === "top") return { x: n.x, y: n.y - hh };
+    if (side === "bottom") return { x: n.x, y: n.y + hh };
+    if (side === "left") return { x: n.x - hw, y: n.y };
+    if (side === "right") return { x: n.x + hw, y: n.y };
+    const dx = tx - n.x, dy = ty - n.y;
+    if (!dx && !dy) return { x: n.x, y: n.y - hh };
+    const t = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+    return { x: n.x + dx * t, y: n.y + dy * t };
+  };
+
+  (g.edges || []).forEach(e => {
+    const a = byId[e.from];
+    if (!a) return;
+    const colorKey = edgeColorKey(e.color);
+    const col = strokeFor[colorKey];
+    const path = document.createElementNS(NS, "path");
+    let d = "", midX = 0, midY = 0;
+    if (e.to === null || e.to === undefined) {
+      const p1 = portPoint(a, a.x + 50, a.y, e.fromPort || "right");
+      const x2 = p1.x + 32, y2 = p1.y;
+      d = "M " + p1.x + " " + p1.y + " L " + x2 + " " + y2;
+      midX = x2 + 22; midY = y2 - 12;
+    } else {
+      const b = byId[e.to];
+      if (!b) return;
+      if (e.from === e.to) {
+        const { hw, hh } = halfSize(a);
+        const x1 = a.x + hw, y1 = a.y + hh * 0.5;
+        const x2 = a.x + hw, y2 = a.y - hh * 0.5;
+        d = "M " + x1 + " " + y1 + " C " + (x1 + 38) + " " + (y1 + 16) + " " + (x2 + 38) + " " + (y2 - 16) + " " + x2 + " " + y2;
+        midX = a.x + hw + 30; midY = a.y;
+      } else if (e.via) {
+        const vias = Array.isArray(e.via) ? e.via : [e.via];
+        const first = vias[0], lastV = vias[vias.length - 1];
+        const p1 = portPoint(a, first.x, first.y, e.fromPort);
+        const p2 = portPoint(b, lastV.x, lastV.y, e.toPort);
+        const pts = [p1].concat(vias, [p2]);
+        d = "M " + pts.map(p => p.x + " " + p.y).join(" L ");
+        let bestLen = -1, bx = 0, by = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          if (l > bestLen) { bestLen = l; bx = (pts[i].x + pts[i + 1].x) / 2; by = (pts[i].y + pts[i + 1].y) / 2 - 12; }
+        }
+        midX = bx; midY = by;
+      } else if (e.curve) {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        const cx = (p1.x + p2.x) / 2 - (dy / len) * e.curve;
+        const cy = (p1.y + p2.y) / 2 + (dx / len) * e.curve;
+        d = "M " + p1.x + " " + p1.y + " Q " + cx + " " + cy + " " + p2.x + " " + p2.y;
+        midX = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+        midY = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+      } else {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        d = "M " + p1.x + " " + p1.y + " L " + p2.x + " " + p2.y;
+        midX = (p1.x + p2.x) / 2; midY = (p1.y + p2.y) / 2 - 8;
+      }
+    }
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", col);
+    path.setAttribute("stroke-width", e.width || 1.8);
+    if (e.dashed) path.setAttribute("stroke-dasharray", "5 4");
+    path.setAttribute("marker-end", "url(#gmk-" + colorKey + ")");
+    if (e.both && !(e.to === null || e.to === undefined)) path.setAttribute("marker-start", "url(#gmk-" + colorKey + ")");
+    svg.appendChild(path);
+
+    const lab = e.label !== undefined ? e.label : (e.to === null || e.to === undefined ? "nullptr" : "");
+    if (lab) {
+      const tw = estTextW(lab, 11) + 10;
+      const rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", midX - tw / 2); rect.setAttribute("y", midY - 9);
+      rect.setAttribute("width", tw); rect.setAttribute("height", 17);
+      rect.setAttribute("rx", 5);
+      rect.setAttribute("fill", dark ? "#131c31" : "#ffffff");
+      rect.setAttribute("opacity", "0.94");
+      svg.appendChild(rect);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", midX); t.setAttribute("y", midY + 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", "11");
+      t.setAttribute("fill", col);
+      t.textContent = lab;
+      svg.appendChild(t);
+    }
+  });
+
+  (g.nodes || []).forEach(n => {
+    const { hw, hh } = halfSize(n);
+    const cls = String(n.cls || "").trim().split(/\s+/)[0];
+    const palMap = {
+      "":          { fill: dark ? "#1e293b" : "#ffffff", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#e2e8f0" : "#0f172a" },
+      active:      { fill: dark ? "rgba(37,99,235,0.26)" : "#dbeafe", stroke: "#3b82f6", text: dark ? "#93c5fd" : "#1d4ed8" },
+      answer:      { fill: dark ? "rgba(16,185,129,0.22)" : "#d1fae5", stroke: "#10b981", text: dark ? "#6ee7b7" : "#047857" },
+      compare:     { fill: dark ? "rgba(249,115,22,0.24)" : "#ffedd5", stroke: "#f97316", text: dark ? "#fdba74" : "#c2410c" },
+      written:     { fill: dark ? "rgba(139,92,246,0.24)" : "#ede9fe", stroke: "#8b5cf6", text: dark ? "#c4b5fd" : "#6d28d9" },
+      warn:        { fill: dark ? "rgba(239,68,68,0.22)" : "#fee2e2", stroke: "#ef4444", text: dark ? "#fca5a5" : "#b91c1c" },
+      dim:         { fill: dark ? "#172033" : "#f1f5f9", stroke: dark ? "#334155" : "#e2e8f0", text: dark ? "#64748b" : "#94a3b8" },
+      placeholder: { fill: dark ? "rgba(30,41,59,0.35)" : "#f8fafc", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#94a3b8" : "#94a3b8" }
+    };
+    const pal = palMap[cls] || palMap[""];
+    const shapeEl = document.createElementNS(NS, n.shape === "circle" ? "circle" : "rect");
+    if (n.shape === "circle") {
+      const r = n.r || 20;
+      shapeEl.setAttribute("cx", n.x); shapeEl.setAttribute("cy", n.y); shapeEl.setAttribute("r", r);
+    } else {
+      shapeEl.setAttribute("x", n.x - hw); shapeEl.setAttribute("y", n.y - hh);
+      shapeEl.setAttribute("width", hw * 2); shapeEl.setAttribute("height", hh * 2);
+      shapeEl.setAttribute("rx", n.rx || 10);
+    }
+    shapeEl.setAttribute("fill", pal.fill);
+    shapeEl.setAttribute("stroke", pal.stroke);
+    shapeEl.setAttribute("stroke-width", cls && cls !== "dim" ? 2 : 1.5);
+    if (cls === "placeholder") shapeEl.setAttribute("stroke-dasharray", "4 3");
+    svg.appendChild(shapeEl);
+
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", n.x);
+    t.setAttribute("y", n.sub ? n.y - 2 : n.y + 6);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", n.fontSize || 16);
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", pal.text);
+    t.textContent = n.label !== undefined ? String(n.label) : "";
+    svg.appendChild(t);
+
+    if (n.sub !== undefined && n.sub !== "") {
+      const st = document.createElementNS(NS, "text");
+      st.setAttribute("x", n.x);
+      st.setAttribute("y", n.y + 14);
+      st.setAttribute("text-anchor", "middle");
+      st.setAttribute("font-size", "10.5");
+      st.setAttribute("fill", pal.text);
+      st.setAttribute("opacity", "0.85");
+      st.textContent = String(n.sub);
+      svg.appendChild(st);
+    }
+
+    let list = n.badges || (n.badge ? [{ text: n.badge, color: "blue" }] : []);
+    if (!Array.isArray(list)) list = [list];
+    list = list.map(b => typeof b === "string" ? { text: b, color: "blue" } : b);
+    ["top", "bottom"].forEach(pos => {
+      const items = list.filter(b => (b.pos || "top") === pos);
+      if (!items.length) return;
+      const gap = 4, ph = 19;
+      const widths = items.map(b => estTextW(b.text, 10.5) + 12);
+      const totalW = widths.reduce((s, w) => s + w, 0) + gap * (items.length - 1);
+      let cx = n.x - totalW / 2;
+      const baseY = pos === "top" ? (n.y - hh - ph - 9) : (n.y + hh + (n.sub ? 26 : 12));
+      items.forEach((b, i) => {
+        const colKey = strokeFor[b.color] ? b.color : "blue";
+        const bw = widths[i];
+        const gRect = document.createElementNS(NS, "rect");
+        gRect.setAttribute("x", cx); gRect.setAttribute("y", baseY);
+        gRect.setAttribute("width", bw); gRect.setAttribute("height", ph);
+        gRect.setAttribute("rx", 9.5);
+        gRect.setAttribute("fill", COLORS[colKey] ? COLORS[colKey].badge : "#2563eb");
+        svg.appendChild(gRect);
+        const gt = document.createElementNS(NS, "text");
+        gt.setAttribute("x", cx + bw / 2);
+        gt.setAttribute("y", baseY + 13.5);
+        gt.setAttribute("text-anchor", "middle");
+        gt.setAttribute("font-size", "10.5");
+        gt.setAttribute("font-weight", "600");
+        gt.setAttribute("fill", "#ffffff");
+        gt.textContent = b.text;
+        svg.appendChild(gt);
+        if (pos === "top") {
+          const tick = document.createElementNS(NS, "line");
+          tick.setAttribute("x1", n.x); tick.setAttribute("y1", baseY + ph);
+          tick.setAttribute("x2", n.x); tick.setAttribute("y2", n.y - hh);
+          tick.setAttribute("stroke", strokeFor[colKey]);
+          tick.setAttribute("stroke-width", "1.3");
+          tick.setAttribute("stroke-dasharray", "2 2");
+          svg.appendChild(tick);
+        }
+        cx += bw + gap;
+      });
+    });
+  });
+
+  scroll.appendChild(svg);
+  box.appendChild(scroll);
+  const focus = (g.nodes || []).filter(n => /active|compare|warn/.test(n.cls || ""));
+  if (focus.length && W > avail) {
+    const fx = focus.reduce((s, n) => s + n.x, 0) / focus.length;
+    scroll.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
+  }
+}
+
 function renderStage(frame) {
   const box = document.getElementById("stageBox");
   box.innerHTML = "";
+  if (frame.graph) renderGraph(frame.graph, box);
   frame.rows.forEach(r => {
     const wrap = document.createElement("div");
     wrap.className = "row-wrap";
@@ -406,6 +653,7 @@ function renderStage(frame) {
     cellW = Math.max(28, cellW);
     const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
     const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    if (frame.graph) grid.style.margin = "0";
     grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
     grid.style.setProperty("--cell-gap", gap + "px");
     grid.style.setProperty("--cell-h", cellH + "px");
@@ -439,7 +687,18 @@ function renderStage(frame) {
         cell.innerHTML = '<span class="space-mark">␣</span>';
         cell.title = "空格字符（' '）";
       } else {
-        cell.textContent = val === null || val === undefined ? "·" : String(val);
+        const textStr = val === null || val === undefined ? "·" : String(val);
+        cell.textContent = textStr;
+        if (textStr !== "·") {
+          let estW = 0;
+          for (const ch of textStr) estW += ch.charCodeAt(0) > 255 ? fontPx : fontPx * 0.64;
+          if (estW > cellW - 10) {
+            const fit = Math.max(10, Math.floor(fontPx * (cellW - 10) / estW));
+            cell.style.fontSize = fit + "px";
+          }
+          cell.style.whiteSpace = "nowrap";
+          cell.title = textStr;
+        }
       }
       if (c.ring) {
         const ring = document.createElement("div");
@@ -602,6 +861,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("message", (e) => {
   if (e.data && e.data.type === "algo-demo-theme") {
     document.documentElement.classList.toggle("dark", !!e.data.dark);
+    if (frames[stepIdx] && frames[stepIdx].graph) renderStage(frames[stepIdx]);
     reportHeight();
   }
 });

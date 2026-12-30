@@ -371,9 +371,256 @@ function renderLegend(frame) {
   }
 }
 
+function renderGraph(g, box) {
+  const dark = isDarkMode();
+  const W = g.width || 680, H = g.height || 220;
+  const NS = "http://www.w3.org/2000/svg";
+  const scroll = document.createElement("div");
+  scroll.style.cssText = "width:100%;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.style.display = "block";
+  const avail = box.clientWidth || 680;
+  if (W <= avail - 4) { svg.style.width = "100%"; svg.style.height = "auto"; }
+  else { svg.style.width = W + "px"; svg.style.height = H + "px"; }
+
+  const strokeFor = {
+    slate: dark ? "#94a3b8" : "#64748b",
+    blue: dark ? "#60a5fa" : "#2563eb",
+    green: dark ? "#34d399" : "#10b981",
+    orange: dark ? "#fb923c" : "#f97316",
+    purple: dark ? "#a78bfa" : "#8b5cf6",
+    rose: dark ? "#fb7185" : "#e11d48"
+  };
+  const edgeColorKey = c => strokeFor[c] ? c : "slate";
+  const estTextW = (s, fontSize) => {
+    let w = 0;
+    String(s).split("").forEach(ch => { w += ch.charCodeAt(0) > 255 ? fontSize : fontSize * 0.58; });
+    return w;
+  };
+
+  const defs = document.createElementNS(NS, "defs");
+  Object.keys(strokeFor).forEach(k => {
+    const m = document.createElementNS(NS, "marker");
+    m.setAttribute("id", "gmk-" + k);
+    m.setAttribute("viewBox", "0 0 10 10");
+    m.setAttribute("refX", "8.5");
+    m.setAttribute("refY", "5");
+    m.setAttribute("markerWidth", "7");
+    m.setAttribute("markerHeight", "7");
+    m.setAttribute("orient", "auto-start-reverse");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", "M 0 1.2 L 9 5 L 0 8.8 z");
+    p.setAttribute("fill", strokeFor[k]);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+
+  const byId = {};
+  (g.nodes || []).forEach(n => { byId[n.id] = n; });
+  const halfSize = n => {
+    if (n.shape === "circle") { const r = n.r || 20; return { hw: r, hh: r }; }
+    return { hw: (n.w || 58) / 2, hh: (n.h || 44) / 2 };
+  };
+  const portPoint = (n, tx, ty, side) => {
+    const { hw, hh } = halfSize(n);
+    if (side === "top") return { x: n.x, y: n.y - hh };
+    if (side === "bottom") return { x: n.x, y: n.y + hh };
+    if (side === "left") return { x: n.x - hw, y: n.y };
+    if (side === "right") return { x: n.x + hw, y: n.y };
+    const dx = tx - n.x, dy = ty - n.y;
+    if (!dx && !dy) return { x: n.x, y: n.y - hh };
+    const t = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+    return { x: n.x + dx * t, y: n.y + dy * t };
+  };
+
+  (g.edges || []).forEach(e => {
+    const a = byId[e.from];
+    if (!a) return;
+    const colorKey = edgeColorKey(e.color);
+    const col = strokeFor[colorKey];
+    const path = document.createElementNS(NS, "path");
+    let d = "", midX = 0, midY = 0;
+    if (e.to === null || e.to === undefined) {
+      const p1 = portPoint(a, a.x + 50, a.y, e.fromPort || "right");
+      const x2 = p1.x + 32, y2 = p1.y;
+      d = "M " + p1.x + " " + p1.y + " L " + x2 + " " + y2;
+      midX = x2 + 22; midY = y2 - 12;
+    } else {
+      const b = byId[e.to];
+      if (!b) return;
+      if (e.from === e.to) {
+        const { hw, hh } = halfSize(a);
+        const x1 = a.x + hw, y1 = a.y + hh * 0.5;
+        const x2 = a.x + hw, y2 = a.y - hh * 0.5;
+        d = "M " + x1 + " " + y1 + " C " + (x1 + 38) + " " + (y1 + 16) + " " + (x2 + 38) + " " + (y2 - 16) + " " + x2 + " " + y2;
+        midX = a.x + hw + 30; midY = a.y;
+      } else if (e.via) {
+        const vias = Array.isArray(e.via) ? e.via : [e.via];
+        const first = vias[0], lastV = vias[vias.length - 1];
+        const p1 = portPoint(a, first.x, first.y, e.fromPort);
+        const p2 = portPoint(b, lastV.x, lastV.y, e.toPort);
+        const pts = [p1].concat(vias, [p2]);
+        d = "M " + pts.map(p => p.x + " " + p.y).join(" L ");
+        let bestLen = -1, bx = 0, by = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          if (l > bestLen) { bestLen = l; bx = (pts[i].x + pts[i + 1].x) / 2; by = (pts[i].y + pts[i + 1].y) / 2 - 12; }
+        }
+        midX = bx; midY = by;
+      } else if (e.curve) {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        const cx = (p1.x + p2.x) / 2 - (dy / len) * e.curve;
+        const cy = (p1.y + p2.y) / 2 + (dx / len) * e.curve;
+        d = "M " + p1.x + " " + p1.y + " Q " + cx + " " + cy + " " + p2.x + " " + p2.y;
+        midX = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+        midY = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+      } else {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        d = "M " + p1.x + " " + p1.y + " L " + p2.x + " " + p2.y;
+        midX = (p1.x + p2.x) / 2; midY = (p1.y + p2.y) / 2 - 8;
+      }
+    }
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", col);
+    path.setAttribute("stroke-width", e.width || 1.8);
+    if (e.dashed) path.setAttribute("stroke-dasharray", "5 4");
+    path.setAttribute("marker-end", "url(#gmk-" + colorKey + ")");
+    if (e.both && !(e.to === null || e.to === undefined)) path.setAttribute("marker-start", "url(#gmk-" + colorKey + ")");
+    svg.appendChild(path);
+
+    const lab = e.label !== undefined ? e.label : (e.to === null || e.to === undefined ? "nullptr" : "");
+    if (lab) {
+      const tw = estTextW(lab, 11) + 10;
+      const rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", midX - tw / 2); rect.setAttribute("y", midY - 9);
+      rect.setAttribute("width", tw); rect.setAttribute("height", 17);
+      rect.setAttribute("rx", 5);
+      rect.setAttribute("fill", dark ? "#131c31" : "#ffffff");
+      rect.setAttribute("opacity", "0.94");
+      svg.appendChild(rect);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", midX); t.setAttribute("y", midY + 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", "11");
+      t.setAttribute("fill", col);
+      t.textContent = lab;
+      svg.appendChild(t);
+    }
+  });
+
+  (g.nodes || []).forEach(n => {
+    const { hw, hh } = halfSize(n);
+    const cls = String(n.cls || "").trim().split(/\s+/)[0];
+    const palMap = {
+      "":          { fill: dark ? "#1e293b" : "#ffffff", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#e2e8f0" : "#0f172a" },
+      active:      { fill: dark ? "rgba(37,99,235,0.26)" : "#dbeafe", stroke: "#3b82f6", text: dark ? "#93c5fd" : "#1d4ed8" },
+      answer:      { fill: dark ? "rgba(16,185,129,0.22)" : "#d1fae5", stroke: "#10b981", text: dark ? "#6ee7b7" : "#047857" },
+      compare:     { fill: dark ? "rgba(249,115,22,0.24)" : "#ffedd5", stroke: "#f97316", text: dark ? "#fdba74" : "#c2410c" },
+      written:     { fill: dark ? "rgba(139,92,246,0.24)" : "#ede9fe", stroke: "#8b5cf6", text: dark ? "#c4b5fd" : "#6d28d9" },
+      warn:        { fill: dark ? "rgba(239,68,68,0.22)" : "#fee2e2", stroke: "#ef4444", text: dark ? "#fca5a5" : "#b91c1c" },
+      dim:         { fill: dark ? "#172033" : "#f1f5f9", stroke: dark ? "#334155" : "#e2e8f0", text: dark ? "#64748b" : "#94a3b8" },
+      placeholder: { fill: dark ? "rgba(30,41,59,0.35)" : "#f8fafc", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#94a3b8" : "#94a3b8" }
+    };
+    const pal = palMap[cls] || palMap[""];
+    const shapeEl = document.createElementNS(NS, n.shape === "circle" ? "circle" : "rect");
+    if (n.shape === "circle") {
+      const r = n.r || 20;
+      shapeEl.setAttribute("cx", n.x); shapeEl.setAttribute("cy", n.y); shapeEl.setAttribute("r", r);
+    } else {
+      shapeEl.setAttribute("x", n.x - hw); shapeEl.setAttribute("y", n.y - hh);
+      shapeEl.setAttribute("width", hw * 2); shapeEl.setAttribute("height", hh * 2);
+      shapeEl.setAttribute("rx", n.rx || 10);
+    }
+    shapeEl.setAttribute("fill", pal.fill);
+    shapeEl.setAttribute("stroke", pal.stroke);
+    shapeEl.setAttribute("stroke-width", cls && cls !== "dim" ? 2 : 1.5);
+    if (cls === "placeholder") shapeEl.setAttribute("stroke-dasharray", "4 3");
+    svg.appendChild(shapeEl);
+
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", n.x);
+    t.setAttribute("y", n.sub ? n.y - 2 : n.y + 6);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", n.fontSize || 16);
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", pal.text);
+    t.textContent = n.label !== undefined ? String(n.label) : "";
+    svg.appendChild(t);
+
+    if (n.sub !== undefined && n.sub !== "") {
+      const st = document.createElementNS(NS, "text");
+      st.setAttribute("x", n.x);
+      st.setAttribute("y", n.y + 14);
+      st.setAttribute("text-anchor", "middle");
+      st.setAttribute("font-size", "10.5");
+      st.setAttribute("fill", pal.text);
+      st.setAttribute("opacity", "0.85");
+      st.textContent = String(n.sub);
+      svg.appendChild(st);
+    }
+
+    let list = n.badges || (n.badge ? [{ text: n.badge, color: "blue" }] : []);
+    if (!Array.isArray(list)) list = [list];
+    list = list.map(b => typeof b === "string" ? { text: b, color: "blue" } : b);
+    ["top", "bottom"].forEach(pos => {
+      const items = list.filter(b => (b.pos || "top") === pos);
+      if (!items.length) return;
+      const gap = 4, ph = 19;
+      const widths = items.map(b => estTextW(b.text, 10.5) + 12);
+      const totalW = widths.reduce((s, w) => s + w, 0) + gap * (items.length - 1);
+      let cx = n.x - totalW / 2;
+      const baseY = pos === "top" ? (n.y - hh - ph - 9) : (n.y + hh + (n.sub ? 26 : 12));
+      items.forEach((b, i) => {
+        const colKey = strokeFor[b.color] ? b.color : "blue";
+        const bw = widths[i];
+        const gRect = document.createElementNS(NS, "rect");
+        gRect.setAttribute("x", cx); gRect.setAttribute("y", baseY);
+        gRect.setAttribute("width", bw); gRect.setAttribute("height", ph);
+        gRect.setAttribute("rx", 9.5);
+        gRect.setAttribute("fill", COLORS[colKey] ? COLORS[colKey].badge : "#2563eb");
+        svg.appendChild(gRect);
+        const gt = document.createElementNS(NS, "text");
+        gt.setAttribute("x", cx + bw / 2);
+        gt.setAttribute("y", baseY + 13.5);
+        gt.setAttribute("text-anchor", "middle");
+        gt.setAttribute("font-size", "10.5");
+        gt.setAttribute("font-weight", "600");
+        gt.setAttribute("fill", "#ffffff");
+        gt.textContent = b.text;
+        svg.appendChild(gt);
+        if (pos === "top") {
+          const tick = document.createElementNS(NS, "line");
+          tick.setAttribute("x1", n.x); tick.setAttribute("y1", baseY + ph);
+          tick.setAttribute("x2", n.x); tick.setAttribute("y2", n.y - hh);
+          tick.setAttribute("stroke", strokeFor[colKey]);
+          tick.setAttribute("stroke-width", "1.3");
+          tick.setAttribute("stroke-dasharray", "2 2");
+          svg.appendChild(tick);
+        }
+        cx += bw + gap;
+      });
+    });
+  });
+
+  scroll.appendChild(svg);
+  box.appendChild(scroll);
+  const focus = (g.nodes || []).filter(n => /active|compare|warn/.test(n.cls || ""));
+  if (focus.length && W > avail) {
+    const fx = focus.reduce((s, n) => s + n.x, 0) / focus.length;
+    scroll.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
+  }
+}
+
 function renderStage(frame) {
   const box = document.getElementById("stageBox");
   box.innerHTML = "";
+  if (frame.graph) renderGraph(frame.graph, box);
   frame.rows.forEach(r => {
     const wrap = document.createElement("div");
     wrap.className = "row-wrap";
@@ -406,6 +653,7 @@ function renderStage(frame) {
     cellW = Math.max(28, cellW);
     const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
     const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    if (frame.graph) grid.style.margin = "0";
     grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
     grid.style.setProperty("--cell-gap", gap + "px");
     grid.style.setProperty("--cell-h", cellH + "px");
@@ -439,7 +687,18 @@ function renderStage(frame) {
         cell.innerHTML = '<span class="space-mark">␣</span>';
         cell.title = "空格字符（' '）";
       } else {
-        cell.textContent = val === null || val === undefined ? "·" : String(val);
+        const textStr = val === null || val === undefined ? "·" : String(val);
+        cell.textContent = textStr;
+        if (textStr !== "·") {
+          let estW = 0;
+          for (const ch of textStr) estW += ch.charCodeAt(0) > 255 ? fontPx : fontPx * 0.64;
+          if (estW > cellW - 10) {
+            const fit = Math.max(10, Math.floor(fontPx * (cellW - 10) / estW));
+            cell.style.fontSize = fit + "px";
+          }
+          cell.style.whiteSpace = "nowrap";
+          cell.title = textStr;
+        }
       }
       if (c.ring) {
         const ring = document.createElement("div");
@@ -602,6 +861,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("message", (e) => {
   if (e.data && e.data.type === "algo-demo-theme") {
     document.documentElement.classList.toggle("dark", !!e.data.dark);
+    if (frames[stepIdx] && frames[stepIdx].graph) renderStage(frames[stepIdx]);
     reportHeight();
   }
 });
