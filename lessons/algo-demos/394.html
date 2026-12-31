@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力扣 394 字符串解码（前缀 + 次数一起压栈） · 动画演示</title>
+<style>
+  :root {
+    --page-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --stage-bg: #fafbfc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --cell-bg: #ffffff;
+    --cell-border: #d1d5db;
+    --code-bg: #f3f4f6;
+    --code-text: #1f2937;
+    --code-ln: #9ca3af;
+    --code-hl: #dbeafe;
+    --btn-bg: #ffffff;
+    --btn-hover: #f3f4f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark {
+    --page-bg: #0b1120;
+    --card-bg: #0f172a;
+    --stage-bg: #131c31;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263349;
+    --cell-bg: #1e293b;
+    --cell-border: #334155;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-ln: #64748b;
+    --code-hl: rgba(37, 99, 235, 0.32);
+    --btn-bg: #1e293b;
+    --btn-hover: #27354d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.standalone { background: var(--page-bg); padding: 20px 14px; }
+  body.standalone .demo-card { max-width: 940px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .demo-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; }
+  .demo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .demo-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .demo-open { font-size: 12px; color: var(--muted); text-decoration: none; display: none; }
+  body.standalone .demo-open { display: inline; color: var(--accent); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .ctrl-label { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  button.pill { appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; font-family: inherit; }
+  button.pill:hover { background: var(--btn-hover); }
+  button.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  input.custom-input { border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .custom-err { color: #dc2626; font-size: 12px; width: 100%; }
+
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 2px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+  .vars-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .var-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(37,99,235,0.08); color: var(--text); border: 1px solid rgba(37,99,235,0.18); padding: 2px 8px; border-radius: 6px; }
+  .var-chip b { color: var(--accent); font-weight: 600; }
+
+  .stage-box { background: var(--stage-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px 14px; }
+  .row-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row-wrap:last-of-type { margin-bottom: 0; }
+  .row-label { width: 54px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+  .grid-scroll { overflow-x: auto; padding: 10px 6px 8px 4px; flex: 1; min-width: 0; }
+  .cells-grid { display: grid; grid-template-rows: auto minmax(var(--cell-h, 50px), auto) 18px auto; row-gap: 3px; column-gap: var(--cell-gap, 10px); align-items: center; margin: 0 auto; width: max-content; }
+  .cell { grid-row: 2; min-height: var(--cell-h, 50px); border-radius: 10px; border: 1.5px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; font-size: var(--cell-font, 20px); font-weight: 600; position: relative; color: var(--text); transition: border-color .15s, background .15s; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cell .space-mark { color: var(--muted); font-weight: 400; font-size: var(--cell-font, 20px); }
+  .cell-idx { grid-row: 3; text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ptr-slot { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; flex-wrap: wrap; }
+  .ptr-slot.top { grid-row: 1; }
+  .ptr-slot.bottom { grid-row: 4; }
+
+  .st-answer { background: #ecfdf5 !important; border-color: #34d399 !important; color: #065f46 !important; }
+  html.dark .st-answer { background: rgba(16,185,129,0.14) !important; border-color: rgba(16,185,129,0.5) !important; color: #6ee7b7 !important; }
+  .st-active { border-color: #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #eff6ff !important; }
+  html.dark .st-active { background: rgba(37,99,235,0.18) !important; }
+  .st-compare { background: #fff7ed !important; border-color: #fb923c !important; }
+  html.dark .st-compare { background: rgba(251,146,60,0.16) !important; }
+  .st-written { background: #fef9c3 !important; border-color: #eab308 !important; }
+  html.dark .st-written { background: rgba(234,179,8,0.2) !important; }
+  .st-dim { opacity: 0.52; background: transparent !important; }
+  .st-placeholder { border-style: dashed !important; color: var(--muted) !important; background: transparent !important; font-weight: 400 !important; }
+  .st-warn { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  html.dark .st-warn { background: rgba(239,68,68,0.16) !important; color: #fca5a5 !important; }
+
+  .cell-ring { position: absolute; inset: -5px; border-radius: 13px; pointer-events: none; border: 2px dashed #10b981; }
+  .box-overlay { grid-row: 2; pointer-events: none; border-radius: 13px; margin: -7px -4px; position: relative; align-self: stretch; }
+  .box-label { position: absolute; top: -10px; left: 8px; font-size: 10px; background: var(--card-bg); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+  .ptr-badge { color: #fff; font-size: var(--ptr-font, 11px); font-weight: 600; padding: 2px 6px; border-radius: 5px; position: relative; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  .ptr-badge.top::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: inherit; }
+  .ptr-badge.bottom::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-bottom-color: inherit; }
+
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; min-height: 20px; line-height: 1.55; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .code-panel { position: relative; background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 20px; color: var(--code-text); max-height: 340px; }
+  .code-line { display: flex; white-space: pre; padding: 0 10px 0 0; border-left: 3px solid transparent; }
+  .code-line.hl { background: var(--code-hl); border-left-color: var(--accent); }
+  .code-line .ln { width: 28px; flex: none; text-align: right; padding-right: 10px; color: var(--code-ln); user-select: none; }
+  .explain-panel { border: 1px solid var(--border); border-left: 4px solid #2563eb; border-radius: 10px; padding: 13px 15px; font-size: 13.5px; line-height: 1.65; background: var(--card-bg); }
+  .explain-panel.tone-success { border-left-color: #16a34a; }
+  .explain-panel.tone-warn { border-left-color: #ea580c; }
+  .explain-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .explain-text { color: var(--text); opacity: 0.88; }
+  .explain-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px; }
+
+  .playback-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .playback-bar button.pill { padding: 7px 14px; }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; min-width: 84px; }
+  button.pill.primary:hover { background: var(--accent-hover); }
+  .step-counter { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 56px; }
+</style>
+</head>
+<body>
+<div class="demo-card">
+  <div class="demo-header">
+    <h2 class="demo-title" id="demoTitle"></h2>
+    <a class="demo-open" id="demoOpenLink" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <div class="ctrl-row" id="modeRow" style="display:none"></div>
+  <div class="ctrl-row" id="caseRow"></div>
+  <div class="legend-bar" id="legendBar"></div>
+  <div class="stage-box" id="stageBox"></div>
+  <div class="detail-grid">
+    <div class="code-panel" id="codePanel"></div>
+    <div class="explain-panel" id="explainPanel"></div>
+  </div>
+  <div class="playback-bar">
+    <button class="pill" id="btnReset" title="回到第 1 步">⏮ 重置</button>
+    <button class="pill" id="btnPrev">◀ 上一步</button>
+    <button class="pill primary" id="btnPlay">⏸ 暂停</button>
+    <button class="pill" id="btnNext">下一步 ▶</button>
+    <button class="pill" id="btnSpeed" title="切换播放速度">速度: 1x</button>
+    <span class="step-counter" id="stepCounter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"id": "394", "title": "力扣 394 字符串解码（前缀 + 次数一起压栈）", "inputLabel": "选编码串：", "modeLabel": "写法对比：", "customPlaceholder": "自定义编码（如 2[a2[b]]c 或 a2[b]3[c]d，≤30 字符，展开≤60 字符）", "modes": [{"key": "main", "label": "与提交版一致：Frame 同时保存外层前缀与次数", "code": "#include <string>\n#include <vector>\n#include <utility>\n\nclass Solution {\npublic:\n    std::string decodeString(std::string s) {\n        struct Frame {\n            std::string prefix;\n            int times;\n        };\n        std::vector<Frame> pending;\n        std::string current;\n        int count = 0;\n        for (char symbol : s) {\n            if (symbol >= '0' && symbol <= '9') {\n                count = count * 10 + (symbol - '0');\n            } else if (symbol == '[') {\n                pending.push_back({std::move(current), count});\n                current.clear();\n                count = 0;\n            } else if (symbol == ']') {\n                Frame outer = std::move(pending.back());\n                pending.pop_back();\n                for (int copy = 0; copy < outer.times; ++copy) {\n                    outer.prefix += current;\n                }\n                current = std::move(outer.prefix);\n            } else {\n                current += symbol;\n            }\n        }\n        return current;\n    }\n};", "legend": [{"type": "fill", "color": "orange", "text": "橙底格：当前读到的字符（数字累乘进 count，字母拼进 current）"}, {"type": "fill", "color": "blue", "text": "蓝框格：刚压入「前缀栈」的外层现场（格内文字是保存的前缀，∅ 表示空前缀）"}, {"type": "fill", "color": "green", "text": "绿底格：刚写入或刚合并完成的当前层字符串 current（栈顶下方同格配合查看）"}]}, {"key": "buggy", "label": "笔记错法：进内层只存次数，丢掉外层前缀", "code": "#include <string>\n#include <vector>\n#include <utility>\n\nclass Solution {\npublic:\n    std::string decodeString(std::string s) {\n        struct Frame {\n            std::string prefix;\n            int times;\n        };\n        std::vector<Frame> pending;\n        std::string current;\n        int count = 0;\n        for (char symbol : s) {\n            if (symbol >= '0' && symbol <= '9') {\n                count = count * 10 + (symbol - '0');\n            } else if (symbol == '[') {\n                pending.push_back({\"\", count});\n                current.clear();\n                count = 0;\n            } else if (symbol == ']') {\n                Frame outer = std::move(pending.back());\n                pending.pop_back();\n                for (int copy = 0; copy < outer.times; ++copy) {\n                    outer.prefix += current;\n                }\n                current = std::move(outer.prefix);\n            } else {\n                current += symbol;\n            }\n        }\n        return current;\n    }\n};", "legend": [{"type": "fill", "color": "rose", "text": "红底格：「前缀栈」里保存的前缀是 ∅（空），但正解在同一层这里明明存了非空前缀——被错法弄丢了"}, {"type": "fill", "color": "orange", "text": "橙底格：当前读到的字符；蓝框格为正常入栈的位置"}, {"type": "fill", "color": "green", "text": "绿底格：当前层字符串 current；右括号合并后就能看到少了哪段前缀"}]}], "defaultMode": "main", "cases": [{"label": "笔记手算 2[a2[b]]c（正 abbabbc 错 bbbbc）", "input": "2[a2[b]]c"}, {"label": "笔记反例 a2[b]（正 abb 错 bb）", "input": "a2[b]"}, {"label": "相邻括号 a2[b]3[c]d（正 abbcccd 错 cccd）", "input": "a2[b]3[c]d"}, {"label": "无括号纯字母 xyz（正 xyz 错碰巧 xyz）", "input": "xyz"}, {"label": "多位次数 10[x]（正 10 个 x 错碰巧同）", "input": "10[x]"}], "precomputed": {"main": [[{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 9}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": ""}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": ""}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2"}], "caption": "进 [：把外层 {前缀\"\", 次数0} 压栈，再清空 current 和 count", "title": "左括号 [：保存外层现场，开启新的一层", "text": "第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"\" 和重复次数 0 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "a"}, {"name": "current", "value": "a"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"a\"：拼到当前层末尾，current = \"a\"", "title": "普通字母 \"a\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": "a"}, {"name": "栈内次数", "value": "2"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}, {"cls": "active", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "a"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2, 2"}], "caption": "进 [：把外层 {前缀\"a\", 次数0} 压栈，再清空 current 和 count", "title": "左括号 [：保存外层现场，开启新的一层", "text": "第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"a\" 和重复次数 0 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}, {"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "b"}, {"name": "current", "value": "b"}, {"name": "栈深", "value": 2}], "caption": "读字母 \"b\"：拼到当前层末尾，current = \"b\"", "title": "普通字母 \"b\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [a] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "a"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "b"}, {"name": "合并后current", "value": "abb"}], "caption": "遇 ]：外层前缀 \"a\" + \"b\" 重复 2 次 → current = \"abb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"a\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"a\"、\"times\" 是 2），循环 times 次把当前内层串 \"b\" 接到它后面。注意重复的对象只是内层 current=\"b\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 7, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "abb"}, {"name": "合并后current", "value": "abbabb"}], "caption": "遇 ]：外层前缀 \"\" + \"abb\" 重复 2 次 → current = \"abbabb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 2），循环 times 次把当前内层串 \"abb\" 接到它后面。注意重复的对象只是内层 current=\"abb\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "c"}, {"name": "current", "value": "abbabbc"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"c\"：拼到当前层末尾，current = \"abbabbc\"", "title": "普通字母 \"c\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "c"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "abbabbc"}, {"name": "正确结果", "value": "abbabbc"}], "caption": "全部字符读完返回 current = \"abbabbc\" · 答案JSON：\"abbabbc\"", "title": "返回 \"abbabbc\"", "text": "每个左括号都把外层前缀与次数配对保存，右括号完整还原并接回，所以展开结果正确。", "tone": "success", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 5}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "a"}, {"name": "current", "value": "a"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"a\"：拼到当前层末尾，current = \"a\"", "title": "普通字母 \"a\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": "a"}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "a"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2"}], "caption": "进 [：把外层 {前缀\"a\", 次数0} 压栈，再清空 current 和 count", "title": "左括号 [：保存外层现场，开启新的一层", "text": "第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"a\" 和重复次数 0 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "b"}, {"name": "current", "value": "b"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"b\"：拼到当前层末尾，current = \"b\"", "title": "普通字母 \"b\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [a] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "a"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "b"}, {"name": "合并后current", "value": "abb"}], "caption": "遇 ]：外层前缀 \"a\" + \"b\" 重复 2 次 → current = \"abb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"a\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"a\"、\"times\" 是 2），循环 times 次把当前内层串 \"b\" 接到它后面。注意重复的对象只是内层 current=\"b\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "abb"}, {"name": "正确结果", "value": "abb"}], "caption": "全部字符读完返回 current = \"abb\" · 答案JSON：\"abb\"", "title": "返回 \"abb\"", "text": "每个左括号都把外层前缀与次数配对保存，右括号完整还原并接回，所以展开结果正确。", "tone": "success", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 10}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "a"}, {"name": "current", "value": "a"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"a\"：拼到当前层末尾，current = \"a\"", "title": "普通字母 \"a\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": "a"}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "a"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2"}], "caption": "进 [：把外层 {前缀\"a\", 次数0} 压栈，再清空 current 和 count", "title": "左括号 [：保存外层现场，开启新的一层", "text": "第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"a\" 和重复次数 0 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "b"}, {"name": "current", "value": "b"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"b\"：拼到当前层末尾，current = \"b\"", "title": "普通字母 \"b\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [a] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "a"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "b"}, {"name": "合并后current", "value": "abb"}], "caption": "遇 ]：外层前缀 \"a\" + \"b\" 重复 2 次 → current = \"abb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"a\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"a\"、\"times\" 是 2），循环 times 次把当前内层串 \"b\" 接到它后面。注意重复的对象只是内层 current=\"b\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "3"}, {"name": "count", "value": 3}, {"name": "current", "value": "abb"}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 3：count = count * 10 + 3 = 3（支持多位数）", "title": "读数字 3，累积次数 count 变成 3", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 3，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "abb"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "abb"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "3"}], "caption": "进 [：把外层 {前缀\"abb\", 次数0} 压栈，再清空 current 和 count", "title": "左括号 [：保存外层现场，开启新的一层", "text": "第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"abb\" 和重复次数 0 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 7, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "abb"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "c"}, {"name": "current", "value": "c"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"c\"：拼到当前层末尾，current = \"c\"", "title": "普通字母 \"c\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [abb] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "c"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "abb"}, {"name": "重复次数", "value": 3}, {"name": "内层串", "value": "c"}, {"name": "合并后current", "value": "abbccc"}], "caption": "遇 ]：外层前缀 \"abb\" + \"c\" 重复 3 次 → current = \"abbccc\"", "title": "右括号 ]：把内层展开 3 次，接回外层前缀 \"abb\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"abb\"、\"times\" 是 3），循环 times 次把当前内层串 \"c\" 接到它后面。注意重复的对象只是内层 current=\"c\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "c"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 9, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "d"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "d"}, {"name": "current", "value": "abbcccd"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"d\"：拼到当前层末尾，current = \"abbcccd\"", "title": "普通字母 \"d\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "c"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "d"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "d"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "abbcccd"}, {"name": "正确结果", "value": "abbcccd"}], "caption": "全部字符读完返回 current = \"abbcccd\" · 答案JSON：\"abbcccd\"", "title": "返回 \"abbcccd\"", "text": "每个左括号都把外层前缀与次数配对保存，右括号完整还原并接回，所以展开结果正确。", "tone": "success", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 3}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "x"}, {"name": "current", "value": "x"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"x\"：拼到当前层末尾，current = \"x\"", "title": "普通字母 \"x\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "x"}, {"cls": "compare", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "y"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "y"}, {"name": "current", "value": "xy"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"y\"：拼到当前层末尾，current = \"xy\"", "title": "普通字母 \"y\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "x"}, {"cls": "dim", "ring": "", "v": "y"}, {"cls": "compare", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "y"}, {"cls": "answer", "ring": "", "v": "z"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "z"}, {"name": "current", "value": "xyz"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"z\"：拼到当前层末尾，current = \"xyz\"", "title": "普通字母 \"z\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "x"}, {"cls": "dim", "ring": "", "v": "y"}, {"cls": "dim", "ring": "", "v": "z"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "y"}, {"cls": "answer", "ring": "", "v": "z"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "xyz"}, {"name": "正确结果", "value": "xyz"}], "caption": "全部字符读完返回 current = \"xyz\" · 答案JSON：\"xyz\"", "title": "返回 \"xyz\"", "text": "每个左括号都把外层前缀与次数配对保存，右括号完整还原并接回，所以展开结果正确。", "tone": "success", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "1"}, {"cls": "", "ring": "", "v": "0"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 5}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "1"}, {"cls": "", "ring": "", "v": "0"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "1"}, {"name": "count", "value": 1}, {"name": "current", "value": ""}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 1：count = count * 10 + 1 = 1（支持多位数）", "title": "读数字 1，累积次数 count 变成 1", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 1，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "compare", "ring": "", "v": "0"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "0"}, {"name": "count", "value": 10}, {"name": "current", "value": ""}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 0：count = count * 10 + 0 = 10（支持多位数）", "title": "读数字 0，累积次数 count 变成 10", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 10，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": ""}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "10"}], "caption": "进 [：把外层 {前缀\"\", 次数0} 压栈，再清空 current 和 count", "title": "左括号 [：保存外层现场，开启新的一层", "text": "第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"\" 和重复次数 0 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "x"}, {"name": "current", "value": "x"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"x\"：拼到当前层末尾，current = \"x\"", "title": "普通字母 \"x\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "x"}, {"cls": "compare", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 10}, {"name": "内层串", "value": "x"}, {"name": "合并后current", "value": "xxxxxxxxxx"}], "caption": "遇 ]：外层前缀 \"\" + \"x\" 重复 10 次 → current = \"xxxxxxxxxx\"", "title": "右括号 ]：把内层展开 10 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 10），循环 times 次把当前内层串 \"x\" 接到它后面。注意重复的对象只是内层 current=\"x\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "x"}, {"cls": "dim", "ring": "", "v": "]"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "xxxxxxxxxx"}, {"name": "正确结果", "value": "xxxxxxxxxx"}], "caption": "全部字符读完返回 current = \"xxxxxxxxxx\" · 答案JSON：\"xxxxxxxxxx\"", "title": "返回 \"xxxxxxxxxx\"", "text": "每个左括号都把外层前缀与次数配对保存，右括号完整还原并接回，所以展开结果正确。", "tone": "success", "graph": null}]], "buggy": [[{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 9}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": ""}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "(错法丢成空串)"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2"}], "caption": "进 [：错法只存次数 0，前缀直接存成空串，current 清空", "title": "左括号 [：保存外层现场，开启新的一层", "text": "错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "a"}, {"name": "current", "value": "a"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"a\"：拼到当前层末尾，current = \"a\"", "title": "普通字母 \"a\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": "a"}, {"name": "栈内次数", "value": "2"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}, {"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "(错法丢成空串)"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2, 2"}], "caption": "进 [：错法只存次数 0，前缀直接存成空串，current 清空", "title": "错法把已经拼好的 \"a\" 扔掉了！", "text": "错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"a\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}, {"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "b"}, {"name": "current", "value": "b"}, {"name": "栈深", "value": 2}], "caption": "读字母 \"b\"：拼到当前层末尾，current = \"b\"", "title": "普通字母 \"b\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "b"}, {"name": "合并后current", "value": "bb"}], "caption": "遇 ]：外层前缀 \"\" + \"b\" 重复 2 次 → current = \"bb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 2），循环 times 次把当前内层串 \"b\" 接到它后面。注意重复的对象只是内层 current=\"b\"，不包括再后面的字符。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 7, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "bb"}, {"name": "合并后current", "value": "bbbb"}], "caption": "遇 ]：外层前缀 \"\" + \"bb\" 重复 2 次 → current = \"bbbb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 2），循环 times 次把当前内层串 \"bb\" 接到它后面。注意重复的对象只是内层 current=\"bb\"，不包括再后面的字符。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "c"}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "c"}, {"name": "current", "value": "bbbbc"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"c\"：拼到当前层末尾，current = \"bbbbc\"", "title": "普通字母 \"c\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "c"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "bbbbc"}, {"name": "正确结果", "value": "abbabbc"}], "caption": "全部字符读完返回 current = \"bbbbc\" · 答案JSON：\"bbbbc\"", "title": "错法返回 \"bbbbc\"，正确应为 \"abbabbc\"", "text": "展开结果里丢了括号前面的字母，因为错法进左括号时给 Frame.prefix 存了空字符串，把外层已积累的字符丢掉了。", "tone": "warn", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 5}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "a"}, {"name": "current", "value": "a"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"a\"：拼到当前层末尾，current = \"a\"", "title": "普通字母 \"a\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": "a"}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "(错法丢成空串)"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2"}], "caption": "进 [：错法只存次数 0，前缀直接存成空串，current 清空", "title": "错法把已经拼好的 \"a\" 扔掉了！", "text": "错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"a\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "b"}, {"name": "current", "value": "b"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"b\"：拼到当前层末尾，current = \"b\"", "title": "普通字母 \"b\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "b"}, {"name": "合并后current", "value": "bb"}], "caption": "遇 ]：外层前缀 \"\" + \"b\" 重复 2 次 → current = \"bb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 2），循环 times 次把当前内层串 \"b\" 接到它后面。注意重复的对象只是内层 current=\"b\"，不包括再后面的字符。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "bb"}, {"name": "正确结果", "value": "abb"}], "caption": "全部字符读完返回 current = \"bb\" · 答案JSON：\"bb\"", "title": "错法返回 \"bb\"，正确应为 \"abb\"", "text": "展开结果里丢了括号前面的字母，因为错法进左括号时给 Frame.prefix 存了空字符串，把外层已积累的字符丢掉了。", "tone": "warn", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 10}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "a"}, {"cls": "", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "a"}, {"name": "current", "value": "a"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"a\"：拼到当前层末尾，current = \"a\"", "title": "普通字母 \"a\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "compare", "ring": "", "v": "2"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "a"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "2"}, {"name": "count", "value": 2}, {"name": "current", "value": "a"}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 2：count = count * 10 + 2 = 2（支持多位数）", "title": "读数字 2，累积次数 count 变成 2", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 2，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "(错法丢成空串)"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "2"}], "caption": "进 [：错法只存次数 0，前缀直接存成空串，current 清空", "title": "错法把已经拼好的 \"a\" 扔掉了！", "text": "错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"a\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "b"}, {"name": "current", "value": "b"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"b\"：拼到当前层末尾，current = \"b\"", "title": "普通字母 \"b\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "b"}, {"cls": "answer", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 2}, {"name": "内层串", "value": "b"}, {"name": "合并后current", "value": "bb"}], "caption": "遇 ]：外层前缀 \"\" + \"b\" 重复 2 次 → current = \"bb\"", "title": "右括号 ]：把内层展开 2 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 2），循环 times 次把当前内层串 \"b\" 接到它后面。注意重复的对象只是内层 current=\"b\"，不包括再后面的字符。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "3"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 5, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "", "ring": "", "v": "b"}, {"cls": "", "ring": "", "v": "b"}], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "3"}, {"name": "count", "value": 3}, {"name": "current", "value": "bb"}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 3：count = count * 10 + 3 = 3（支持多位数）", "title": "读数字 3，累积次数 count 变成 3", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 3，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 6, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "(错法丢成空串)"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "3"}], "caption": "进 [：错法只存次数 0，前缀直接存成空串，current 清空", "title": "错法把已经拼好的 \"bb\" 扔掉了！", "text": "错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"bb\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "c"}, {"cls": "", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 7, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "warn", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "c"}, {"name": "current", "value": "c"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"c\"：拼到当前层末尾，current = \"c\"", "title": "普通字母 \"c\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "c"}, {"cls": "compare", "ring": "", "v": "]"}, {"cls": "", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 8, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 3}, {"name": "内层串", "value": "c"}, {"name": "合并后current", "value": "ccc"}], "caption": "遇 ]：外层前缀 \"\" + \"c\" 重复 3 次 → current = \"ccc\"", "title": "右括号 ]：把内层展开 3 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 3），循环 times 次把当前内层串 \"c\" 接到它后面。注意重复的对象只是内层 current=\"c\"，不包括再后面的字符。", "tone": "warn", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "c"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "compare", "ring": "", "v": "d"}], "pointers": [{"pos": "top", "color": "blue", "idx": 9, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "d"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "d"}, {"name": "current", "value": "cccd"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"d\"：拼到当前层末尾，current = \"cccd\"", "title": "普通字母 \"d\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "a"}, {"cls": "dim", "ring": "", "v": "2"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "b"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "3"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "c"}, {"cls": "dim", "ring": "", "v": "]"}, {"cls": "dim", "ring": "", "v": "d"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "c"}, {"cls": "answer", "ring": "", "v": "d"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "cccd"}, {"name": "正确结果", "value": "abbcccd"}], "caption": "全部字符读完返回 current = \"cccd\" · 答案JSON：\"cccd\"", "title": "错法返回 \"cccd\"，正确应为 \"abbcccd\"", "text": "展开结果里丢了括号前面的字母，因为错法进左括号时给 Frame.prefix 存了空字符串，把外层已积累的字符丢掉了。", "tone": "warn", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 3}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "x"}, {"name": "current", "value": "x"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"x\"：拼到当前层末尾，current = \"x\"", "title": "普通字母 \"x\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "x"}, {"cls": "compare", "ring": "", "v": "y"}, {"cls": "", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "y"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "y"}, {"name": "current", "value": "xy"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"y\"：拼到当前层末尾，current = \"xy\"", "title": "普通字母 \"y\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "x"}, {"cls": "dim", "ring": "", "v": "y"}, {"cls": "compare", "ring": "", "v": "z"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "y"}, {"cls": "answer", "ring": "", "v": "z"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "z"}, {"name": "current", "value": "xyz"}, {"name": "栈深", "value": 0}], "caption": "读字母 \"z\"：拼到当前层末尾，current = \"xyz\"", "title": "普通字母 \"z\" 直接加进当前层 current", "text": "它只属于当前这一层：不在任何括号里，直接成为最终答案的一部分。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "x"}, {"cls": "dim", "ring": "", "v": "y"}, {"cls": "dim", "ring": "", "v": "z"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "y"}, {"cls": "answer", "ring": "", "v": "z"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "xyz"}, {"name": "正确结果", "value": "xyz"}], "caption": "全部字符读完返回 current = \"xyz\" · 答案JSON：\"xyz\"", "title": "返回 \"xyz\"（碰巧与正解一致）", "text": "这个输入每个左括号前都没有已写好的字母前缀（例如纯数字开头的简单串），丢掉空前缀看不出来。换 a2[b] 或 2[a2[b]]c 就能看清。", "tone": "success", "graph": null}], [{"rows": [{"label": "编码", "cells": [{"cls": "", "ring": "", "v": "1"}, {"cls": "", "ring": "", "v": "0"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [12, 13, 14], "vars": [{"name": "编码长度", "value": 5}, {"name": "current", "value": "(空)"}, {"name": "count", "value": 0}], "caption": "当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空", "title": "每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈", "text": "「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "compare", "ring": "", "v": "1"}, {"cls": "", "ring": "", "v": "0"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "1"}, {"name": "count", "value": 1}, {"name": "current", "value": ""}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 1：count = count * 10 + 1 = 1（支持多位数）", "title": "读数字 1，累积次数 count 变成 1", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 1，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "compare", "ring": "", "v": "0"}, {"cls": "", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [16, 17], "vars": [{"name": "读到的字符", "value": "0"}, {"name": "count", "value": 10}, {"name": "current", "value": ""}, {"name": "栈内次数", "value": "(空)"}], "caption": "读数字 0：count = count * 10 + 0 = 10（支持多位数）", "title": "读数字 0，累积次数 count 变成 10", "text": "多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = 10，外层栈里的次数不受影响。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "compare", "ring": "", "v": "["}, {"cls": "", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "active", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [], "pointers": [], "boxes": []}], "lines": [18, 19, 20, 21], "vars": [{"name": "保存的外层前缀", "value": "(错法丢成空串)"}, {"name": "保存的次数", "value": 0}, {"name": "current", "value": "(空)"}, {"name": "栈内次数", "value": "10"}], "caption": "进 [：错法只存次数 0，前缀直接存成空串，current 清空", "title": "左括号 [：保存外层现场，开启新的一层", "text": "错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "compare", "ring": "", "v": "x"}, {"cls": "", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 3, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [{"cls": "", "ring": "", "v": "∅"}], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [29, 30], "vars": [{"name": "读到的字母", "value": "x"}, {"name": "current", "value": "x"}, {"name": "栈深", "value": 1}], "caption": "读字母 \"x\"：拼到当前层末尾，current = \"x\"", "title": "普通字母 \"x\" 直接加进当前层 current", "text": "它只属于当前这一层：正处在外层 [] 的内层里，等遇到配对的 ] 才会被一起重复。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "x"}, {"cls": "compare", "ring": "", "v": "]"}], "pointers": [{"pos": "top", "color": "blue", "idx": 4, "label": "读"}], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [23, 24, 25, 26, 27, 28], "vars": [{"name": "取出的外层前缀", "value": "(空)"}, {"name": "重复次数", "value": 10}, {"name": "内层串", "value": "x"}, {"name": "合并后current", "value": "xxxxxxxxxx"}], "caption": "遇 ]：外层前缀 \"\" + \"x\" 重复 10 次 → current = \"xxxxxxxxxx\"", "title": "右括号 ]：把内层展开 10 次，接回外层前缀 \"\"", "text": "先弹出栈顶 Frame（保存的前缀是 \"空\"、\"times\" 是 10），循环 times 次把当前内层串 \"x\" 接到它后面。注意重复的对象只是内层 current=\"x\"，不包括再后面的字符。", "tone": "info", "graph": null}, {"rows": [{"label": "编码", "cells": [{"cls": "dim", "ring": "", "v": "1"}, {"cls": "dim", "ring": "", "v": "0"}, {"cls": "dim", "ring": "", "v": "["}, {"cls": "dim", "ring": "", "v": "x"}, {"cls": "dim", "ring": "", "v": "]"}], "pointers": [], "boxes": []}, {"label": "前缀栈", "cells": [], "pointers": [], "boxes": []}, {"label": "当前串", "cells": [{"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}, {"cls": "answer", "ring": "", "v": "x"}], "pointers": [], "boxes": []}], "lines": [33], "vars": [{"name": "返回值", "value": "xxxxxxxxxx"}, {"name": "正确结果", "value": "xxxxxxxxxx"}], "caption": "全部字符读完返回 current = \"xxxxxxxxxx\" · 答案JSON：\"xxxxxxxxxx\"", "title": "返回 \"xxxxxxxxxx\"（碰巧与正解一致）", "text": "这个输入每个左括号前都没有已写好的字母前缀（例如纯数字开头的简单串），丢掉空前缀看不出来。换 a2[b] 或 2[a2[b]]c 就能看清。", "tone": "success", "graph": null}]]}};
+const GENERATE_FRAMES = new Function("input", "modeKey", "const buggy = modeKey === 'buggy';\nconst s = input;\nconst chars = s.split('');\nconst pending = []; // { prefix, times }\nlet current = '', count = 0;\n\n// 参考状态：正解逐字符同步走一遍，用于精准定位错法在第几步、哪一层丢了前缀\nconst refPending = [];\nlet refCurrent = '', refCount = 0;\n\nconst shortStr = (str) => {\n  if (str === '') return '∅';\n  return str.length > 5 ? str.slice(0, 4) + '…' : str;\n};\n\nconst frames = [];\nconst makeRows = (curIdx, hiRow2, hiRow1Last) => {\n  const cells0 = chars.map((c, i) => {\n    let cls = i < curIdx ? 'dim' : '';\n    if (i === curIdx) cls = 'compare';\n    return { v: c, cls };\n  });\n  const p0 = (curIdx >= 0 && curIdx < chars.length) ? [{ idx: curIdx, label: '读', color: 'blue' }] : [];\n  const cells1 = pending.map((f, i) => {\n    let cls = (hiRow1Last && i === pending.length - 1) ? 'active' : '';\n    if (buggy && refPending[i] && f.prefix !== refPending[i].prefix) cls = 'warn';\n    return { v: shortStr(f.prefix), cls };\n  });\n  const cells2 = current.split('').map((ch, i) => ({\n    v: ch,\n    cls: hiRow2 ? (i >= Math.max(0, current.length - (hiRow2 === 'all' ? current.length : 1)) ? 'answer' : '') : '',\n  }));\n  return [\n    { label: '编码', cells: cells0, pointers: p0, boxes: [] },\n    { label: '前缀栈', cells: cells1, pointers: [], boxes: [] },\n    { label: '当前串', cells: cells2, pointers: [], boxes: [] },\n  ];\n};\n\nconst pendingDesc = () => pending.length\n  ? pending.map(f => `{前缀\"${f.prefix}\", 次数${f.times}}`).join('，')\n  : '空';\n\nframes.push({\n  rows: [\n    { label: '编码', cells: chars.map(c => ({ v: c, cls: '' })), pointers: [{ idx: 0, label: '读', color: 'blue' }], boxes: [] },\n    { label: '前缀栈', cells: [], pointers: [], boxes: [] },\n    { label: '当前串', cells: [], pointers: [], boxes: [] },\n  ],\n  lines: [12, 13, 14],\n  vars: { 编码长度: chars.length, current: '(空)', count: 0 },\n  caption: '当前层字符串 current 为空，次数 count = 0，外层现场栈 pending 为空',\n  title: '每一层括号都有自己的 current 和 count，进内层前必须把外层现场打包存栈',\n  text: '「前缀栈」每个格子对应一个 Frame，格内文字是该帧保存的前缀字符串（∅ 表示空串），对应的重复次数显示在右侧变量区。到右括号时把当前层展开后接回保存的前缀。',\n});\n\nfor (let i = 0; i < chars.length; i++) {\n  const ch = chars[i];\n\n  // 先同步推参考状态（与错法在括号深度上永远一致）\n  if (ch >= '0' && ch <= '9') refCount = refCount * 10 + Number(ch);\n  else if (ch === '[') { refPending.push({ prefix: refCurrent, times: refCount }); refCurrent = ''; refCount = 0; }\n  else if (ch === ']') {\n    const rf = refPending.pop();\n    let rp = rf.prefix;\n    for (let c = 0; c < rf.times; c++) rp += refCurrent;\n    refCurrent = rp;\n  } else refCurrent += ch;\n\n  if (ch >= '0' && ch <= '9') {\n    count = count * 10 + (ch.charCodeAt(0) - 48);\n    frames.push({\n      rows: makeRows(i, false, false),\n      lines: [16, 17],\n      vars: { 读到的字符: ch, count, current, 栈内次数: pending.map(f => f.times).join(', ') || '(空)' },\n      caption: `读数字 ${ch}：count = count * 10 + ${ch.charCodeAt(0) - 48} = ${count}（支持多位数）`,\n      title: `读数字 ${ch}，累积次数 count 变成 ${count}`,\n      text: `多位数不能读一位就重复一次，要一直在 count 上乘 10 加新数字。当前层的 count = ${count}，外层栈里的次数不受影响。`,\n    });\n  } else if (ch === '[') {\n    const savedPrefix = current;\n    pending.push({ prefix: buggy ? '' : current, times: count });\n    current = ''; count = 0;\n    frames.push({\n      rows: makeRows(i, true, true),\n      lines: [18, 19, 20, 21],\n      vars: { 保存的外层前缀: buggy ? '(错法丢成空串)' : savedPrefix, 保存的次数: count, current: '(空)', 栈内次数: pending.map(f => f.times).join(', ') },\n      caption: buggy\n        ? `进 [：错法只存次数 ${count}，前缀直接存成空串，current 清空`\n        : `进 [：把外层 {前缀\"${savedPrefix}\", 次数${count}} 压栈，再清空 current 和 count`,\n      title: buggy && savedPrefix !== ''\n        ? `错法把已经拼好的 \"${savedPrefix}\" 扔掉了！`\n        : `左括号 [：保存外层现场，开启新的一层`,\n      text: buggy\n        ? `错法第 19 行写的是 pending.push_back({\"\", count})：外层已经积累的字符串 current=\"${savedPrefix}\" 没有放进 Frame.prefix，紧接着第 20 行 current.clear() 又把它清空了。红底格就是正解存有非空前缀、错法却存成 ∅ 的位置。`\n        : `第 19 行把 {std::move(current), count} 一起压入 pending（外层前缀 \"${savedPrefix}\" 和重复次数 ${count} 绑定保存），第 20、21 行清空 current 和 count，内层从干净状态开始拼。`,\n      tone: buggy && savedPrefix !== '' ? 'warn' : 'info',\n    });\n  } else if (ch === ']') {\n    const outer = pending.pop();\n    const inner = current;\n    let merged = outer.prefix;\n    for (let copy = 0; copy < outer.times; copy++) merged += inner;\n    current = merged;\n    frames.push({\n      rows: makeRows(i, 'all', false),\n      lines: [23, 24, 25, 26, 27, 28],\n      vars: { 取出的外层前缀: outer.prefix || '(空)', 重复次数: outer.times, 内层串: inner, 合并后current: current },\n      caption: `遇 ]：外层前缀 \"${outer.prefix}\" + \"${inner}\" 重复 ${outer.times} 次 → current = \"${current}\"`,\n      title: `右括号 ]：把内层展开 ${outer.times} 次，接回外层前缀 \"${outer.prefix}\"`,\n      text: `先弹出栈顶 Frame（保存的前缀是 \"${outer.prefix || '空'}\"、\"times\" 是 ${outer.times}），循环 times 次把当前内层串 \"${inner}\" 接到它后面。注意重复的对象只是内层 current=\"${inner}\"，不包括再后面的字符。`,\n      tone: (buggy && current !== refCurrent) ? 'warn' : 'info',\n    });\n  } else {\n    current += ch;\n    frames.push({\n      rows: makeRows(i, 'all', false),\n      lines: [29, 30],\n      vars: { 读到的字母: ch, current, 栈深: pending.length },\n      caption: `读字母 \"${ch}\"：拼到当前层末尾，current = \"${current}\"`,\n      title: `普通字母 \"${ch}\" 直接加进当前层 current`,\n      text: `它只属于当前这一层：${pending.length ? '正处在外层 [' + pending[pending.length - 1].prefix + '] 的内层里，等遇到配对的 ] 才会被一起重复' : '不在任何括号里，直接成为最终答案的一部分'}。`,\n    });\n  }\n}\n\nconst ans = current;\nconst same = ans === refCurrent;\nframes.push({\n  rows: makeRows(chars.length, 'all', false),\n  lines: [33],\n  vars: { 返回值: ans, 正确结果: refCurrent },\n  caption: `全部字符读完返回 current = \"${ans}\" · 答案JSON：${JSON.stringify(ans)}`,\n  title: same ? `返回 \"${ans}\"${buggy ? '（碰巧与正解一致）' : ''}` : `错法返回 \"${ans}\"，正确应为 \"${refCurrent}\"`,\n  text: same\n    ? (buggy ? '这个输入每个左括号前都没有已写好的字母前缀（例如纯数字开头的简单串），丢掉空前缀看不出来。换 a2[b] 或 2[a2[b]]c 就能看清。' : '每个左括号都把外层前缀与次数配对保存，右括号完整还原并接回，所以展开结果正确。')\n    : '展开结果里丢了括号前面的字母，因为错法进左括号时给 Frame.prefix 存了空字符串，把外层已积累的字符丢掉了。',\n  tone: same ? 'success' : 'warn',\n});\n\nreturn frames;");
+const PARSE_CUSTOM = "const s = text.trim();\nif (!s) throw new Error('编码串不能为空');\nif (s.length > 30) throw new Error('编码串长度需在 30 个字符以内（与题面一致）');\nif (!/^[a-z0-9\\[\\]]+$/.test(s)) throw new Error('编码串只能包含小写字母、数字 0~9 和方括号 [ ]');\nconst st = []; // 存每层 count\nlet curCount = 0, hasDigits = false;\nfor (const ch of s) {\n  if (ch >= '0' && ch <= '9') {\n    curCount = curCount * 10 + Number(ch);\n    if (curCount > 300) throw new Error('重复次数 k 需在 1~300 之间');\n    hasDigits = true;\n  } else if (ch === '[') {\n    if (!hasDigits || curCount < 1) throw new Error('每个左括号 [ 前面必须紧跟 1~300 的重复次数');\n    st.push(curCount);\n    curCount = 0; hasDigits = false;\n  } else if (ch === ']') {\n    if (!st.length || hasDigits || curCount !== 0) throw new Error('右括号位置不匹配（如括号前孤立数字或多余 ]）');\n    st.pop();\n    curCount = 0; hasDigits = false;\n  } else {\n    if (hasDigits) throw new Error(`数字后面必须紧跟 [，不能直接跟字母 ${ch}`);\n  }\n}\nif (st.length || hasDigits) throw new Error('括号未闭合或末尾残留未使用的重复数字');\n// 估算展开长度，防止当前串行过长\nexpanded = 0;\nconst stackL = [];\nfor (const ch of s) {\n  if (ch >= '0' && ch <= '9') curCount = curCount * 10 + Number(ch);\n  else if (ch === '[') { stackL.push([expanded, curCount]); expanded = 0; curCount = 0; }\n  else if (ch === ']') { const [p, t] = stackL.pop(); expanded = p + expanded * t; }\n  else expanded += 1;\n}\nif (expanded > 60) throw new Error(`展开结果长度 ${expanded} 过长，请控制在 60 个字符以内方便看格子`);\nreturn s;" === null ? null : new Function("text", "const s = text.trim();\nif (!s) throw new Error('编码串不能为空');\nif (s.length > 30) throw new Error('编码串长度需在 30 个字符以内（与题面一致）');\nif (!/^[a-z0-9\\[\\]]+$/.test(s)) throw new Error('编码串只能包含小写字母、数字 0~9 和方括号 [ ]');\nconst st = []; // 存每层 count\nlet curCount = 0, hasDigits = false;\nfor (const ch of s) {\n  if (ch >= '0' && ch <= '9') {\n    curCount = curCount * 10 + Number(ch);\n    if (curCount > 300) throw new Error('重复次数 k 需在 1~300 之间');\n    hasDigits = true;\n  } else if (ch === '[') {\n    if (!hasDigits || curCount < 1) throw new Error('每个左括号 [ 前面必须紧跟 1~300 的重复次数');\n    st.push(curCount);\n    curCount = 0; hasDigits = false;\n  } else if (ch === ']') {\n    if (!st.length || hasDigits || curCount !== 0) throw new Error('右括号位置不匹配（如括号前孤立数字或多余 ]）');\n    st.pop();\n    curCount = 0; hasDigits = false;\n  } else {\n    if (hasDigits) throw new Error(`数字后面必须紧跟 [，不能直接跟字母 ${ch}`);\n  }\n}\nif (st.length || hasDigits) throw new Error('括号未闭合或末尾残留未使用的重复数字');\n// 估算展开长度，防止当前串行过长\nexpanded = 0;\nconst stackL = [];\nfor (const ch of s) {\n  if (ch >= '0' && ch <= '9') curCount = curCount * 10 + Number(ch);\n  else if (ch === '[') { stackL.push([expanded, curCount]); expanded = 0; curCount = 0; }\n  else if (ch === ']') { const [p, t] = stackL.pop(); expanded = p + expanded * t; }\n  else expanded += 1;\n}\nif (expanded > 60) throw new Error(`展开结果长度 ${expanded} 过长，请控制在 60 个字符以内方便看格子`);\nreturn s;");
+
+const COLORS = {
+  blue:   { badge: "#2563eb", border: "#3b82f6", bg: "#eff6ff", text: "#1d4ed8" },
+  green:  { badge: "#10b981", border: "#10b981", bg: "#ecfdf5", text: "#047857" },
+  orange: { badge: "#f97316", border: "#f97316", bg: "#fff7ed", text: "#c2410c" },
+  purple: { badge: "#8b5cf6", border: "#8b5cf6", bg: "#f5f3ff", text: "#6d28d9" },
+  rose:   { badge: "#e11d48", border: "#e11d48", bg: "#fff1f2", text: "#be123c" },
+  slate:  { badge: "#475569", border: "#64748b", bg: "#f8fafc", text: "#334155" }
+};
+const SPEEDS = [0.5, 1, 1.5, 2, 4];
+const STATE_CLASSES = ["st-answer", "st-active", "st-compare", "st-written", "st-dim", "st-placeholder", "st-warn"];
+
+let modeIdx = Math.max(0, DATA.modes.findIndex(m => m.key === (DATA.defaultMode || DATA.modes[0].key)));
+let caseIdx = 0;
+let customInput = null;
+let frames = [];
+let stepIdx = 0;
+let playing = false;
+let speedIdx = 1;
+let timer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+}
+function isDarkMode() {
+  return new URLSearchParams(location.search).get("theme") === "dark" || document.documentElement.classList.contains("dark");
+}
+function currentMode() { return DATA.modes[modeIdx]; }
+function currentCase() { return DATA.cases[caseIdx]; }
+
+function normalizeFrame(f) {
+  const out = Object.assign({}, f);
+  if (!out.rows) {
+    out.rows = [{
+      label: f.arrayLabel || "",
+      cells: f.array || [],
+      pointers: f.pointers || [],
+      boxes: f.boxes || []
+    }];
+  }
+  out.rows = out.rows.map(r => {
+    const ptrs = r.pointers || [];
+    const cells = (r.cells || []).map(c => {
+      if (c !== null && typeof c === "object") return c;
+      return { v: c, cls: "", ring: "" };
+    });
+    // 指针指向末尾下一格（如 end = s.size()）时补一个占位格承接指针标签
+    const maxP = ptrs.reduce((m, p) => Math.max(m, Number(p.idx) || 0), -1);
+    while (cells.length <= maxP) cells.push({ v: null, cls: "placeholder", ring: "" });
+    return {
+      label: r.label || "",
+      cells,
+      pointers: ptrs,
+      boxes: r.boxes || []
+    };
+  });
+  out.lines = f.lines || (typeof f.line === "number" && f.line > 0 ? [f.line] : []);
+  out.vars = f.vars ? (Array.isArray(f.vars) ? f.vars : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  out.caption = out.caption || "";
+  return out;
+}
+
+function loadFrames(keepIndex) {
+  stopTimer();
+  if (caseIdx === -1) {
+    const modeKey = currentMode().key;
+    try {
+      frames = GENERATE_FRAMES(customInput, modeKey).map(normalizeFrame);
+      if (!frames.length) throw new Error("empty frames");
+    } catch (e) {
+      frames = GENERATE_FRAMES(DATA.cases[0].input, modeKey).map(normalizeFrame);
+      caseIdx = 0; customInput = null;
+    }
+  } else {
+    frames = DATA.precomputed[currentMode().key][caseIdx].map(normalizeFrame);
+  }
+  stepIdx = keepIndex ? Math.min(stepIdx, frames.length - 1) : 0;
+  renderControls();
+  renderAll();
+  startTimer();
+}
+
+function renderControls() {
+  document.getElementById("demoTitle").textContent = DATA.title + " · 动画演示";
+  const modeRow = document.getElementById("modeRow");
+  modeRow.innerHTML = "";
+  if (DATA.modes.length > 1) {
+    modeRow.style.display = "flex";
+    if (DATA.modeLabel) {
+      const lab = document.createElement("span");
+      lab.className = "ctrl-label";
+      lab.textContent = DATA.modeLabel;
+      modeRow.appendChild(lab);
+    }
+    DATA.modes.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === modeIdx ? " active" : "");
+      b.textContent = m.label || m.key;
+      b.onclick = () => {
+        modeIdx = i;
+        if (caseIdx === -1) caseIdx = 0;
+        customInput = null;
+        loadFrames(false);
+      };
+      modeRow.appendChild(b);
+    });
+  } else {
+    modeRow.style.display = "none";
+  }
+
+  const caseRow = document.getElementById("caseRow");
+  caseRow.innerHTML = "";
+  const clab = document.createElement("span");
+  clab.className = "ctrl-label";
+  clab.textContent = DATA.inputLabel || "选数组：";
+  caseRow.appendChild(clab);
+  DATA.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (caseIdx === i ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { caseIdx = i; customInput = null; loadFrames(false); };
+    caseRow.appendChild(b);
+  });
+  if (PARSE_CUSTOM) {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "custom-input";
+    inp.placeholder = DATA.customPlaceholder || "自定义输入";
+    inp.value = customInput !== null ? (DATA.currentCustomText || "") : "";
+    inp.id = "customInputBox";
+    inp.onkeydown = (e) => { if (e.key === "Enter") loadCustom(inp.value); };
+    caseRow.appendChild(inp);
+    const lb = document.createElement("button");
+    lb.type = "button";
+    lb.className = "pill";
+    lb.textContent = "载入";
+    lb.onclick = () => loadCustom(inp.value);
+    caseRow.appendChild(lb);
+    const errSpan = document.createElement("span");
+    errSpan.id = "customErr";
+    errSpan.className = "custom-err";
+    errSpan.style.display = "none";
+    caseRow.appendChild(errSpan);
+  }
+}
+
+function loadCustom(text) {
+  const errEl = document.getElementById("customErr");
+  try {
+    const parsed = PARSE_CUSTOM(text);
+    if (parsed === null || parsed === undefined) throw new Error("输入为空");
+    // 先验证能生成步骤再切换
+    const test = GENERATE_FRAMES(parsed, currentMode().key);
+    if (!test || !test.length) throw new Error("没有可演示的步骤");
+    customInput = parsed;
+    DATA.currentCustomText = text;
+    caseIdx = -1;
+    const inp = document.getElementById("customInputBox");
+    if (inp) inp.value = text;
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    loadFrames(false);
+  } catch (e) {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = "自定义输入有误：" + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+function renderLegend(frame) {
+  const bar = document.getElementById("legendBar");
+  bar.innerHTML = "";
+  const legend = currentMode().legend || DATA.legend || [];
+  legend.forEach(item => {
+    const wrap = document.createElement("span");
+    wrap.className = "legend-item";
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    const col = COLORS[item.color || "blue"] || COLORS.blue;
+    if (item.type === "dashed") {
+      sw.style.background = "transparent";
+      sw.style.border = "2px dashed " + col.border;
+      sw.style.height = "13px";
+    } else if (item.type === "outline") {
+      sw.style.background = item.bg || "var(--cell-bg)";
+      sw.style.border = "2px solid " + col.border;
+    } else if (item.type === "badge") {
+      sw.style.background = col.badge;
+      sw.style.borderRadius = "3px";
+    } else {
+      sw.style.background = col.bg;
+      sw.style.border = "1.5px solid " + col.border;
+    }
+    const txt = document.createElement("span");
+    txt.textContent = item.text;
+    wrap.appendChild(sw);
+    wrap.appendChild(txt);
+    bar.appendChild(wrap);
+  });
+  if (frame.vars && frame.vars.length) {
+    const vg = document.createElement("div");
+    vg.className = "vars-group";
+    frame.vars.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "var-chip";
+      chip.innerHTML = "<b>" + escapeHtml(v.name) + "</b> = " + escapeHtml(v.value);
+      vg.appendChild(chip);
+    });
+    bar.appendChild(vg);
+  }
+}
+
+function renderGraph(g, box) {
+  const dark = isDarkMode();
+  const W = g.width || 680, H = g.height || 220;
+  const NS = "http://www.w3.org/2000/svg";
+  const scroll = document.createElement("div");
+  scroll.style.cssText = "width:100%;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.style.display = "block";
+  const avail = box.clientWidth || 680;
+  if (W <= avail - 4) { svg.style.width = "100%"; svg.style.height = "auto"; }
+  else { svg.style.width = W + "px"; svg.style.height = H + "px"; }
+
+  const strokeFor = {
+    slate: dark ? "#94a3b8" : "#64748b",
+    blue: dark ? "#60a5fa" : "#2563eb",
+    green: dark ? "#34d399" : "#10b981",
+    orange: dark ? "#fb923c" : "#f97316",
+    purple: dark ? "#a78bfa" : "#8b5cf6",
+    rose: dark ? "#fb7185" : "#e11d48"
+  };
+  const edgeColorKey = c => strokeFor[c] ? c : "slate";
+  const estTextW = (s, fontSize) => {
+    let w = 0;
+    String(s).split("").forEach(ch => { w += ch.charCodeAt(0) > 255 ? fontSize : fontSize * 0.58; });
+    return w;
+  };
+
+  const defs = document.createElementNS(NS, "defs");
+  Object.keys(strokeFor).forEach(k => {
+    const m = document.createElementNS(NS, "marker");
+    m.setAttribute("id", "gmk-" + k);
+    m.setAttribute("viewBox", "0 0 10 10");
+    m.setAttribute("refX", "8.5");
+    m.setAttribute("refY", "5");
+    m.setAttribute("markerWidth", "7");
+    m.setAttribute("markerHeight", "7");
+    m.setAttribute("orient", "auto-start-reverse");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", "M 0 1.2 L 9 5 L 0 8.8 z");
+    p.setAttribute("fill", strokeFor[k]);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+
+  const byId = {};
+  (g.nodes || []).forEach(n => { byId[n.id] = n; });
+  const halfSize = n => {
+    if (n.shape === "circle") { const r = n.r || 20; return { hw: r, hh: r }; }
+    return { hw: (n.w || 58) / 2, hh: (n.h || 44) / 2 };
+  };
+  const portPoint = (n, tx, ty, side) => {
+    const { hw, hh } = halfSize(n);
+    if (side === "top") return { x: n.x, y: n.y - hh };
+    if (side === "bottom") return { x: n.x, y: n.y + hh };
+    if (side === "left") return { x: n.x - hw, y: n.y };
+    if (side === "right") return { x: n.x + hw, y: n.y };
+    const dx = tx - n.x, dy = ty - n.y;
+    if (!dx && !dy) return { x: n.x, y: n.y - hh };
+    const t = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+    return { x: n.x + dx * t, y: n.y + dy * t };
+  };
+
+  (g.edges || []).forEach(e => {
+    const a = byId[e.from];
+    if (!a) return;
+    const colorKey = edgeColorKey(e.color);
+    const col = strokeFor[colorKey];
+    const path = document.createElementNS(NS, "path");
+    let d = "", midX = 0, midY = 0;
+    if (e.to === null || e.to === undefined) {
+      const p1 = portPoint(a, a.x + 50, a.y, e.fromPort || "right");
+      const x2 = p1.x + 32, y2 = p1.y;
+      d = "M " + p1.x + " " + p1.y + " L " + x2 + " " + y2;
+      midX = x2 + 22; midY = y2 - 12;
+    } else {
+      const b = byId[e.to];
+      if (!b) return;
+      if (e.from === e.to) {
+        const { hw, hh } = halfSize(a);
+        const x1 = a.x + hw, y1 = a.y + hh * 0.5;
+        const x2 = a.x + hw, y2 = a.y - hh * 0.5;
+        d = "M " + x1 + " " + y1 + " C " + (x1 + 38) + " " + (y1 + 16) + " " + (x2 + 38) + " " + (y2 - 16) + " " + x2 + " " + y2;
+        midX = a.x + hw + 30; midY = a.y;
+      } else if (e.via) {
+        const vias = Array.isArray(e.via) ? e.via : [e.via];
+        const first = vias[0], lastV = vias[vias.length - 1];
+        const p1 = portPoint(a, first.x, first.y, e.fromPort);
+        const p2 = portPoint(b, lastV.x, lastV.y, e.toPort);
+        const pts = [p1].concat(vias, [p2]);
+        d = "M " + pts.map(p => p.x + " " + p.y).join(" L ");
+        let bestLen = -1, bx = 0, by = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          if (l > bestLen) { bestLen = l; bx = (pts[i].x + pts[i + 1].x) / 2; by = (pts[i].y + pts[i + 1].y) / 2 - 12; }
+        }
+        midX = bx; midY = by;
+      } else if (e.curve) {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        const cx = (p1.x + p2.x) / 2 - (dy / len) * e.curve;
+        const cy = (p1.y + p2.y) / 2 + (dx / len) * e.curve;
+        d = "M " + p1.x + " " + p1.y + " Q " + cx + " " + cy + " " + p2.x + " " + p2.y;
+        midX = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+        midY = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+      } else {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        d = "M " + p1.x + " " + p1.y + " L " + p2.x + " " + p2.y;
+        midX = (p1.x + p2.x) / 2; midY = (p1.y + p2.y) / 2 - 8;
+      }
+    }
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", col);
+    path.setAttribute("stroke-width", e.width || 1.8);
+    if (e.dashed) path.setAttribute("stroke-dasharray", "5 4");
+    path.setAttribute("marker-end", "url(#gmk-" + colorKey + ")");
+    if (e.both && !(e.to === null || e.to === undefined)) path.setAttribute("marker-start", "url(#gmk-" + colorKey + ")");
+    svg.appendChild(path);
+
+    const lab = e.label !== undefined ? e.label : (e.to === null || e.to === undefined ? "nullptr" : "");
+    if (lab) {
+      const tw = estTextW(lab, 11) + 10;
+      const rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", midX - tw / 2); rect.setAttribute("y", midY - 9);
+      rect.setAttribute("width", tw); rect.setAttribute("height", 17);
+      rect.setAttribute("rx", 5);
+      rect.setAttribute("fill", dark ? "#131c31" : "#ffffff");
+      rect.setAttribute("opacity", "0.94");
+      svg.appendChild(rect);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", midX); t.setAttribute("y", midY + 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", "11");
+      t.setAttribute("fill", col);
+      t.textContent = lab;
+      svg.appendChild(t);
+    }
+  });
+
+  (g.nodes || []).forEach(n => {
+    const { hw, hh } = halfSize(n);
+    const cls = String(n.cls || "").trim().split(/\s+/)[0];
+    const palMap = {
+      "":          { fill: dark ? "#1e293b" : "#ffffff", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#e2e8f0" : "#0f172a" },
+      active:      { fill: dark ? "rgba(37,99,235,0.26)" : "#dbeafe", stroke: "#3b82f6", text: dark ? "#93c5fd" : "#1d4ed8" },
+      answer:      { fill: dark ? "rgba(16,185,129,0.22)" : "#d1fae5", stroke: "#10b981", text: dark ? "#6ee7b7" : "#047857" },
+      compare:     { fill: dark ? "rgba(249,115,22,0.24)" : "#ffedd5", stroke: "#f97316", text: dark ? "#fdba74" : "#c2410c" },
+      written:     { fill: dark ? "rgba(139,92,246,0.24)" : "#ede9fe", stroke: "#8b5cf6", text: dark ? "#c4b5fd" : "#6d28d9" },
+      warn:        { fill: dark ? "rgba(239,68,68,0.22)" : "#fee2e2", stroke: "#ef4444", text: dark ? "#fca5a5" : "#b91c1c" },
+      dim:         { fill: dark ? "#172033" : "#f1f5f9", stroke: dark ? "#334155" : "#e2e8f0", text: dark ? "#64748b" : "#94a3b8" },
+      placeholder: { fill: dark ? "rgba(30,41,59,0.35)" : "#f8fafc", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#94a3b8" : "#94a3b8" }
+    };
+    const pal = palMap[cls] || palMap[""];
+    const shapeEl = document.createElementNS(NS, n.shape === "circle" ? "circle" : "rect");
+    if (n.shape === "circle") {
+      const r = n.r || 20;
+      shapeEl.setAttribute("cx", n.x); shapeEl.setAttribute("cy", n.y); shapeEl.setAttribute("r", r);
+    } else {
+      shapeEl.setAttribute("x", n.x - hw); shapeEl.setAttribute("y", n.y - hh);
+      shapeEl.setAttribute("width", hw * 2); shapeEl.setAttribute("height", hh * 2);
+      shapeEl.setAttribute("rx", n.rx || 10);
+    }
+    shapeEl.setAttribute("fill", pal.fill);
+    shapeEl.setAttribute("stroke", pal.stroke);
+    shapeEl.setAttribute("stroke-width", cls && cls !== "dim" ? 2 : 1.5);
+    if (cls === "placeholder") shapeEl.setAttribute("stroke-dasharray", "4 3");
+    svg.appendChild(shapeEl);
+
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", n.x);
+    t.setAttribute("y", n.sub ? n.y - 2 : n.y + 6);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", n.fontSize || 16);
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", pal.text);
+    t.textContent = n.label !== undefined ? String(n.label) : "";
+    svg.appendChild(t);
+
+    if (n.sub !== undefined && n.sub !== "") {
+      const st = document.createElementNS(NS, "text");
+      st.setAttribute("x", n.x);
+      st.setAttribute("y", n.y + 14);
+      st.setAttribute("text-anchor", "middle");
+      st.setAttribute("font-size", "10.5");
+      st.setAttribute("fill", pal.text);
+      st.setAttribute("opacity", "0.85");
+      st.textContent = String(n.sub);
+      svg.appendChild(st);
+    }
+
+    let list = n.badges || (n.badge ? [{ text: n.badge, color: "blue" }] : []);
+    if (!Array.isArray(list)) list = [list];
+    list = list.map(b => typeof b === "string" ? { text: b, color: "blue" } : b);
+    ["top", "bottom"].forEach(pos => {
+      const items = list.filter(b => (b.pos || "top") === pos);
+      if (!items.length) return;
+      const gap = 4, ph = 19;
+      const widths = items.map(b => estTextW(b.text, 10.5) + 12);
+      const totalW = widths.reduce((s, w) => s + w, 0) + gap * (items.length - 1);
+      let cx = n.x - totalW / 2;
+      const baseY = pos === "top" ? (n.y - hh - ph - 9) : (n.y + hh + (n.sub ? 26 : 12));
+      items.forEach((b, i) => {
+        const colKey = strokeFor[b.color] ? b.color : "blue";
+        const bw = widths[i];
+        const gRect = document.createElementNS(NS, "rect");
+        gRect.setAttribute("x", cx); gRect.setAttribute("y", baseY);
+        gRect.setAttribute("width", bw); gRect.setAttribute("height", ph);
+        gRect.setAttribute("rx", 9.5);
+        gRect.setAttribute("fill", COLORS[colKey] ? COLORS[colKey].badge : "#2563eb");
+        svg.appendChild(gRect);
+        const gt = document.createElementNS(NS, "text");
+        gt.setAttribute("x", cx + bw / 2);
+        gt.setAttribute("y", baseY + 13.5);
+        gt.setAttribute("text-anchor", "middle");
+        gt.setAttribute("font-size", "10.5");
+        gt.setAttribute("font-weight", "600");
+        gt.setAttribute("fill", "#ffffff");
+        gt.textContent = b.text;
+        svg.appendChild(gt);
+        if (pos === "top") {
+          const tick = document.createElementNS(NS, "line");
+          tick.setAttribute("x1", n.x); tick.setAttribute("y1", baseY + ph);
+          tick.setAttribute("x2", n.x); tick.setAttribute("y2", n.y - hh);
+          tick.setAttribute("stroke", strokeFor[colKey]);
+          tick.setAttribute("stroke-width", "1.3");
+          tick.setAttribute("stroke-dasharray", "2 2");
+          svg.appendChild(tick);
+        }
+        cx += bw + gap;
+      });
+    });
+  });
+
+  scroll.appendChild(svg);
+  box.appendChild(scroll);
+  const focus = (g.nodes || []).filter(n => /active|compare|warn/.test(n.cls || ""));
+  if (focus.length && W > avail) {
+    const fx = focus.reduce((s, n) => s + n.x, 0) / focus.length;
+    scroll.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
+  }
+}
+
+function renderStage(frame) {
+  const box = document.getElementById("stageBox");
+  box.innerHTML = "";
+  if (frame.graph) renderGraph(frame.graph, box);
+  frame.rows.forEach(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "row-wrap";
+    if (r.label) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      lab.textContent = r.label;
+      wrap.appendChild(lab);
+    } else if (frame.rows.some(x => x.label)) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      wrap.appendChild(lab);
+    }
+    if (!r.cells.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "color:var(--muted);font-size:13px;padding:12px 4px;";
+      empty.textContent = "空数组（没有元素）";
+      wrap.appendChild(empty);
+      box.appendChild(wrap);
+      return;
+    }
+    const scroller = document.createElement("div");
+    scroller.className = "grid-scroll";
+    const grid = document.createElement("div");
+    grid.className = "cells-grid";
+    const n = r.cells.length;
+    const availW = Math.max(240, (box.clientWidth || 640) - (r.label ? 88 : 40));
+    let gap = n <= 7 ? 12 : (n <= 11 ? 8 : 5);
+    let cellW = n <= 7 ? 58 : Math.min(58, Math.floor((availW - (n - 1) * gap) / n));
+    cellW = Math.max(28, cellW);
+    const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
+    const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    if (frame.graph) grid.style.margin = "0";
+    grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
+    grid.style.setProperty("--cell-gap", gap + "px");
+    grid.style.setProperty("--cell-h", cellH + "px");
+    grid.style.setProperty("--cell-font", fontPx + "px");
+    grid.style.setProperty("--ptr-font", cellW >= 44 ? "11px" : "10px");
+
+    r.boxes.forEach(bx => {
+      const d = document.createElement("div");
+      d.className = "box-overlay";
+      d.style.gridColumn = `${bx.from + 1} / ${bx.to + 2}`;
+      const col = COLORS[bx.color || "green"] || COLORS.green;
+      const isDashed = bx.style !== "solid";
+      d.style.border = `2px ${isDashed ? "dashed" : "solid"} ${col.border}`;
+      if (bx.label) {
+        const lb = document.createElement("span");
+        lb.className = "box-label";
+        lb.style.color = col.text;
+        lb.textContent = bx.label;
+        d.appendChild(lb);
+      }
+      grid.appendChild(d);
+    });
+
+    r.cells.forEach((c, idx) => {
+      const cell = document.createElement("div");
+      const clsList = (c.cls || "").split(/\s+/).filter(Boolean).map(x => "st-" + x.replace(/^st-/, ""));
+      cell.className = "cell " + clsList.filter(x => STATE_CLASSES.includes(x)).join(" ");
+      cell.style.gridColumn = String(idx + 1);
+      const val = c.text !== undefined ? c.text : c.v;
+      if (val === " " || val === "") {
+        cell.innerHTML = '<span class="space-mark">␣</span>';
+        cell.title = "空格字符（' '）";
+      } else {
+        const textStr = val === null || val === undefined ? "·" : String(val);
+        cell.textContent = textStr;
+        if (textStr !== "·") {
+          let estW = 0;
+          for (const ch of textStr) estW += ch.charCodeAt(0) > 255 ? fontPx : fontPx * 0.64;
+          if (estW > cellW - 10) {
+            const fit = Math.max(10, Math.floor(fontPx * (cellW - 10) / estW));
+            cell.style.fontSize = fit + "px";
+          }
+          cell.style.whiteSpace = "nowrap";
+          cell.title = textStr;
+        }
+      }
+      if (c.ring) {
+        const ring = document.createElement("div");
+        ring.className = "cell-ring";
+        const [rColor, rStyle] = String(c.ring).split("-");
+        const col = COLORS[rColor || "green"] || COLORS.green;
+        ring.style.borderColor = col.border;
+        if (rStyle === "solid") ring.style.borderStyle = "solid";
+        ring.title = c.ringTitle || "";
+        cell.appendChild(ring);
+      }
+      grid.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "cell-idx";
+      idxEl.style.gridColumn = String(idx + 1);
+      idxEl.textContent = c.hideIndex ? "" : String(idx);
+      grid.appendChild(idxEl);
+    });
+
+    // 上下指针标签：同一格多个指针自动并排显示
+    [ "top", "bottom" ].forEach(pos => {
+      const byCol = new Map();
+      r.pointers.filter(p => (p.pos || "top") === pos).forEach(p => {
+        if (p.idx < 0 || p.idx >= n) return;
+        if (!byCol.has(p.idx)) byCol.set(p.idx, []);
+        byCol.get(p.idx).push(p);
+      });
+      byCol.forEach((list, colIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "ptr-slot " + pos;
+        slot.style.gridColumn = String(colIdx + 1);
+        list.forEach(p => {
+          const col = COLORS[p.color || "blue"] || COLORS.blue;
+          const b = document.createElement("div");
+          b.className = "ptr-badge " + pos;
+          b.style.background = col.badge;
+          b.style.borderTopColor = col.badge;
+          b.style.borderBottomColor = col.badge;
+          b.style.color = "#fff";
+          b.textContent = p.label;
+          slot.appendChild(b);
+        });
+        grid.appendChild(slot);
+      });
+    });
+
+    scroller.appendChild(grid);
+    wrap.appendChild(scroller);
+    box.appendChild(wrap);
+
+    // 超出可视宽度的长数组：自动横向滚动跟随当前指针与中点格
+    if (grid.scrollWidth > scroller.clientWidth + 2) {
+      const focusIdxs = r.pointers
+        .map(p => Math.min(n - 1, Math.max(0, p.idx)))
+        .filter(i => Number.isFinite(i));
+      r.cells.forEach((c, idx) => {
+        const cls = String(c.cls || "").split(/\s+/);
+        if (cls.includes("compare")) focusIdxs.push(idx);
+      });
+      if (focusIdxs.length) {
+        const lo = Math.min(...focusIdxs);
+        const hi = Math.max(...focusIdxs);
+        const colLeft = i => i * (cellW + gap);
+        const spanLeft = colLeft(lo);
+        const spanRight = colLeft(hi) + cellW;
+        const viewW = scroller.clientWidth;
+        const pad = 36;
+        let target = (colLeft(focusIdxs[0])) - pad;
+        if (spanRight - spanLeft + pad * 2 > viewW) {
+          target = (spanLeft + spanRight) / 2 - viewW / 2;
+        } else if (spanRight + pad > scroller.scrollLeft + viewW) {
+          target = spanRight + pad - viewW;
+        }
+        const maxScroll = grid.scrollWidth - viewW;
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+      }
+    }
+  });
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = fmtInline(frame.caption || "");
+  box.appendChild(cap);
+}
+
+function renderDetail(frame) {
+  const mode = currentMode();
+  const code = (mode.code || DATA.code || "").replace(/\r/g, "").trimEnd();
+  const lines = code.split("\n");
+  const panel = document.getElementById("codePanel");
+  panel.innerHTML = "";
+  let activeEl = null;
+  lines.forEach((ln, i) => {
+    const d = document.createElement("div");
+    const isHl = frame.lines.includes(i + 1);
+    d.className = "code-line" + (isHl ? " hl" : "");
+    d.innerHTML = `<span class="ln">${i + 1}</span><span>${escapeHtml(ln) || " "}</span>`;
+    panel.appendChild(d);
+    if (isHl && !activeEl) activeEl = d;
+  });
+  if (activeEl) {
+    const lineTop = activeEl.offsetTop;
+    const lineBottom = lineTop + activeEl.offsetHeight;
+    if (lineTop < panel.scrollTop + 8 || lineBottom > panel.scrollTop + panel.clientHeight - 8) {
+      panel.scrollTop = Math.max(0, lineTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2);
+    }
+  }
+  const exp = document.getElementById("explainPanel");
+  const tone = frame.tone || "info";
+  exp.className = "explain-panel" + (tone === "success" ? " tone-success" : tone === "warn" ? " tone-warn" : "");
+  exp.innerHTML = `<div class="explain-title">${escapeHtml(frame.title || "")}</div><div class="explain-text">${fmtInline(frame.text || "")}</div>`;
+}
+
+function renderAll() {
+  if (!frames.length) return;
+  const f = frames[stepIdx];
+  renderLegend(f);
+  renderStage(f);
+  renderDetail(f);
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${frames.length}`;
+  document.getElementById("btnPlay").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+}
+
+function stopTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+function startTimer() {
+  stopTimer();
+  if (!playing) { renderAll(); return; }
+  if (stepIdx >= frames.length - 1) { playing = false; renderAll(); return; }
+  renderAll();
+  timer = setTimeout(() => {
+    stepIdx = Math.min(stepIdx + 1, frames.length - 1);
+    if (stepIdx >= frames.length - 1) { playing = false; stopTimer(); renderAll(); return; }
+    startTimer();
+  }, Math.round(1100 / SPEEDS[speedIdx]));
+}
+function setPlaying(p) {
+  playing = p;
+  if (playing && stepIdx >= frames.length - 1) stepIdx = 0;
+  startTimer();
+}
+
+document.getElementById("btnReset").onclick = () => { playing = false; stepIdx = 0; startTimer(); };
+document.getElementById("btnPrev").onclick = () => { playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); };
+document.getElementById("btnNext").onclick = () => { playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); };
+document.getElementById("btnPlay").onclick = () => setPlaying(!playing);
+document.getElementById("btnSpeed").onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  document.getElementById("btnSpeed").textContent = "速度: " + SPEEDS[speedIdx] + "x";
+  if (playing) startTimer();
+};
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "algo-demo-theme") {
+    document.documentElement.classList.toggle("dark", !!e.data.dark);
+    if (frames[stepIdx] && frames[stepIdx].graph) renderStage(frames[stepIdx]);
+    reportHeight();
+  }
+});
+function reportHeight() {
+  try { parent.postMessage({ type: "algo-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch (_) {}
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+}
+
+if (window.parent !== window) {
+  // 嵌入网页时由父页面设置高度；默认透明背景，背景色用卡片色
+} else {
+  document.body.classList.add("standalone");
+  document.getElementById("demoOpenLink").style.display = "none";
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+}
+
+loadFrames(false);
+</script>
+</body>
+</html>
