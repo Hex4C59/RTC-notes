@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力扣 530 二叉搜索树的最小绝对差（中序相邻值作差） · 动画演示</title>
+<style>
+  :root {
+    --page-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --stage-bg: #fafbfc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --cell-bg: #ffffff;
+    --cell-border: #d1d5db;
+    --code-bg: #f3f4f6;
+    --code-text: #1f2937;
+    --code-ln: #9ca3af;
+    --code-hl: #dbeafe;
+    --btn-bg: #ffffff;
+    --btn-hover: #f3f4f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark {
+    --page-bg: #0b1120;
+    --card-bg: #0f172a;
+    --stage-bg: #131c31;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263349;
+    --cell-bg: #1e293b;
+    --cell-border: #334155;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-ln: #64748b;
+    --code-hl: rgba(37, 99, 235, 0.32);
+    --btn-bg: #1e293b;
+    --btn-hover: #27354d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.standalone { background: var(--page-bg); padding: 20px 14px; }
+  body.standalone .demo-card { max-width: 940px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .demo-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; }
+  .demo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .demo-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .demo-open { font-size: 12px; color: var(--muted); text-decoration: none; display: none; }
+  body.standalone .demo-open { display: inline; color: var(--accent); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .ctrl-label { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  button.pill { appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; font-family: inherit; }
+  button.pill:hover { background: var(--btn-hover); }
+  button.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  input.custom-input { border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .custom-err { color: #dc2626; font-size: 12px; width: 100%; }
+
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 2px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+  .vars-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .var-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(37,99,235,0.08); color: var(--text); border: 1px solid rgba(37,99,235,0.18); padding: 2px 8px; border-radius: 6px; }
+  .var-chip b { color: var(--accent); font-weight: 600; }
+
+  .stage-box { background: var(--stage-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px 14px; }
+  .row-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row-wrap:last-of-type { margin-bottom: 0; }
+  .row-label { width: 54px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+  .grid-scroll { overflow-x: auto; padding: 10px 6px 8px 4px; flex: 1; min-width: 0; }
+  .cells-grid { display: grid; grid-template-rows: auto minmax(var(--cell-h, 50px), auto) 18px auto; row-gap: 3px; column-gap: var(--cell-gap, 10px); align-items: center; margin: 0 auto; width: max-content; }
+  .cell { grid-row: 2; min-height: var(--cell-h, 50px); border-radius: 10px; border: 1.5px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; font-size: var(--cell-font, 20px); font-weight: 600; position: relative; color: var(--text); transition: border-color .15s, background .15s; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cell .space-mark { color: var(--muted); font-weight: 400; font-size: var(--cell-font, 20px); }
+  .cell-idx { grid-row: 3; text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ptr-slot { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; flex-wrap: wrap; }
+  .ptr-slot.top { grid-row: 1; }
+  .ptr-slot.bottom { grid-row: 4; }
+
+  .st-answer { background: #ecfdf5 !important; border-color: #34d399 !important; color: #065f46 !important; }
+  html.dark .st-answer { background: rgba(16,185,129,0.14) !important; border-color: rgba(16,185,129,0.5) !important; color: #6ee7b7 !important; }
+  .st-active { border-color: #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #eff6ff !important; }
+  html.dark .st-active { background: rgba(37,99,235,0.18) !important; }
+  .st-compare { background: #fff7ed !important; border-color: #fb923c !important; }
+  html.dark .st-compare { background: rgba(251,146,60,0.16) !important; }
+  .st-written { background: #fef9c3 !important; border-color: #eab308 !important; }
+  html.dark .st-written { background: rgba(234,179,8,0.2) !important; }
+  .st-dim { opacity: 0.52; background: transparent !important; }
+  .st-placeholder { border-style: dashed !important; color: var(--muted) !important; background: transparent !important; font-weight: 400 !important; }
+  .st-warn { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  html.dark .st-warn { background: rgba(239,68,68,0.16) !important; color: #fca5a5 !important; }
+
+  .cell-ring { position: absolute; inset: -5px; border-radius: 13px; pointer-events: none; border: 2px dashed #10b981; }
+  .box-overlay { grid-row: 2; pointer-events: none; border-radius: 13px; margin: -7px -4px; position: relative; align-self: stretch; }
+  .box-label { position: absolute; top: -10px; left: 8px; font-size: 10px; background: var(--card-bg); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+  .ptr-badge { color: #fff; font-size: var(--ptr-font, 11px); font-weight: 600; padding: 2px 6px; border-radius: 5px; position: relative; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  .ptr-badge.top::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: inherit; }
+  .ptr-badge.bottom::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-bottom-color: inherit; }
+
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; min-height: 20px; line-height: 1.55; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .code-panel { position: relative; background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 20px; color: var(--code-text); max-height: 340px; }
+  .code-line { display: flex; white-space: pre; padding: 0 10px 0 0; border-left: 3px solid transparent; }
+  .code-line.hl { background: var(--code-hl); border-left-color: var(--accent); }
+  .code-line .ln { width: 28px; flex: none; text-align: right; padding-right: 10px; color: var(--code-ln); user-select: none; }
+  .explain-panel { border: 1px solid var(--border); border-left: 4px solid #2563eb; border-radius: 10px; padding: 13px 15px; font-size: 13.5px; line-height: 1.65; background: var(--card-bg); }
+  .explain-panel.tone-success { border-left-color: #16a34a; }
+  .explain-panel.tone-warn { border-left-color: #ea580c; }
+  .explain-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .explain-text { color: var(--text); opacity: 0.88; }
+  .explain-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px; }
+
+  .playback-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .playback-bar button.pill { padding: 7px 14px; }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; min-width: 84px; }
+  button.pill.primary:hover { background: var(--accent-hover); }
+  .step-counter { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 56px; }
+</style>
+</head>
+<body>
+<div class="demo-card">
+  <div class="demo-header">
+    <h2 class="demo-title" id="demoTitle"></h2>
+    <a class="demo-open" id="demoOpenLink" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <div class="ctrl-row" id="modeRow" style="display:none"></div>
+  <div class="ctrl-row" id="caseRow"></div>
+  <div class="legend-bar" id="legendBar"></div>
+  <div class="stage-box" id="stageBox"></div>
+  <div class="detail-grid">
+    <div class="code-panel" id="codePanel"></div>
+    <div class="explain-panel" id="explainPanel"></div>
+  </div>
+  <div class="playback-bar">
+    <button class="pill" id="btnReset" title="回到第 1 步">⏮ 重置</button>
+    <button class="pill" id="btnPrev">◀ 上一步</button>
+    <button class="pill primary" id="btnPlay">⏸ 暂停</button>
+    <button class="pill" id="btnNext">下一步 ▶</button>
+    <button class="pill" id="btnSpeed" title="切换播放速度">速度: 1x</button>
+    <span class="step-counter" id="stepCounter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"id": "530", "title": "力扣 530 二叉搜索树的最小绝对差（中序相邻值作差）", "inputLabel": "选树（层序）：", "modeLabel": "写法对比：", "customPlaceholder": "自定义：层序树，如 6 2 9 null 5 或 70 10 100 0 32", "modes": [{"key": "main", "label": "提交版：中序序列只比较相邻两项", "code": "#include <algorithm>\n#include <limits>\n#include <stack>\n\nclass Solution {\npublic:\n    int getMinimumDifference(TreeNode* root) {\n        std::stack<TreeNode*> pending;\n        TreeNode* current = root;\n\n        TreeNode* previous = nullptr;\n        int best = std::numeric_limits<int>::max();\n\n        while (current != nullptr || !pending.empty()) {\n            while (current != nullptr) {\n                pending.push(current);\n                current = current->left;\n            }\n            current = pending.top();\n            pending.pop();\n\n            if (previous != nullptr) {\n                best = std::min(best, current->val - previous->val);\n            }\n            previous = current;\n            current = current->right;\n        }\n        return best;\n    }\n};", "legend": [{"type": "fill", "color": "blue", "text": "蓝底：刚出栈的中序当前值；橙底：紧挨着它的中序前一个值 previous"}, {"type": "fill", "color": "green", "text": "绿底：已完成中序比较的节点"}]}, {"key": "buggy", "label": "笔记错法：只比较每个节点与它的直接孩子", "code": "#include <algorithm>\n#include <limits>\n#include <stack>\n\nclass Solution {\npublic:\n    int getMinimumDifference(TreeNode* root) {\n        std::stack<TreeNode*> pending;\n        TreeNode* current = root;\n        if (root == nullptr) return 0;\n        pending.push(root);\n        int best = std::numeric_limits<int>::max();\n\n        while (!pending.empty()) {\n            current = pending.top();\n            pending.pop();\n            if (current->left != nullptr) {\n                best = std::min(best, current->val - current->left->val);\n                pending.push(current->left);\n            }\n            if (current->right != nullptr) {\n\n                best = std::min(best, current->right->val - current->val);\n                pending.push(current->right);\n            }\n\n        }\n        return best;\n    }\n};", "legend": [{"type": "fill", "color": "blue", "text": "蓝底：正在检查直接左/右孩子的节点"}, {"type": "fill", "color": "orange", "text": "橙底：刚被比较过、已压栈待查的孩子"}]}], "defaultMode": "main", "cases": [{"label": "6左2右9、2右5（正 1 / 错 3：5和6没直接边）", "input": {"vals": [6, 2, 9, null, 5]}}, {"label": "10左5右30、5右9（正 1 / 错 4）", "input": {"vals": [10, 5, 30, null, 9]}}, {"label": "根0右100000（正 100000 / 错 100000，哨兵考点）", "input": {"vals": [0, null, 100000]}}, {"label": "0~5 右链（正 1 / 错 1，边相邻碰巧同）", "input": {"vals": [0, null, 1, null, 2, null, 3, null, 4, null, 5]}}, {"label": "题面示例 [4,2,6,1,3]（正 1 / 错 1 碰巧同）", "input": {"vals": [4, 2, 6, 1, 3]}}], "precomputed": {"main": [[{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [11, 12, 14], "vars": [{"name": "best", "value": "INT_MAX"}, {"name": "previous", "value": "nullptr（第一个节点不比较）"}], "caption": "提交版：中序遍历，每读一个节点就和「上一个读到的节点 previous」作差，保留最小值", "title": "核心性质：排好序的序列里，最小差一定出现在相邻两项之间", "text": "如果 i < j < k，那么 v[k]-v[i] = (v[j]-v[i]) + (v[k]-v[j])，两个正数之和不会比其中任一个小。BST 中序正好给出严格递增序列，只需相邻比较。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "active", "ring": "", "v": "2"}], "pointers": [], "boxes": []}], "lines": [20, 22, 25], "vars": [{"name": "动作", "value": "第一个中序值，previous 为 nullptr，只记录不比较"}, {"name": "当前值", "value": 2}], "caption": "第一个读到的中序值是 2，previous 为空不比较，把 previous 设为 2", "title": "首项 2：不比较（避免把 0 当哨兵）", "text": "若把 previous 初值写成 0 并无条件作差，遇到「根 0、右孩子 100000」会算出假的差 0。用 previous 指针判断最干净。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "active", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "2→5"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "active", "ring": "", "v": "5"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "5 − 2 = 3"}, {"name": "best", "value": 3}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 5，与前一值 2 作差 = 3，小于 best 刷新最小值为 3", "title": "2 → 5：相邻差 3（新最小）", "text": "这一对在中序里相邻，但树上路径：2 可能是 5 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "compare", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "5→6"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "5"}, {"cls": "active", "ring": "", "v": "6"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "6 − 5 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 6，与前一值 5 作差 = 1，小于 best 刷新最小值为 1", "title": "5 → 6：相邻差 1（新最小）", "text": "这一对在中序里相邻，但树上路径：5 可能是 6 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "active", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "5→6"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "6"}, {"cls": "active", "ring": "", "v": "9"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "9 − 6 = 3"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 9，与前一值 6 作差 = 3，不小于当前 best=1", "title": "6 → 9：相邻差 3", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "compare", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "active", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "5→6"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "6"}, {"cls": "answer", "ring": "", "v": "9"}], "pointers": [], "boxes": []}], "lines": [25, 28], "vars": [{"name": "返回", "value": 1}, {"name": "排序暴力核对", "value": 1}], "caption": "遍历结束，返回最小差 1（排序后相邻差暴力核对也是 1） · 答案JSON：1", "title": "完成：最小绝对差 = 1", "text": "最小的一对是 5 与 6（差 1）。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [11, 12, 14], "vars": [{"name": "best", "value": "INT_MAX"}, {"name": "previous", "value": "nullptr（第一个节点不比较）"}], "caption": "提交版：中序遍历，每读一个节点就和「上一个读到的节点 previous」作差，保留最小值", "title": "核心性质：排好序的序列里，最小差一定出现在相邻两项之间", "text": "如果 i < j < k，那么 v[k]-v[i] = (v[j]-v[i]) + (v[k]-v[j])，两个正数之和不会比其中任一个小。BST 中序正好给出严格递增序列，只需相邻比较。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "active", "ring": "", "v": "5"}], "pointers": [], "boxes": []}], "lines": [20, 22, 25], "vars": [{"name": "动作", "value": "第一个中序值，previous 为 nullptr，只记录不比较"}, {"name": "当前值", "value": 5}], "caption": "第一个读到的中序值是 5，previous 为空不比较，把 previous 设为 5", "title": "首项 5：不比较（避免把 0 当哨兵）", "text": "若把 previous 初值写成 0 并无条件作差，遇到「根 0、右孩子 100000」会算出假的差 0。用 previous 指针判断最干净。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "active", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "5→9"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "active", "ring": "", "v": "9"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "9 − 5 = 4"}, {"name": "best", "value": 4}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 9，与前一值 5 作差 = 4，小于 best 刷新最小值为 4", "title": "5 → 9：相邻差 4（新最小）", "text": "这一对在中序里相邻，但树上路径：5 可能是 9 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "compare", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "9→10"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "9"}, {"cls": "active", "ring": "", "v": "10"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "10 − 9 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 10，与前一值 9 作差 = 1，小于 best 刷新最小值为 1", "title": "9 → 10：相邻差 1（新最小）", "text": "这一对在中序里相邻，但树上路径：9 可能是 10 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "active", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "9→10"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "9"}, {"cls": "answer", "ring": "", "v": "10"}, {"cls": "active", "ring": "", "v": "30"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "30 − 10 = 20"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 30，与前一值 10 作差 = 20，不小于当前 best=1", "title": "10 → 30：相邻差 20", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "compare", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "active", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "9→10"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "9"}, {"cls": "answer", "ring": "", "v": "10"}, {"cls": "answer", "ring": "", "v": "30"}], "pointers": [], "boxes": []}], "lines": [25, 28], "vars": [{"name": "返回", "value": 1}, {"name": "排序暴力核对", "value": 1}], "caption": "遍历结束，返回最小差 1（排序后相邻差暴力核对也是 1） · 答案JSON：1", "title": "完成：最小绝对差 = 1", "text": "最小的一对是 9 与 10（差 1）。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [11, 12, 14], "vars": [{"name": "best", "value": "INT_MAX"}, {"name": "previous", "value": "nullptr（第一个节点不比较）"}], "caption": "提交版：中序遍历，每读一个节点就和「上一个读到的节点 previous」作差，保留最小值", "title": "核心性质：排好序的序列里，最小差一定出现在相邻两项之间", "text": "如果 i < j < k，那么 v[k]-v[i] = (v[j]-v[i]) + (v[k]-v[j])，两个正数之和不会比其中任一个小。BST 中序正好给出严格递增序列，只需相邻比较。", "tone": "info", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "active", "ring": "", "v": "0"}], "pointers": [], "boxes": []}], "lines": [20, 22, 25], "vars": [{"name": "动作", "value": "第一个中序值，previous 为 nullptr，只记录不比较"}, {"name": "当前值", "value": 0}], "caption": "第一个读到的中序值是 0，previous 为空不比较，把 previous 设为 0", "title": "首项 0：不比较（避免把 0 当哨兵）", "text": "若把 previous 初值写成 0 并无条件作差，遇到「根 0、右孩子 100000」会算出假的差 0。用 previous 指针判断最干净。", "tone": "info", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "active", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "100000"}, {"cls": "active", "ring": "", "v": "0→1万"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "active", "ring": "", "v": "100000"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "100000 − 0 = 100000"}, {"name": "best", "value": 100000}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 100000，与前一值 0 作差 = 100000，小于 best 刷新最小值为 100000", "title": "0 → 100000：相邻差 100000（新最小）", "text": "这一对在中序里相邻，但树上路径：0 可能是 100000 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "compare", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "100000"}, {"cls": "active", "ring": "", "v": "0→1万"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "100000"}], "pointers": [], "boxes": []}], "lines": [25, 28], "vars": [{"name": "返回", "value": 100000}, {"name": "排序暴力核对", "value": 100000}], "caption": "遍历结束，返回最小差 100000（排序后相邻差暴力核对也是 100000） · 答案JSON：100000", "title": "完成：最小绝对差 = 100000", "text": "最小的一对是 0 与 100000（差 100000）。", "tone": "success", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [11, 12, 14], "vars": [{"name": "best", "value": "INT_MAX"}, {"name": "previous", "value": "nullptr（第一个节点不比较）"}], "caption": "提交版：中序遍历，每读一个节点就和「上一个读到的节点 previous」作差，保留最小值", "title": "核心性质：排好序的序列里，最小差一定出现在相邻两项之间", "text": "如果 i < j < k，那么 v[k]-v[i] = (v[j]-v[i]) + (v[k]-v[j])，两个正数之和不会比其中任一个小。BST 中序正好给出严格递增序列，只需相邻比较。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "active", "ring": "", "v": "0"}], "pointers": [], "boxes": []}], "lines": [20, 22, 25], "vars": [{"name": "动作", "value": "第一个中序值，previous 为 nullptr，只记录不比较"}, {"name": "当前值", "value": 0}], "caption": "第一个读到的中序值是 0，previous 为空不比较，把 previous 设为 0", "title": "首项 0：不比较（避免把 0 当哨兵）", "text": "若把 previous 初值写成 0 并无条件作差，遇到「根 0、右孩子 100000」会算出假的差 0。用 previous 指针判断最干净。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "active", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "1 − 0 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 1，与前一值 0 作差 = 1，小于 best 刷新最小值为 1", "title": "0 → 1：相邻差 1（新最小）", "text": "这一对在中序里相邻，但树上路径：0 可能是 1 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "compare", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "active", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "2 − 1 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 2，与前一值 1 作差 = 1，不小于当前 best=1", "title": "1 → 2：相邻差 1", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "compare", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "active", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "active", "ring": "", "v": "3"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "3 − 2 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 3，与前一值 2 作差 = 1，不小于当前 best=1", "title": "2 → 3：相邻差 1", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "compare", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "active", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "4"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "4 − 3 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 4，与前一值 3 作差 = 1，不小于当前 best=1", "title": "3 → 4：相邻差 1", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "compare", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "active", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "answer", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "5"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "5 − 4 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 5，与前一值 4 作差 = 1，不小于当前 best=1", "title": "4 → 5：相邻差 1", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "compare", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "answer", "ring": "", "v": "4"}, {"cls": "answer", "ring": "", "v": "5"}], "pointers": [], "boxes": []}], "lines": [25, 28], "vars": [{"name": "返回", "value": 1}, {"name": "排序暴力核对", "value": 1}], "caption": "遍历结束，返回最小差 1（排序后相邻差暴力核对也是 1） · 答案JSON：1", "title": "完成：最小绝对差 = 1", "text": "最小的一对是 0 与 1（差 1）。", "tone": "success", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [11, 12, 14], "vars": [{"name": "best", "value": "INT_MAX"}, {"name": "previous", "value": "nullptr（第一个节点不比较）"}], "caption": "提交版：中序遍历，每读一个节点就和「上一个读到的节点 previous」作差，保留最小值", "title": "核心性质：排好序的序列里，最小差一定出现在相邻两项之间", "text": "如果 i < j < k，那么 v[k]-v[i] = (v[j]-v[i]) + (v[k]-v[j])，两个正数之和不会比其中任一个小。BST 中序正好给出严格递增序列，只需相邻比较。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}], "lines": [20, 22, 25], "vars": [{"name": "动作", "value": "第一个中序值，previous 为 nullptr，只记录不比较"}, {"name": "当前值", "value": 1}], "caption": "第一个读到的中序值是 1，previous 为空不比较，把 previous 设为 1", "title": "首项 1：不比较（避免把 0 当哨兵）", "text": "若把 previous 初值写成 0 并无条件作差，遇到「根 0、右孩子 100000」会算出假的差 0。用 previous 指针判断最干净。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "active", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1→2"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "2 − 1 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "刷新最小值"}], "caption": "中序读到 2，与前一值 1 作差 = 1，小于 best 刷新最小值为 1", "title": "1 → 2：相邻差 1（新最小）", "text": "这一对在中序里相邻，但树上路径：1 可能是 2 的左下右孩子（没有直接边相连），或跨了支系。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "active", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "compare", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1→2"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "active", "ring": "", "v": "3"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "3 − 2 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 3，与前一值 2 作差 = 1，不小于当前 best=1", "title": "2 → 3：相邻差 1", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "compare", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1→2"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "4"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "4 − 3 = 1"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 4，与前一值 3 作差 = 1，不小于当前 best=1", "title": "3 → 4：相邻差 1", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "active", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1→2"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "answer", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "6"}], "pointers": [], "boxes": []}], "lines": [20, 22, 23, 25], "vars": [{"name": "本次差", "value": "6 − 4 = 2"}, {"name": "best", "value": 1}, {"name": "是否刷新", "value": "不变"}], "caption": "中序读到 6，与前一值 4 作差 = 2，不小于当前 best=1", "title": "4 → 6：相邻差 2", "text": "最小差仍保持 1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "compare", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "active", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1→2"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "answer", "ring": "", "v": "4"}, {"cls": "answer", "ring": "", "v": "6"}], "pointers": [], "boxes": []}], "lines": [25, 28], "vars": [{"name": "返回", "value": 1}, {"name": "排序暴力核对", "value": 1}], "caption": "遍历结束，返回最小差 1（排序后相邻差暴力核对也是 1） · 答案JSON：1", "title": "完成：最小绝对差 = 1", "text": "最小的一对是 1 与 2（差 1）。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}]], "buggy": [[{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "已查边", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [8, 9, 11, 12], "vars": [{"name": "规则", "value": "只算 current 与 left、right 的差"}, {"name": "best", "value": "INT_MAX"}], "caption": "错法：从根开始把每个节点和它的直接孩子比一遍，边查边把差塞进 best", "title": "错法思路：只检查树上真实存在的父子边", "text": "最小的一对值往往没有直接边相连——比如左子树的最大值与根相邻（中序上），但它是左子树最右下角的节点。只查边就会漏掉它们。", "tone": "warn", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "compare", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "active", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "3"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "6→9"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 6}, {"name": "边差明细", "value": "|2−6|=4，|9−6|=3"}, {"name": "best", "value": 3}], "caption": "检查 6 的父子边：6−2=4、9−6=3，当前 best = 3", "title": "检查节点 6 的直接边，best 更新为 3", "text": "错法目前得到的候选差集合：6-2=4，9-6=3。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "active", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "compare", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "compare", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "6→9"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 9}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 3}], "caption": "检查 9 的父子边：没有孩子，当前 best = 3", "title": "检查节点 9 的直接边，best 更新为 3", "text": "错法目前得到的候选差集合：6-2=4，9-6=3。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "active", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "3"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "2→5"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 2}, {"name": "边差明细", "value": "|5−2|=3"}, {"name": "best", "value": 3}], "caption": "检查 2 的父子边：5−2=3，当前 best = 3", "title": "检查节点 2 的直接边，best 更新为 3", "text": "错法目前得到的候选差集合：6-2=4，9-6=3，5-2=3。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "active", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "2→5"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 5}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 3}], "caption": "检查 5 的父子边：没有孩子，当前 best = 3", "title": "检查节点 5 的直接边，best 更新为 3", "text": "错法目前得到的候选差集合：6-2=4，9-6=3，5-2=3。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "3"}, {"cls": "active", "ring": "", "v": "2→5"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "6"}, {"cls": "answer", "ring": "", "v": "9"}], "pointers": [], "boxes": []}], "lines": [28], "vars": [{"name": "错法返回", "value": 3}, {"name": "正确最小差", "value": 1}, {"name": "漏掉的相邻中序对", "value": "父子无边但中序相邻"}], "caption": "错法只比较了直接父子边，返回 3；正确中序相邻差最小为 1（漏检） · 答案JSON：3", "title": "错法返回 3，正确答案却是 1", "text": "真正的最小一对在中序里相邻（值 2, 5, 6, 9 中相差 1 的相邻项），但树上它们之间隔着拐弯，没有直接边。错法算过的边差只有 { 6-2=4, 9-6=3, 5-2=3 }，所以最小值偏大。", "tone": "warn", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "已查边", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [8, 9, 11, 12], "vars": [{"name": "规则", "value": "只算 current 与 left、right 的差"}, {"name": "best", "value": "INT_MAX"}], "caption": "错法：从根开始把每个节点和它的直接孩子比一遍，边查边把差塞进 best", "title": "错法思路：只检查树上真实存在的父子边", "text": "最小的一对值往往没有直接边相连——比如左子树的最大值与根相邻（中序上），但它是左子树最右下角的节点。只查边就会漏掉它们。", "tone": "warn", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "compare", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "active", "ring": "", "v": "5"}, {"cls": "", "ring": "", "v": "20"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "active", "ring": "", "v": "10→30"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 10}, {"name": "边差明细", "value": "|5−10|=5，|30−10|=20"}, {"name": "best", "value": 5}], "caption": "检查 10 的父子边：10−5=5、30−10=20，当前 best = 5", "title": "检查节点 10 的直接边，best 更新为 5", "text": "错法目前得到的候选差集合：10-5=5，30-10=20。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "active", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "compare", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "compare", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "active", "ring": "", "v": "10→30"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 30}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 5}], "caption": "检查 30 的父子边：没有孩子，当前 best = 5", "title": "检查节点 30 的直接边，best 更新为 5", "text": "错法目前得到的候选差集合：10-5=5，30-10=20。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "active", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "4"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "5→9"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 5}, {"name": "边差明细", "value": "|9−5|=4"}, {"name": "best", "value": 4}], "caption": "检查 5 的父子边：9−5=4，当前 best = 4", "title": "检查节点 5 的直接边，best 更新为 4", "text": "错法目前得到的候选差集合：10-5=5，30-10=20，9-5=4。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "active", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "5→9"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 9}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 4}], "caption": "检查 9 的父子边：没有孩子，当前 best = 4", "title": "检查节点 9 的直接边，best 更新为 4", "text": "错法目前得到的候选差集合：10-5=5，30-10=20，9-5=4。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "4"}, {"cls": "active", "ring": "", "v": "5→9"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "5"}, {"cls": "answer", "ring": "", "v": "9"}, {"cls": "answer", "ring": "", "v": "10"}, {"cls": "answer", "ring": "", "v": "30"}], "pointers": [], "boxes": []}], "lines": [28], "vars": [{"name": "错法返回", "value": 4}, {"name": "正确最小差", "value": 1}, {"name": "漏掉的相邻中序对", "value": "父子无边但中序相邻"}], "caption": "错法只比较了直接父子边，返回 4；正确中序相邻差最小为 1（漏检） · 答案JSON：4", "title": "错法返回 4，正确答案却是 1", "text": "真正的最小一对在中序里相邻（值 5, 9, 10, 30 中相差 1 的相邻项），但树上它们之间隔着拐弯，没有直接边。错法算过的边差只有 { 10-5=5, 30-10=20, 9-5=4 }，所以最小值偏大。", "tone": "warn", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 353.3333333333333, "y": 66, "w": 50, "h": 40, "label": "10", "cls": "answer", "badges": []}, {"id": "n1", "x": 60, "y": 156, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "30", "cls": "answer", "badges": []}, {"id": "n3", "x": 206.66666666666666, "y": 246, "w": 50, "h": 40, "label": "9", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "已查边", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [8, 9, 11, 12], "vars": [{"name": "规则", "value": "只算 current 与 left、right 的差"}, {"name": "best", "value": "INT_MAX"}], "caption": "错法：从根开始把每个节点和它的直接孩子比一遍，边查边把差塞进 best", "title": "错法思路：只检查树上真实存在的父子边", "text": "最小的一对值往往没有直接边相连——比如左子树的最大值与根相邻（中序上），但它是左子树最右下角的节点。只查边就会漏掉它们。", "tone": "warn", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "compare", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "100000"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "100000"}, {"cls": "active", "ring": "", "v": "0→1万"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 0}, {"name": "边差明细", "value": "|100000−0|=100000"}, {"name": "best", "value": 100000}], "caption": "检查 0 的父子边：100000−0=100000，当前 best = 100000", "title": "检查节点 0 的直接边，best 更新为 100000", "text": "错法目前得到的候选差集合：100000-0=100000。", "tone": "info", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "active", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "100000"}, {"cls": "active", "ring": "", "v": "0→1万"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 100000}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 100000}], "caption": "检查 100000 的父子边：没有孩子，当前 best = 100000", "title": "检查节点 100000 的直接边，best 更新为 100000", "text": "错法目前得到的候选差集合：100000-0=100000。", "tone": "info", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "100000"}, {"cls": "active", "ring": "", "v": "0→1万"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "100000"}], "pointers": [], "boxes": []}], "lines": [28], "vars": [{"name": "错法返回", "value": 100000}, {"name": "正确最小差", "value": 100000}, {"name": "漏掉的相邻中序对", "value": "无"}], "caption": "错法只比较了直接父子边，返回 100000；正确中序相邻差最小为 100000（本例碰巧相同） · 答案JSON：100000", "title": "错法返回 100000（本例恰好正确）", "text": "这组数据里最小的一对恰好有父子边相连，所以错法碰巧答对。切到「6 下 2、9，2 右 5」预设看 5 和 6 没有直接边相连的典型漏检。", "tone": "success", "graph": {"width": 560, "height": 212, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 500, "y": 156, "w": 50, "h": 40, "label": "100000", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "已查边", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [8, 9, 11, 12], "vars": [{"name": "规则", "value": "只算 current 与 left、right 的差"}, {"name": "best", "value": "INT_MAX"}], "caption": "错法：从根开始把每个节点和它的直接孩子比一遍，边查边把差塞进 best", "title": "错法思路：只检查树上真实存在的父子边", "text": "最小的一对值往往没有直接边相连——比如左子树的最大值与根相邻（中序上），但它是左子树最右下角的节点。只查边就会漏掉它们。", "tone": "warn", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "compare", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "0→1"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 0}, {"name": "边差明细", "value": "|1−0|=1"}, {"name": "best", "value": 1}], "caption": "检查 0 的父子边：1−0=1，当前 best = 1", "title": "检查节点 0 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：1-0=1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "active", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "compare", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1→2"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 1}, {"name": "边差明细", "value": "|2−1|=1"}, {"name": "best", "value": 1}], "caption": "检查 1 的父子边：2−1=1，当前 best = 1", "title": "检查节点 1 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：1-0=1，2-1=1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "active", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "compare", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2→3"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 2}, {"name": "边差明细", "value": "|3−2|=1"}, {"name": "best", "value": 1}], "caption": "检查 2 的父子边：3−2=1，当前 best = 1", "title": "检查节点 2 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：1-0=1，2-1=1，3-2=1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "active", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "compare", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "3→4"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 3}, {"name": "边差明细", "value": "|4−3|=1"}, {"name": "best", "value": 1}], "caption": "检查 3 的父子边：4−3=1，当前 best = 1", "title": "检查节点 3 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：1-0=1，2-1=1，3-2=1，4-3=1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "active", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "compare", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "4→5"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 4}, {"name": "边差明细", "value": "|5−4|=1"}, {"name": "best", "value": 1}], "caption": "检查 4 的父子边：5−4=1，当前 best = 1", "title": "检查节点 4 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：1-0=1，2-1=1，3-2=1，4-3=1，5-4=1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "active", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "4→5"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 5}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 1}], "caption": "检查 5 的父子边：没有孩子，当前 best = 1", "title": "检查节点 5 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：1-0=1，2-1=1，3-2=1，4-3=1，5-4=1。", "tone": "info", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "4→5"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "0"}, {"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "answer", "ring": "", "v": "4"}, {"cls": "answer", "ring": "", "v": "5"}], "pointers": [], "boxes": []}], "lines": [28], "vars": [{"name": "错法返回", "value": 1}, {"name": "正确最小差", "value": 1}, {"name": "漏掉的相邻中序对", "value": "无"}], "caption": "错法只比较了直接父子边，返回 1；正确中序相邻差最小为 1（本例碰巧相同） · 答案JSON：1", "title": "错法返回 1（本例恰好正确）", "text": "这组数据里最小的一对恰好有父子边相连，所以错法碰巧答对。切到「6 下 2、9，2 右 5」预设看 5 和 6 没有直接边相连的典型漏检。", "tone": "success", "graph": {"width": 560, "height": 572, "nodes": [{"id": "n0", "x": 60, "y": 66, "w": 50, "h": 40, "label": "0", "cls": "answer", "badges": []}, {"id": "n1", "x": 148, "y": 156, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n2", "x": 236, "y": 246, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n3", "x": 324, "y": 336, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}, {"id": "n4", "x": 412, "y": 426, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n5", "x": 500, "y": 516, "w": 50, "h": 40, "label": "5", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n2", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n3", "to": "n4", "color": "slate", "width": 1.8}, {"from": "n4", "to": "n5", "color": "slate", "width": 1.8}]}}], [{"rows": [{"label": "最小差", "cells": [{"cls": "placeholder", "ring": "", "v": "∞"}, {"cls": "placeholder", "ring": "", "v": "暂无"}], "pointers": [], "boxes": []}, {"label": "已查边", "cells": [{"cls": "placeholder", "ring": "", "v": "（空）"}], "pointers": [], "boxes": []}], "lines": [8, 9, 11, 12], "vars": [{"name": "规则", "value": "只算 current 与 left、right 的差"}, {"name": "best", "value": "INT_MAX"}], "caption": "错法：从根开始把每个节点和它的直接孩子比一遍，边查边把差塞进 best", "title": "错法思路：只检查树上真实存在的父子边", "text": "最小的一对值往往没有直接边相连——比如左子树的最大值与根相邻（中序上），但它是左子树最右下角的节点。只查边就会漏掉它们。", "tone": "warn", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "compare", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "active", "ring": "", "v": "2"}, {"cls": "active", "ring": "", "v": "2"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "active", "ring": "", "v": "4→6"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 4}, {"name": "边差明细", "value": "|2−4|=2，|6−4|=2"}, {"name": "best", "value": 2}], "caption": "检查 4 的父子边：4−2=2、6−4=2，当前 best = 2", "title": "检查节点 4 的直接边，best 更新为 2", "text": "错法目前得到的候选差集合：4-2=2，6-4=2。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "active", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "compare", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "compare", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "2"}, {"cls": "active", "ring": "", "v": "4→6"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 6}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 2}], "caption": "检查 6 的父子边：没有孩子，当前 best = 2", "title": "检查节点 6 的直接边，best 更新为 2", "text": "错法目前得到的候选差集合：4-2=2，6-4=2。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "active", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "active", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "1"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2→3"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 2}, {"name": "边差明细", "value": "|1−2|=1，|3−2|=1"}, {"name": "best", "value": 1}], "caption": "检查 2 的父子边：2−1=1、3−2=1，当前 best = 1", "title": "检查节点 2 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：4-2=2，6-4=2，2-1=1，3-2=1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "active", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "compare", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "compare", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2→3"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 3}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 1}], "caption": "检查 3 的父子边：没有孩子，当前 best = 1", "title": "检查节点 3 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：4-2=2，6-4=2，2-1=1，3-2=1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "active", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "边差", "cells": [{"cls": "placeholder", "ring": "", "v": "无左"}, {"cls": "placeholder", "ring": "", "v": "无右"}], "pointers": [], "boxes": []}, {"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2→3"}], "pointers": [], "boxes": []}], "lines": [15, 16, 17, 18, 19, 21, 23, 24], "vars": [{"name": "当前节点", "value": 1}, {"name": "边差明细", "value": "叶子无直接边"}, {"name": "best", "value": 1}], "caption": "检查 1 的父子边：没有孩子，当前 best = 1", "title": "检查节点 1 的直接边，best 更新为 1", "text": "错法目前得到的候选差集合：4-2=2，6-4=2，2-1=1，3-2=1。", "tone": "info", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "active", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}, {"rows": [{"label": "最小差", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "active", "ring": "", "v": "2→3"}], "pointers": [], "boxes": []}, {"label": "中序", "cells": [{"cls": "answer", "ring": "", "v": "1"}, {"cls": "answer", "ring": "", "v": "2"}, {"cls": "answer", "ring": "", "v": "3"}, {"cls": "answer", "ring": "", "v": "4"}, {"cls": "answer", "ring": "", "v": "6"}], "pointers": [], "boxes": []}], "lines": [28], "vars": [{"name": "错法返回", "value": 1}, {"name": "正确最小差", "value": 1}, {"name": "漏掉的相邻中序对", "value": "无"}], "caption": "错法只比较了直接父子边，返回 1；正确中序相邻差最小为 1（本例碰巧相同） · 答案JSON：1", "title": "错法返回 1（本例恰好正确）", "text": "这组数据里最小的一对恰好有父子边相连，所以错法碰巧答对。切到「6 下 2、9，2 右 5」预设看 5 和 6 没有直接边相连的典型漏检。", "tone": "success", "graph": {"width": 560, "height": 302, "nodes": [{"id": "n0", "x": 390, "y": 66, "w": 50, "h": 40, "label": "4", "cls": "answer", "badges": []}, {"id": "n1", "x": 170, "y": 156, "w": 50, "h": 40, "label": "2", "cls": "answer", "badges": []}, {"id": "n2", "x": 500, "y": 156, "w": 50, "h": 40, "label": "6", "cls": "answer", "badges": []}, {"id": "n3", "x": 60, "y": 246, "w": 50, "h": 40, "label": "1", "cls": "answer", "badges": []}, {"id": "n4", "x": 280, "y": 246, "w": 50, "h": 40, "label": "3", "cls": "answer", "badges": []}], "edges": [{"from": "n0", "to": "n1", "color": "slate", "width": 1.8}, {"from": "n0", "to": "n2", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n3", "color": "slate", "width": 1.8}, {"from": "n1", "to": "n4", "color": "slate", "width": 1.8}]}}]]}};
+const GENERATE_FRAMES = new Function("input", "modeKey", "/* ---------- 紧凑层序建树（显式 null 表空孩子） ---------- */\nconst mkTree = (arr) => {\n  const val = {}, L = {}, R = {}, depth = {}, rank = {};\n  const ids = [];\n  if (!arr.length || arr[0] === null || arr[0] === undefined) {\n    return { root: null, ids, val, L, R, depth, rank, count: 0, maxD: -1, inorder: [] };\n  }\n  let counter = 0;\n  const make = (v) => { const id = 'n' + (counter++); ids.push(id); val[id] = v; L[id] = null; R[id] = null; return id; };\n  const root = make(arr[0]);\n  const q = [root];\n  let qi = 0, i = 1;\n  while (qi < q.length && i < arr.length) {\n    const u = q[qi++];\n    if (i < arr.length) { const v = arr[i++]; if (v !== null && v !== undefined) { L[u] = make(v); q.push(L[u]); } }\n    if (i < arr.length) { const v = arr[i++]; if (v !== null && v !== undefined) { R[u] = make(v); q.push(R[u]); } }\n  }\n  (function dep(u, d) { depth[u] = d; if (L[u]) dep(L[u], d + 1); if (R[u]) dep(R[u], d + 1); })(root, 0);\n  const inord = [];\n  (function walk(u) { if (!u) return; walk(L[u]); inord.push(u); walk(R[u]); })(root);\n  inord.forEach((u, i) => { rank[u] = i; });\n  return { root, ids, val, L, R, depth, rank, count: ids.length, maxD: Math.max(...ids.map(u => depth[u])), inorder: inord };\n};\n\nconst posOf = (t) => {\n  const W = Math.max(560, t.count <= 1 ? 560 : 120 + (t.count - 1) * 80);\n  const out = {};\n  t.ids.forEach(u => { out[u] = { x: t.count <= 1 ? W / 2 : 60 + t.rank[u] * ((W - 120) / (t.count - 1)), y: 66 + t.depth[u] * 90 }; });\n  return { out, W, H: 66 + Math.max(0, t.maxD) * 90 + 56 };\n};\n\n/* opt: active(当前蓝), cmp[](橙), done[](绿), warn[](红), dim[](灰), marks({id:text}), edgeHi({id:color}), showNull(bool) */\nconst drawT = (t, opt) => {\n  const o = opt || {};\n  const active = o.active || null, cmp = o.cmp || [], done = o.done || [], warn = o.warn || [], dim = o.dim || [];\n  const marks = o.marks || {}, edgeHi = o.edgeHi || {};\n  const g = posOf(t);\n  const nodes = [], edges = [];\n  t.ids.forEach(u => {\n    let cls = '';\n    if (dim.includes(u)) cls = 'dim';\n    if (done.includes(u)) cls = 'answer';\n    if (cmp.includes(u)) cls = 'compare';\n    if (active === u) cls = 'active';\n    if (warn.includes(u)) cls = 'warn';\n    const bad = [];\n    if (marks[u]) bad.push({ text: marks[u], color: cls === 'warn' ? 'rose' : 'blue' });\n    nodes.push({ id: u, x: g.out[u].x, y: g.out[u].y, w: 50, h: 40, label: String(t.val[u]), cls, badges: bad });\n    if (t.L[u]) edges.push({ from: u, to: t.L[u], color: edgeHi[t.L[u]] || 'slate', width: edgeHi[t.L[u]] ? 2.6 : 1.8 });\n    else if (o.showNull) edges.push({ from: u, to: null, fromPort: 'bottom', color: 'slate', label: '' });\n    if (t.R[u]) edges.push({ from: u, to: t.R[u], color: edgeHi[t.R[u]] || 'slate', width: edgeHi[t.R[u]] ? 2.6 : 1.8 });\n    else if (o.showNull) edges.push({ from: u, to: null, fromPort: 'bottom', color: 'slate', label: '' });\n  });\n  if (!nodes.length) nodes.push({ id: 'empty', x: 280, y: 80, w: 190, h: 40, label: '空树（root = nullptr）', cls: 'dim', badges: [] });\n  return { width: g.W, height: g.H, nodes, edges };\n};\n\nconst stackRow = (arr, labelText, topIdx, topLabel, color) => {\n  if (!arr.length) return { label: labelText || '栈', cells: [{ v: '空栈', cls: 'placeholder' }], pointers: [], boxes: [] };\n  return {\n    label: labelText || '栈',\n    cells: arr.map(x => typeof x === 'object' ? x : { v: x, cls: 'written' }),\n    pointers: (topIdx === undefined || topIdx === null) ? [] : [{ idx: topIdx, pos: 'top', color: color || 'orange', label: topLabel || '栈顶' }],\n    boxes: []\n  };\n};\n\nconst valListRow = (labelText, arr, hiLast, limit) => {\n  const list = arr.slice(-(limit || 9));\n  const cells = list.length ? list.map((v, i) => ({ v: String(v), cls: (hiLast && i === list.length - 1) ? 'active' : 'answer' })) : [{ v: '（空）', cls: 'placeholder' }];\n  return { label: labelText, cells, pointers: [], boxes: [] };\n};\n\n\nconst buggy = modeKey === 'buggy';\nconst t = mkTree(input.vals || []);\nconst frames = [];\nconst pushF = (lines, opts) => frames.push(Object.assign({ lines }, opts));\nconst shortNum = (v) => Math.abs(v) >= 10000 ? (v / 100000) + '万' : String(v);\nconst bestRow = (best, pair, note) => ({\n  label: '最小差',\n  cells: [\n    { v: best === Infinity ? '∞' : String(best), cls: best === Infinity ? 'placeholder' : 'answer' },\n    { v: pair ? (pair.short || pair) : (note || '暂无'), cls: pair ? 'active' : 'placeholder' }\n  ], pointers: [], boxes: []\n});\n\nif (!buggy) {\n  let pending = [], current = t.root, previous = null, best = Infinity, bestPair = null;\n  const visited = [], valsSeq = [];\n  pushF([11, 12, 14], {\n    graph: drawT(t, {}),\n    rows: [bestRow(Infinity), valListRow('中序', [])],\n    vars: { best: 'INT_MAX', previous: 'nullptr（第一个节点不比较）' },\n    caption: '提交版：中序遍历，每读一个节点就和「上一个读到的节点 previous」作差，保留最小值',\n    title: '核心性质：排好序的序列里，最小差一定出现在相邻两项之间',\n    text: '如果 i < j < k，那么 v[k]-v[i] = (v[j]-v[i]) + (v[k]-v[j])，两个正数之和不会比其中任一个小。BST 中序正好给出严格递增序列，只需相邻比较。',\n    tone: 'info'\n  });\n  while (current !== null || pending.length) {\n    if (current !== null) {\n      pending.push(current);\n      current = t.L[current];\n      continue;\n    }\n    current = pending.pop();\n    valsSeq.push(t.val[current]);\n    if (previous !== null) {\n      const diff = t.val[current] - t.val[previous];\n      const improved = diff < best;\n      if (improved) { best = diff; bestPair = { short: `${shortNum(t.val[previous])}→${shortNum(t.val[current])}`, full: `${t.val[previous]} 与 ${t.val[current]}（差 ${diff}）` }; }\n      visited.push(current);\n      pushF([20, 22, 23, 25], {\n        graph: drawT(t, { active: current, cmp: [previous], done: visited.filter(x => x !== current && x !== previous) }),\n        rows: [bestRow(best, bestPair), valListRow('中序', valsSeq, true)],\n        vars: { 本次差: `${t.val[current]} − ${t.val[previous]} = ${diff}`, best: best, 是否刷新: improved ? '刷新最小值' : '不变' },\n        caption: `中序读到 ${t.val[current]}，与前一值 ${t.val[previous]} 作差 = ${diff}${improved ? `，小于 best 刷新最小值为 ${diff}` : `，不小于当前 best=${best}`}`,\n        title: `${t.val[previous]} → ${t.val[current]}：相邻差 ${diff}${improved ? '（新最小）' : ''}`,\n        text: improved\n          ? `这一对在中序里相邻，但树上路径：${t.val[previous]} 可能是 ${t.val[current]} 的左下右孩子（没有直接边相连），或跨了支系。`\n          : `最小差仍保持 ${best}。`,\n        tone: improved ? 'success' : 'info'\n      });\n    } else {\n      pushF([20, 22, 25], {\n        graph: drawT(t, { active: current }),\n        rows: [bestRow(best), valListRow('中序', valsSeq, true)],\n        vars: { 动作: '第一个中序值，previous 为 nullptr，只记录不比较', 当前值: t.val[current] },\n        caption: `第一个读到的中序值是 ${t.val[current]}，previous 为空不比较，把 previous 设为 ${t.val[current]}`,\n        title: `首项 ${t.val[current]}：不比较（避免把 0 当哨兵）`,\n        text: '若把 previous 初值写成 0 并无条件作差，遇到「根 0、右孩子 100000」会算出假的差 0。用 previous 指针判断最干净。',\n        tone: 'info'\n      });\n      visited.push(current);\n    }\n    previous = current;\n    current = t.R[current];\n  }\n  if (best === Infinity) best = 0; /* 空树防御（题目非空，至少 2 节点） */\n  const refSorted = valsSeq.slice().sort((a, b) => a - b);\n  let refBest = Infinity;\n  for (let i = 1; i < refSorted.length; i++) refBest = Math.min(refBest, refSorted[i] - refSorted[i - 1]);\n  if (valsSeq.length < 2) refBest = 0;\n  pushF([25, 28], {\n    graph: drawT(t, { done: t.ids }),\n    rows: [bestRow(best, bestPair || '无'), valListRow('中序', valsSeq, false, 10)],\n    vars: { 返回: best, 排序暴力核对: refBest },\n    caption: `遍历结束，返回最小差 ${best}（排序后相邻差暴力核对也是 ${refBest}） · 答案JSON：${best}`,\n    title: `完成：最小绝对差 = ${best}`,\n    text: bestPair ? `最小的一对是 ${bestPair.full}。` : '',\n    tone: 'success'\n  });\n  return frames;\n}\n\n/* ---------- 错法：只比较直接父子 ---------- */\nif (!t.root) {\n  pushF([10], { graph: drawT(t, {}), rows: [bestRow(0)], vars: {}, caption: '空树返回 0 · 答案JSON：0', title: '空树', text: '', tone: 'info' });\n  pushF([28], { graph: drawT(t, {}), rows: [bestRow(0)], vars: {}, caption: '结束 · 答案JSON：0', title: '结束', text: '', tone: 'info' });\n  return frames;\n}\nconst pendingB = [t.root];\nlet bestB = Infinity, bestBPair = null;\nconst seenB = [];\npushF([8, 9, 11, 12], {\n  graph: drawT(t, { cmp: [t.root] }),\n  rows: [bestRow(Infinity), valListRow('已查边', [])],\n  vars: { 规则: '只算 current 与 left、right 的差', best: 'INT_MAX' },\n  caption: '错法：从根开始把每个节点和它的直接孩子比一遍，边查边把差塞进 best',\n  title: '错法思路：只检查树上真实存在的父子边',\n  text: '最小的一对值往往没有直接边相连——比如左子树的最大值与根相邻（中序上），但它是左子树最右下角的节点。只查边就会漏掉它们。',\n  tone: 'warn'\n});\nconst diffsB = [];\nwhile (pendingB.length) {\n  const u = pendingB.pop();\n  seenB.push(u);\n  const kids = [];\n  const cellList = [];\n  if (t.L[u]) {\n    const d = t.val[u] - t.val[t.L[u]];\n    diffsB.push(`${t.val[u]}-${t.val[t.L[u]]}=${d}`);\n    cellList.push({ v: String(d), cls: d === bestB || d < bestB ? 'active' : '' });\n    bestB = Math.min(bestB, d); bestBPair = { short: `${shortNum(t.val[t.L[u]])}→${shortNum(t.val[u])}`, full: `左孩子 ${t.val[t.L[u]]} 与父 ${t.val[u]}（差 ${d}）` };\n    kids.push(t.L[u]);\n  } else cellList.push({ v: '无左', cls: 'placeholder' });\n  if (t.R[u]) {\n    const d = t.val[t.R[u]] - t.val[u];\n    diffsB.push(`${t.val[t.R[u]]}-${t.val[u]}=${d}`);\n    cellList.push({ v: String(d), cls: d <= bestB ? 'active' : '' });\n    bestB = Math.min(bestB, d); bestBPair = { short: `${shortNum(t.val[u])}→${shortNum(t.val[t.R[u]])}`, full: `右孩子 ${t.val[t.R[u]]} 与父 ${t.val[u]}（差 ${d}）` };\n    kids.push(t.R[u]);\n  } else cellList.push({ v: '无右', cls: 'placeholder' });\n  kids.forEach(k => pendingB.push(k));\n  pushF([15, 16, 17, 18, 19, 21, 23, 24], {\n    graph: drawT(t, { active: u, cmp: kids, done: seenB.filter(x => x !== u) }),\n    rows: [{ label: '边差', cells: cellList, pointers: [], boxes: [] }, bestRow(bestB, bestBPair)],\n    vars: { 当前节点: t.val[u], 边差明细: kids.length ? kids.map(k => `|${t.val[k]}−${t.val[u]}|=${Math.abs(t.val[u]-t.val[k])}`).join('，') : '叶子无直接边', best: bestB },\n    caption: `检查 ${t.val[u]} 的父子边：${kids.length ? kids.map(k => `${Math.max(t.val[u], t.val[k])}−${Math.min(t.val[u], t.val[k])}=${Math.abs(t.val[u] - t.val[k])}`).join('、') : '没有孩子'}，当前 best = ${bestB}`,\n    title: `检查节点 ${t.val[u]} 的直接边，best 更新为 ${bestB}`,\n    text: `错法目前得到的候选差集合：${diffsB.join('，')}。`,\n    tone: 'info'\n  });\n}\nconst trueIn = t.inorder.map(u => t.val[u]);\nconst sIn = trueIn.slice().sort((a, b) => a - b);\nlet refBest = Infinity;\nfor (let i = 1; i < sIn.length; i++) refBest = Math.min(refBest, sIn[i] - sIn[i - 1]);\nconst same = bestB === refBest;\npushF([28], {\n  graph: drawT(t, { done: t.ids }),\n  rows: [bestRow(bestB, bestBPair || ''), valListRow('中序', trueIn, false, 10)],\n  vars: { 错法返回: bestB, 正确最小差: refBest, 漏掉的相邻中序对: same ? '无' : '父子无边但中序相邻' },\n  caption: `错法只比较了直接父子边，返回 ${bestB}；正确中序相邻差最小为 ${refBest}${same ? '（本例碰巧相同）' : '（漏检）'} · 答案JSON：${bestB}`,\n  title: same ? `错法返回 ${bestB}（本例恰好正确）` : `错法返回 ${bestB}，正确答案却是 ${refBest}`,\n  text: same\n    ? '这组数据里最小的一对恰好有父子边相连，所以错法碰巧答对。切到「6 下 2、9，2 右 5」预设看 5 和 6 没有直接边相连的典型漏检。'\n    : `真正的最小一对在中序里相邻（值 ${sIn.join(', ')} 中相差 ${refBest} 的相邻项），但树上它们之间隔着拐弯，没有直接边。错法算过的边差只有 { ${diffsB.join(', ')} }，所以最小值偏大。`,\n  tone: same ? 'success' : 'warn'\n});\nreturn frames;");
+const PARSE_CUSTOM = "const parseTreeArr = (rawText, label) => {\n  const t = String(rawText || '').trim();\n  if (t === '[]' || t === '空' || t === '-' || t.toLowerCase() === 'null') return [];\n  if (!t) throw new Error(label + '：请输入层序节点值（力扣紧凑层序），空位写 null，如 5 3 8；空树写 []');\n  const raw = (t.startsWith('[') && t.endsWith(']')) ? t.slice(1, -1).trim() : t;\n  if (!raw) return [];\n  const toks = raw.split(/[\\s,，]+/).filter(Boolean);\n  const arr = toks.map(tok => {\n    if (tok === 'null' || tok === 'Null' || tok === 'NULL' || tok === 'n') return null;\n    if (!/^-?\\d+$/.test(tok)) throw new Error(label + '：无法识别的节点值 ' + tok + '（整数或 null）');\n    const v = Number(tok);\n    if (!Number.isSafeInteger(v) || v < -2147483648 || v > 2147483647) throw new Error(label + '：数值超出 int 范围');\n    return v;\n  });\n  if (arr.length > 80) throw new Error(label + '：层序数组过长（最多 80 个位置）');\n  if (arr.length && arr[0] === null) throw new Error(label + '：根位置不能是 null（空树请写 []）');\n  // 紧凑层序合法性：模拟队列，确保没有「悬空的孤儿 null」之外的非空孩子找不到父节点\n  const isNull = i => i >= arr.length || arr[i] === null;\n  let nonNull = 0;\n  const q = [{ d: 1 }];\n  let qi = 0, idx = 1;\n  while (qi < q.length && idx < arr.length) {\n    const u = q[qi++];\n    for (let k = 0; k < 2 && idx < arr.length; k++, idx++) {\n      if (!isNull(idx)) {\n        nonNull++;\n        if (u.d + 1 > 6) throw new Error(label + '：树深最多 6 层（根为第 1 层）');\n        q.push({ d: u.d + 1 });\n      }\n    }\n  }\n  if (idx < arr.length) {\n    for (let j = idx; j < arr.length; j++) {\n      if (!isNull(j)) throw new Error(label + '：位置 ' + j + ' 的值 ' + arr[j] + ' 的父节点是空位（孤儿节点），请用紧凑层序');\n    }\n  }\n  if (nonNull + 1 > 16) throw new Error(label + '：非空节点最多 16 个（当前 ' + (nonNull + 1) + '）');\n  return arr;\n};\n\n\nconst vals = parseTreeArr(text, '');\nif (!vals.length) throw new Error('530 至少需要 2 个节点（树非空且差需要一对）');\nconst tTmp = (() => { const nonNull = vals.filter(v => v !== null).length; return nonNull; })();\nif (tTmp < 2) throw new Error('530 至少需要 2 个非空节点');\nreturn { vals };" === null ? null : new Function("text", "const parseTreeArr = (rawText, label) => {\n  const t = String(rawText || '').trim();\n  if (t === '[]' || t === '空' || t === '-' || t.toLowerCase() === 'null') return [];\n  if (!t) throw new Error(label + '：请输入层序节点值（力扣紧凑层序），空位写 null，如 5 3 8；空树写 []');\n  const raw = (t.startsWith('[') && t.endsWith(']')) ? t.slice(1, -1).trim() : t;\n  if (!raw) return [];\n  const toks = raw.split(/[\\s,，]+/).filter(Boolean);\n  const arr = toks.map(tok => {\n    if (tok === 'null' || tok === 'Null' || tok === 'NULL' || tok === 'n') return null;\n    if (!/^-?\\d+$/.test(tok)) throw new Error(label + '：无法识别的节点值 ' + tok + '（整数或 null）');\n    const v = Number(tok);\n    if (!Number.isSafeInteger(v) || v < -2147483648 || v > 2147483647) throw new Error(label + '：数值超出 int 范围');\n    return v;\n  });\n  if (arr.length > 80) throw new Error(label + '：层序数组过长（最多 80 个位置）');\n  if (arr.length && arr[0] === null) throw new Error(label + '：根位置不能是 null（空树请写 []）');\n  // 紧凑层序合法性：模拟队列，确保没有「悬空的孤儿 null」之外的非空孩子找不到父节点\n  const isNull = i => i >= arr.length || arr[i] === null;\n  let nonNull = 0;\n  const q = [{ d: 1 }];\n  let qi = 0, idx = 1;\n  while (qi < q.length && idx < arr.length) {\n    const u = q[qi++];\n    for (let k = 0; k < 2 && idx < arr.length; k++, idx++) {\n      if (!isNull(idx)) {\n        nonNull++;\n        if (u.d + 1 > 6) throw new Error(label + '：树深最多 6 层（根为第 1 层）');\n        q.push({ d: u.d + 1 });\n      }\n    }\n  }\n  if (idx < arr.length) {\n    for (let j = idx; j < arr.length; j++) {\n      if (!isNull(j)) throw new Error(label + '：位置 ' + j + ' 的值 ' + arr[j] + ' 的父节点是空位（孤儿节点），请用紧凑层序');\n    }\n  }\n  if (nonNull + 1 > 16) throw new Error(label + '：非空节点最多 16 个（当前 ' + (nonNull + 1) + '）');\n  return arr;\n};\n\n\nconst vals = parseTreeArr(text, '');\nif (!vals.length) throw new Error('530 至少需要 2 个节点（树非空且差需要一对）');\nconst tTmp = (() => { const nonNull = vals.filter(v => v !== null).length; return nonNull; })();\nif (tTmp < 2) throw new Error('530 至少需要 2 个非空节点');\nreturn { vals };");
+
+const COLORS = {
+  blue:   { badge: "#2563eb", border: "#3b82f6", bg: "#eff6ff", text: "#1d4ed8" },
+  green:  { badge: "#10b981", border: "#10b981", bg: "#ecfdf5", text: "#047857" },
+  orange: { badge: "#f97316", border: "#f97316", bg: "#fff7ed", text: "#c2410c" },
+  purple: { badge: "#8b5cf6", border: "#8b5cf6", bg: "#f5f3ff", text: "#6d28d9" },
+  rose:   { badge: "#e11d48", border: "#e11d48", bg: "#fff1f2", text: "#be123c" },
+  slate:  { badge: "#475569", border: "#64748b", bg: "#f8fafc", text: "#334155" }
+};
+const SPEEDS = [0.5, 1, 1.5, 2, 4];
+const STATE_CLASSES = ["st-answer", "st-active", "st-compare", "st-written", "st-dim", "st-placeholder", "st-warn"];
+
+let modeIdx = Math.max(0, DATA.modes.findIndex(m => m.key === (DATA.defaultMode || DATA.modes[0].key)));
+let caseIdx = 0;
+let customInput = null;
+let frames = [];
+let stepIdx = 0;
+let playing = false;
+let speedIdx = 1;
+let timer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+}
+function isDarkMode() {
+  return new URLSearchParams(location.search).get("theme") === "dark" || document.documentElement.classList.contains("dark");
+}
+function currentMode() { return DATA.modes[modeIdx]; }
+function currentCase() { return DATA.cases[caseIdx]; }
+
+function normalizeFrame(f) {
+  const out = Object.assign({}, f);
+  if (!out.rows) {
+    out.rows = [{
+      label: f.arrayLabel || "",
+      cells: f.array || [],
+      pointers: f.pointers || [],
+      boxes: f.boxes || []
+    }];
+  }
+  out.rows = out.rows.map(r => {
+    const ptrs = r.pointers || [];
+    const cells = (r.cells || []).map(c => {
+      if (c !== null && typeof c === "object") return c;
+      return { v: c, cls: "", ring: "" };
+    });
+    // 指针指向末尾下一格（如 end = s.size()）时补一个占位格承接指针标签
+    const maxP = ptrs.reduce((m, p) => Math.max(m, Number(p.idx) || 0), -1);
+    while (cells.length <= maxP) cells.push({ v: null, cls: "placeholder", ring: "" });
+    return {
+      label: r.label || "",
+      cells,
+      pointers: ptrs,
+      boxes: r.boxes || []
+    };
+  });
+  out.lines = f.lines || (typeof f.line === "number" && f.line > 0 ? [f.line] : []);
+  out.vars = f.vars ? (Array.isArray(f.vars) ? f.vars : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  out.caption = out.caption || "";
+  return out;
+}
+
+function loadFrames(keepIndex) {
+  stopTimer();
+  if (caseIdx === -1) {
+    const modeKey = currentMode().key;
+    try {
+      frames = GENERATE_FRAMES(customInput, modeKey).map(normalizeFrame);
+      if (!frames.length) throw new Error("empty frames");
+    } catch (e) {
+      frames = GENERATE_FRAMES(DATA.cases[0].input, modeKey).map(normalizeFrame);
+      caseIdx = 0; customInput = null;
+    }
+  } else {
+    frames = DATA.precomputed[currentMode().key][caseIdx].map(normalizeFrame);
+  }
+  stepIdx = keepIndex ? Math.min(stepIdx, frames.length - 1) : 0;
+  renderControls();
+  renderAll();
+  startTimer();
+}
+
+function renderControls() {
+  document.getElementById("demoTitle").textContent = DATA.title + " · 动画演示";
+  const modeRow = document.getElementById("modeRow");
+  modeRow.innerHTML = "";
+  if (DATA.modes.length > 1) {
+    modeRow.style.display = "flex";
+    if (DATA.modeLabel) {
+      const lab = document.createElement("span");
+      lab.className = "ctrl-label";
+      lab.textContent = DATA.modeLabel;
+      modeRow.appendChild(lab);
+    }
+    DATA.modes.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === modeIdx ? " active" : "");
+      b.textContent = m.label || m.key;
+      b.onclick = () => {
+        modeIdx = i;
+        if (caseIdx === -1) caseIdx = 0;
+        customInput = null;
+        loadFrames(false);
+      };
+      modeRow.appendChild(b);
+    });
+  } else {
+    modeRow.style.display = "none";
+  }
+
+  const caseRow = document.getElementById("caseRow");
+  caseRow.innerHTML = "";
+  const clab = document.createElement("span");
+  clab.className = "ctrl-label";
+  clab.textContent = DATA.inputLabel || "选数组：";
+  caseRow.appendChild(clab);
+  DATA.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (caseIdx === i ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { caseIdx = i; customInput = null; loadFrames(false); };
+    caseRow.appendChild(b);
+  });
+  if (PARSE_CUSTOM) {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "custom-input";
+    inp.placeholder = DATA.customPlaceholder || "自定义输入";
+    inp.value = customInput !== null ? (DATA.currentCustomText || "") : "";
+    inp.id = "customInputBox";
+    inp.onkeydown = (e) => { if (e.key === "Enter") loadCustom(inp.value); };
+    caseRow.appendChild(inp);
+    const lb = document.createElement("button");
+    lb.type = "button";
+    lb.className = "pill";
+    lb.textContent = "载入";
+    lb.onclick = () => loadCustom(inp.value);
+    caseRow.appendChild(lb);
+    const errSpan = document.createElement("span");
+    errSpan.id = "customErr";
+    errSpan.className = "custom-err";
+    errSpan.style.display = "none";
+    caseRow.appendChild(errSpan);
+  }
+}
+
+function loadCustom(text) {
+  const errEl = document.getElementById("customErr");
+  try {
+    const parsed = PARSE_CUSTOM(text);
+    if (parsed === null || parsed === undefined) throw new Error("输入为空");
+    // 先验证能生成步骤再切换
+    const test = GENERATE_FRAMES(parsed, currentMode().key);
+    if (!test || !test.length) throw new Error("没有可演示的步骤");
+    customInput = parsed;
+    DATA.currentCustomText = text;
+    caseIdx = -1;
+    const inp = document.getElementById("customInputBox");
+    if (inp) inp.value = text;
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    loadFrames(false);
+  } catch (e) {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = "自定义输入有误：" + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+function renderLegend(frame) {
+  const bar = document.getElementById("legendBar");
+  bar.innerHTML = "";
+  const legend = currentMode().legend || DATA.legend || [];
+  legend.forEach(item => {
+    const wrap = document.createElement("span");
+    wrap.className = "legend-item";
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    const col = COLORS[item.color || "blue"] || COLORS.blue;
+    if (item.type === "dashed") {
+      sw.style.background = "transparent";
+      sw.style.border = "2px dashed " + col.border;
+      sw.style.height = "13px";
+    } else if (item.type === "outline") {
+      sw.style.background = item.bg || "var(--cell-bg)";
+      sw.style.border = "2px solid " + col.border;
+    } else if (item.type === "badge") {
+      sw.style.background = col.badge;
+      sw.style.borderRadius = "3px";
+    } else {
+      sw.style.background = col.bg;
+      sw.style.border = "1.5px solid " + col.border;
+    }
+    const txt = document.createElement("span");
+    txt.textContent = item.text;
+    wrap.appendChild(sw);
+    wrap.appendChild(txt);
+    bar.appendChild(wrap);
+  });
+  if (frame.vars && frame.vars.length) {
+    const vg = document.createElement("div");
+    vg.className = "vars-group";
+    frame.vars.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "var-chip";
+      chip.innerHTML = "<b>" + escapeHtml(v.name) + "</b> = " + escapeHtml(v.value);
+      vg.appendChild(chip);
+    });
+    bar.appendChild(vg);
+  }
+}
+
+function renderGraph(g, box) {
+  const dark = isDarkMode();
+  const W = g.width || 680, H = g.height || 220;
+  const NS = "http://www.w3.org/2000/svg";
+  const scroll = document.createElement("div");
+  scroll.style.cssText = "width:100%;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.style.display = "block";
+  const avail = box.clientWidth || 680;
+  if (W <= avail - 4) { svg.style.width = "100%"; svg.style.height = "auto"; }
+  else { svg.style.width = W + "px"; svg.style.height = H + "px"; }
+
+  const strokeFor = {
+    slate: dark ? "#94a3b8" : "#64748b",
+    blue: dark ? "#60a5fa" : "#2563eb",
+    green: dark ? "#34d399" : "#10b981",
+    orange: dark ? "#fb923c" : "#f97316",
+    purple: dark ? "#a78bfa" : "#8b5cf6",
+    rose: dark ? "#fb7185" : "#e11d48"
+  };
+  const edgeColorKey = c => strokeFor[c] ? c : "slate";
+  const estTextW = (s, fontSize) => {
+    let w = 0;
+    String(s).split("").forEach(ch => { w += ch.charCodeAt(0) > 255 ? fontSize : fontSize * 0.58; });
+    return w;
+  };
+
+  const defs = document.createElementNS(NS, "defs");
+  Object.keys(strokeFor).forEach(k => {
+    const m = document.createElementNS(NS, "marker");
+    m.setAttribute("id", "gmk-" + k);
+    m.setAttribute("viewBox", "0 0 10 10");
+    m.setAttribute("refX", "8.5");
+    m.setAttribute("refY", "5");
+    m.setAttribute("markerWidth", "7");
+    m.setAttribute("markerHeight", "7");
+    m.setAttribute("orient", "auto-start-reverse");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", "M 0 1.2 L 9 5 L 0 8.8 z");
+    p.setAttribute("fill", strokeFor[k]);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+
+  const byId = {};
+  (g.nodes || []).forEach(n => { byId[n.id] = n; });
+  const halfSize = n => {
+    if (n.shape === "circle") { const r = n.r || 20; return { hw: r, hh: r }; }
+    return { hw: (n.w || 58) / 2, hh: (n.h || 44) / 2 };
+  };
+  const portPoint = (n, tx, ty, side) => {
+    const { hw, hh } = halfSize(n);
+    if (side === "top") return { x: n.x, y: n.y - hh };
+    if (side === "bottom") return { x: n.x, y: n.y + hh };
+    if (side === "left") return { x: n.x - hw, y: n.y };
+    if (side === "right") return { x: n.x + hw, y: n.y };
+    const dx = tx - n.x, dy = ty - n.y;
+    if (!dx && !dy) return { x: n.x, y: n.y - hh };
+    const t = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+    return { x: n.x + dx * t, y: n.y + dy * t };
+  };
+
+  (g.edges || []).forEach(e => {
+    const a = byId[e.from];
+    if (!a) return;
+    const colorKey = edgeColorKey(e.color);
+    const col = strokeFor[colorKey];
+    const path = document.createElementNS(NS, "path");
+    let d = "", midX = 0, midY = 0;
+    if (e.to === null || e.to === undefined) {
+      const p1 = portPoint(a, a.x + 50, a.y, e.fromPort || "right");
+      const x2 = p1.x + 32, y2 = p1.y;
+      d = "M " + p1.x + " " + p1.y + " L " + x2 + " " + y2;
+      midX = x2 + 22; midY = y2 - 12;
+    } else {
+      const b = byId[e.to];
+      if (!b) return;
+      if (e.from === e.to) {
+        const { hw, hh } = halfSize(a);
+        const x1 = a.x + hw, y1 = a.y + hh * 0.5;
+        const x2 = a.x + hw, y2 = a.y - hh * 0.5;
+        d = "M " + x1 + " " + y1 + " C " + (x1 + 38) + " " + (y1 + 16) + " " + (x2 + 38) + " " + (y2 - 16) + " " + x2 + " " + y2;
+        midX = a.x + hw + 30; midY = a.y;
+      } else if (e.via) {
+        const vias = Array.isArray(e.via) ? e.via : [e.via];
+        const first = vias[0], lastV = vias[vias.length - 1];
+        const p1 = portPoint(a, first.x, first.y, e.fromPort);
+        const p2 = portPoint(b, lastV.x, lastV.y, e.toPort);
+        const pts = [p1].concat(vias, [p2]);
+        d = "M " + pts.map(p => p.x + " " + p.y).join(" L ");
+        let bestLen = -1, bx = 0, by = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          if (l > bestLen) { bestLen = l; bx = (pts[i].x + pts[i + 1].x) / 2; by = (pts[i].y + pts[i + 1].y) / 2 - 12; }
+        }
+        midX = bx; midY = by;
+      } else if (e.curve) {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        const cx = (p1.x + p2.x) / 2 - (dy / len) * e.curve;
+        const cy = (p1.y + p2.y) / 2 + (dx / len) * e.curve;
+        d = "M " + p1.x + " " + p1.y + " Q " + cx + " " + cy + " " + p2.x + " " + p2.y;
+        midX = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+        midY = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+      } else {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        d = "M " + p1.x + " " + p1.y + " L " + p2.x + " " + p2.y;
+        midX = (p1.x + p2.x) / 2; midY = (p1.y + p2.y) / 2 - 8;
+      }
+    }
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", col);
+    path.setAttribute("stroke-width", e.width || 1.8);
+    if (e.dashed) path.setAttribute("stroke-dasharray", "5 4");
+    path.setAttribute("marker-end", "url(#gmk-" + colorKey + ")");
+    if (e.both && !(e.to === null || e.to === undefined)) path.setAttribute("marker-start", "url(#gmk-" + colorKey + ")");
+    svg.appendChild(path);
+
+    const lab = e.label !== undefined ? e.label : (e.to === null || e.to === undefined ? "nullptr" : "");
+    if (lab) {
+      const tw = estTextW(lab, 11) + 10;
+      const rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", midX - tw / 2); rect.setAttribute("y", midY - 9);
+      rect.setAttribute("width", tw); rect.setAttribute("height", 17);
+      rect.setAttribute("rx", 5);
+      rect.setAttribute("fill", dark ? "#131c31" : "#ffffff");
+      rect.setAttribute("opacity", "0.94");
+      svg.appendChild(rect);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", midX); t.setAttribute("y", midY + 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", "11");
+      t.setAttribute("fill", col);
+      t.textContent = lab;
+      svg.appendChild(t);
+    }
+  });
+
+  (g.nodes || []).forEach(n => {
+    const { hw, hh } = halfSize(n);
+    const cls = String(n.cls || "").trim().split(/\s+/)[0];
+    const palMap = {
+      "":          { fill: dark ? "#1e293b" : "#ffffff", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#e2e8f0" : "#0f172a" },
+      active:      { fill: dark ? "rgba(37,99,235,0.26)" : "#dbeafe", stroke: "#3b82f6", text: dark ? "#93c5fd" : "#1d4ed8" },
+      answer:      { fill: dark ? "rgba(16,185,129,0.22)" : "#d1fae5", stroke: "#10b981", text: dark ? "#6ee7b7" : "#047857" },
+      compare:     { fill: dark ? "rgba(249,115,22,0.24)" : "#ffedd5", stroke: "#f97316", text: dark ? "#fdba74" : "#c2410c" },
+      written:     { fill: dark ? "rgba(139,92,246,0.24)" : "#ede9fe", stroke: "#8b5cf6", text: dark ? "#c4b5fd" : "#6d28d9" },
+      warn:        { fill: dark ? "rgba(239,68,68,0.22)" : "#fee2e2", stroke: "#ef4444", text: dark ? "#fca5a5" : "#b91c1c" },
+      dim:         { fill: dark ? "#172033" : "#f1f5f9", stroke: dark ? "#334155" : "#e2e8f0", text: dark ? "#64748b" : "#94a3b8" },
+      placeholder: { fill: dark ? "rgba(30,41,59,0.35)" : "#f8fafc", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#94a3b8" : "#94a3b8" }
+    };
+    const pal = palMap[cls] || palMap[""];
+    const shapeEl = document.createElementNS(NS, n.shape === "circle" ? "circle" : "rect");
+    if (n.shape === "circle") {
+      const r = n.r || 20;
+      shapeEl.setAttribute("cx", n.x); shapeEl.setAttribute("cy", n.y); shapeEl.setAttribute("r", r);
+    } else {
+      shapeEl.setAttribute("x", n.x - hw); shapeEl.setAttribute("y", n.y - hh);
+      shapeEl.setAttribute("width", hw * 2); shapeEl.setAttribute("height", hh * 2);
+      shapeEl.setAttribute("rx", n.rx || 10);
+    }
+    shapeEl.setAttribute("fill", pal.fill);
+    shapeEl.setAttribute("stroke", pal.stroke);
+    shapeEl.setAttribute("stroke-width", cls && cls !== "dim" ? 2 : 1.5);
+    if (cls === "placeholder") shapeEl.setAttribute("stroke-dasharray", "4 3");
+    svg.appendChild(shapeEl);
+
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", n.x);
+    t.setAttribute("y", n.sub ? n.y - 2 : n.y + 6);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", n.fontSize || 16);
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", pal.text);
+    t.textContent = n.label !== undefined ? String(n.label) : "";
+    svg.appendChild(t);
+
+    if (n.sub !== undefined && n.sub !== "") {
+      const st = document.createElementNS(NS, "text");
+      st.setAttribute("x", n.x);
+      st.setAttribute("y", n.y + 14);
+      st.setAttribute("text-anchor", "middle");
+      st.setAttribute("font-size", "10.5");
+      st.setAttribute("fill", pal.text);
+      st.setAttribute("opacity", "0.85");
+      st.textContent = String(n.sub);
+      svg.appendChild(st);
+    }
+
+    let list = n.badges || (n.badge ? [{ text: n.badge, color: "blue" }] : []);
+    if (!Array.isArray(list)) list = [list];
+    list = list.map(b => typeof b === "string" ? { text: b, color: "blue" } : b);
+    ["top", "bottom"].forEach(pos => {
+      const items = list.filter(b => (b.pos || "top") === pos);
+      if (!items.length) return;
+      const gap = 4, ph = 19;
+      const widths = items.map(b => estTextW(b.text, 10.5) + 12);
+      const totalW = widths.reduce((s, w) => s + w, 0) + gap * (items.length - 1);
+      let cx = n.x - totalW / 2;
+      const baseY = pos === "top" ? (n.y - hh - ph - 9) : (n.y + hh + (n.sub ? 26 : 12));
+      items.forEach((b, i) => {
+        const colKey = strokeFor[b.color] ? b.color : "blue";
+        const bw = widths[i];
+        const gRect = document.createElementNS(NS, "rect");
+        gRect.setAttribute("x", cx); gRect.setAttribute("y", baseY);
+        gRect.setAttribute("width", bw); gRect.setAttribute("height", ph);
+        gRect.setAttribute("rx", 9.5);
+        gRect.setAttribute("fill", COLORS[colKey] ? COLORS[colKey].badge : "#2563eb");
+        svg.appendChild(gRect);
+        const gt = document.createElementNS(NS, "text");
+        gt.setAttribute("x", cx + bw / 2);
+        gt.setAttribute("y", baseY + 13.5);
+        gt.setAttribute("text-anchor", "middle");
+        gt.setAttribute("font-size", "10.5");
+        gt.setAttribute("font-weight", "600");
+        gt.setAttribute("fill", "#ffffff");
+        gt.textContent = b.text;
+        svg.appendChild(gt);
+        if (pos === "top") {
+          const tick = document.createElementNS(NS, "line");
+          tick.setAttribute("x1", n.x); tick.setAttribute("y1", baseY + ph);
+          tick.setAttribute("x2", n.x); tick.setAttribute("y2", n.y - hh);
+          tick.setAttribute("stroke", strokeFor[colKey]);
+          tick.setAttribute("stroke-width", "1.3");
+          tick.setAttribute("stroke-dasharray", "2 2");
+          svg.appendChild(tick);
+        }
+        cx += bw + gap;
+      });
+    });
+  });
+
+  scroll.appendChild(svg);
+  box.appendChild(scroll);
+  const focus = (g.nodes || []).filter(n => /active|compare|warn/.test(n.cls || ""));
+  if (focus.length && W > avail) {
+    const fx = focus.reduce((s, n) => s + n.x, 0) / focus.length;
+    scroll.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
+  }
+}
+
+function renderStage(frame) {
+  const box = document.getElementById("stageBox");
+  box.innerHTML = "";
+  if (frame.graph) renderGraph(frame.graph, box);
+  frame.rows.forEach(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "row-wrap";
+    if (r.label) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      lab.textContent = r.label;
+      wrap.appendChild(lab);
+    } else if (frame.rows.some(x => x.label)) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      wrap.appendChild(lab);
+    }
+    if (!r.cells.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "color:var(--muted);font-size:13px;padding:12px 4px;";
+      empty.textContent = "空数组（没有元素）";
+      wrap.appendChild(empty);
+      box.appendChild(wrap);
+      return;
+    }
+    const scroller = document.createElement("div");
+    scroller.className = "grid-scroll";
+    const grid = document.createElement("div");
+    grid.className = "cells-grid";
+    const n = r.cells.length;
+    const availW = Math.max(240, (box.clientWidth || 640) - (r.label ? 88 : 40));
+    let gap = n <= 7 ? 12 : (n <= 11 ? 8 : 5);
+    let cellW = n <= 7 ? 58 : Math.min(58, Math.floor((availW - (n - 1) * gap) / n));
+    cellW = Math.max(28, cellW);
+    const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
+    const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    if (frame.graph) grid.style.margin = "0";
+    grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
+    grid.style.setProperty("--cell-gap", gap + "px");
+    grid.style.setProperty("--cell-h", cellH + "px");
+    grid.style.setProperty("--cell-font", fontPx + "px");
+    grid.style.setProperty("--ptr-font", cellW >= 44 ? "11px" : "10px");
+
+    r.boxes.forEach(bx => {
+      const d = document.createElement("div");
+      d.className = "box-overlay";
+      d.style.gridColumn = `${bx.from + 1} / ${bx.to + 2}`;
+      const col = COLORS[bx.color || "green"] || COLORS.green;
+      const isDashed = bx.style !== "solid";
+      d.style.border = `2px ${isDashed ? "dashed" : "solid"} ${col.border}`;
+      if (bx.label) {
+        const lb = document.createElement("span");
+        lb.className = "box-label";
+        lb.style.color = col.text;
+        lb.textContent = bx.label;
+        d.appendChild(lb);
+      }
+      grid.appendChild(d);
+    });
+
+    r.cells.forEach((c, idx) => {
+      const cell = document.createElement("div");
+      const clsList = (c.cls || "").split(/\s+/).filter(Boolean).map(x => "st-" + x.replace(/^st-/, ""));
+      cell.className = "cell " + clsList.filter(x => STATE_CLASSES.includes(x)).join(" ");
+      cell.style.gridColumn = String(idx + 1);
+      const val = c.text !== undefined ? c.text : c.v;
+      if (val === " " || val === "") {
+        cell.innerHTML = '<span class="space-mark">␣</span>';
+        cell.title = "空格字符（' '）";
+      } else {
+        const textStr = val === null || val === undefined ? "·" : String(val);
+        cell.textContent = textStr;
+        if (textStr !== "·") {
+          let estW = 0;
+          for (const ch of textStr) estW += ch.charCodeAt(0) > 255 ? fontPx : fontPx * 0.64;
+          if (estW > cellW - 10) {
+            const fit = Math.max(10, Math.floor(fontPx * (cellW - 10) / estW));
+            cell.style.fontSize = fit + "px";
+          }
+          cell.style.whiteSpace = "nowrap";
+          cell.title = textStr;
+        }
+      }
+      if (c.ring) {
+        const ring = document.createElement("div");
+        ring.className = "cell-ring";
+        const [rColor, rStyle] = String(c.ring).split("-");
+        const col = COLORS[rColor || "green"] || COLORS.green;
+        ring.style.borderColor = col.border;
+        if (rStyle === "solid") ring.style.borderStyle = "solid";
+        ring.title = c.ringTitle || "";
+        cell.appendChild(ring);
+      }
+      grid.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "cell-idx";
+      idxEl.style.gridColumn = String(idx + 1);
+      idxEl.textContent = c.hideIndex ? "" : String(idx);
+      grid.appendChild(idxEl);
+    });
+
+    // 上下指针标签：同一格多个指针自动并排显示
+    [ "top", "bottom" ].forEach(pos => {
+      const byCol = new Map();
+      r.pointers.filter(p => (p.pos || "top") === pos).forEach(p => {
+        if (p.idx < 0 || p.idx >= n) return;
+        if (!byCol.has(p.idx)) byCol.set(p.idx, []);
+        byCol.get(p.idx).push(p);
+      });
+      byCol.forEach((list, colIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "ptr-slot " + pos;
+        slot.style.gridColumn = String(colIdx + 1);
+        list.forEach(p => {
+          const col = COLORS[p.color || "blue"] || COLORS.blue;
+          const b = document.createElement("div");
+          b.className = "ptr-badge " + pos;
+          b.style.background = col.badge;
+          b.style.borderTopColor = col.badge;
+          b.style.borderBottomColor = col.badge;
+          b.style.color = "#fff";
+          b.textContent = p.label;
+          slot.appendChild(b);
+        });
+        grid.appendChild(slot);
+      });
+    });
+
+    scroller.appendChild(grid);
+    wrap.appendChild(scroller);
+    box.appendChild(wrap);
+
+    // 超出可视宽度的长数组：自动横向滚动跟随当前指针与中点格
+    if (grid.scrollWidth > scroller.clientWidth + 2) {
+      const focusIdxs = r.pointers
+        .map(p => Math.min(n - 1, Math.max(0, p.idx)))
+        .filter(i => Number.isFinite(i));
+      r.cells.forEach((c, idx) => {
+        const cls = String(c.cls || "").split(/\s+/);
+        if (cls.includes("compare")) focusIdxs.push(idx);
+      });
+      if (focusIdxs.length) {
+        const lo = Math.min(...focusIdxs);
+        const hi = Math.max(...focusIdxs);
+        const colLeft = i => i * (cellW + gap);
+        const spanLeft = colLeft(lo);
+        const spanRight = colLeft(hi) + cellW;
+        const viewW = scroller.clientWidth;
+        const pad = 36;
+        let target = (colLeft(focusIdxs[0])) - pad;
+        if (spanRight - spanLeft + pad * 2 > viewW) {
+          target = (spanLeft + spanRight) / 2 - viewW / 2;
+        } else if (spanRight + pad > scroller.scrollLeft + viewW) {
+          target = spanRight + pad - viewW;
+        }
+        const maxScroll = grid.scrollWidth - viewW;
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+      }
+    }
+  });
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = fmtInline(frame.caption || "");
+  box.appendChild(cap);
+}
+
+function renderDetail(frame) {
+  const mode = currentMode();
+  const code = (mode.code || DATA.code || "").replace(/\r/g, "").trimEnd();
+  const lines = code.split("\n");
+  const panel = document.getElementById("codePanel");
+  panel.innerHTML = "";
+  let activeEl = null;
+  lines.forEach((ln, i) => {
+    const d = document.createElement("div");
+    const isHl = frame.lines.includes(i + 1);
+    d.className = "code-line" + (isHl ? " hl" : "");
+    d.innerHTML = `<span class="ln">${i + 1}</span><span>${escapeHtml(ln) || " "}</span>`;
+    panel.appendChild(d);
+    if (isHl && !activeEl) activeEl = d;
+  });
+  if (activeEl) {
+    const lineTop = activeEl.offsetTop;
+    const lineBottom = lineTop + activeEl.offsetHeight;
+    if (lineTop < panel.scrollTop + 8 || lineBottom > panel.scrollTop + panel.clientHeight - 8) {
+      panel.scrollTop = Math.max(0, lineTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2);
+    }
+  }
+  const exp = document.getElementById("explainPanel");
+  const tone = frame.tone || "info";
+  exp.className = "explain-panel" + (tone === "success" ? " tone-success" : tone === "warn" ? " tone-warn" : "");
+  exp.innerHTML = `<div class="explain-title">${escapeHtml(frame.title || "")}</div><div class="explain-text">${fmtInline(frame.text || "")}</div>`;
+}
+
+function renderAll() {
+  if (!frames.length) return;
+  const f = frames[stepIdx];
+  renderLegend(f);
+  renderStage(f);
+  renderDetail(f);
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${frames.length}`;
+  document.getElementById("btnPlay").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+}
+
+function stopTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+function startTimer() {
+  stopTimer();
+  if (!playing) { renderAll(); return; }
+  if (stepIdx >= frames.length - 1) { playing = false; renderAll(); return; }
+  renderAll();
+  timer = setTimeout(() => {
+    stepIdx = Math.min(stepIdx + 1, frames.length - 1);
+    if (stepIdx >= frames.length - 1) { playing = false; stopTimer(); renderAll(); return; }
+    startTimer();
+  }, Math.round(1100 / SPEEDS[speedIdx]));
+}
+function setPlaying(p) {
+  playing = p;
+  if (playing && stepIdx >= frames.length - 1) stepIdx = 0;
+  startTimer();
+}
+
+document.getElementById("btnReset").onclick = () => { playing = false; stepIdx = 0; startTimer(); };
+document.getElementById("btnPrev").onclick = () => { playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); };
+document.getElementById("btnNext").onclick = () => { playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); };
+document.getElementById("btnPlay").onclick = () => setPlaying(!playing);
+document.getElementById("btnSpeed").onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  document.getElementById("btnSpeed").textContent = "速度: " + SPEEDS[speedIdx] + "x";
+  if (playing) startTimer();
+};
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "algo-demo-theme") {
+    document.documentElement.classList.toggle("dark", !!e.data.dark);
+    if (frames[stepIdx] && frames[stepIdx].graph) renderStage(frames[stepIdx]);
+    reportHeight();
+  }
+});
+function reportHeight() {
+  try { parent.postMessage({ type: "algo-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch (_) {}
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+}
+
+if (window.parent !== window) {
+  // 嵌入网页时由父页面设置高度；默认透明背景，背景色用卡片色
+} else {
+  document.body.classList.add("standalone");
+  document.getElementById("demoOpenLink").style.display = "none";
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+}
+
+loadFrames(false);
+</script>
+</body>
+</html>
