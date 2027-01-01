@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两个设备怎么找到彼此（ICE / STUN / TURN） · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  svg { width: 100%; height: auto; display: block; }
+  .box-fill { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+  .txt { fill: var(--text); font-family: system-ui, "Microsoft YaHei", sans-serif; font-weight: 700; }
+  .txt-sub { fill: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 3; stroke-dasharray: 6 6; }
+  .edge.active-ok { stroke: var(--ok); stroke-dasharray: none; stroke-width: 4; }
+  .edge.active-turn { stroke: var(--violet); stroke-dasharray: none; stroke-width: 4; }
+  .edge.active-fail { stroke: var(--bad); stroke-dasharray: 5 5; stroke-width: 3; }
+  .edge.stun { stroke: var(--accent); stroke-dasharray: 4 4; stroke-width: 2.5; }
+  .pulse-dot { transition: opacity .2s; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 640px) { .summary-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .card .k { font-size: 11px; color: var(--muted); }
+  .card .v { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">两台电脑都在路由器后面，视频通话怎么找到彼此？</h1>
+        <p class="sub">切换 3 种网络场景，看 ICE 按什么顺序选路、STUN 和 TURN 各自在帮什么忙。</p>
+      </div>
+      <span class="badge">建连选路 · 动态路径</span>
+    </div>
+
+    <div class="tabs">
+      <button data-scene="lan" class="active">场景 1：同一 Wi-Fi（局域网直连）</button>
+      <button data-scene="nat">场景 2：各自在家（STUN 帮打洞成功）</button>
+      <button data-scene="turn">场景 3：公司防火墙/对称 NAT（走 TURN 中继）</button>
+    </div>
+
+    <div class="stage">
+      <svg id="svg" viewBox="0 0 760 270" aria-label="ICE 建连路径动态图">
+        <!-- Paths -->
+        <path id="p-lan" class="edge" d="M 140 190 Q 380 250 620 190" />
+        <path id="p-stun-a" class="edge" d="M 140 165 Q 250 55 380 62" />
+        <path id="p-stun-b" class="edge" d="M 620 165 Q 510 55 380 62" />
+        <path id="p-turn-a" class="edge" d="M 140 185 L 380 135" />
+        <path id="p-turn-b" class="edge" d="M 380 135 L 620 185" />
+        <path id="p-direct" class="edge" d="M 140 185 L 620 185" />
+
+        <!-- STUN server -->
+        <rect x="305" y="20" width="150" height="50" rx="12" class="box-fill" />
+        <text x="380" y="42" text-anchor="middle" font-size="13" class="txt">STUN 服务器</text>
+        <text x="380" y="59" text-anchor="middle" font-size="10.5" class="txt-sub">只回答“你公网 IP 是啥”</text>
+
+        <!-- TURN server -->
+        <rect x="305" y="108" width="150" height="52" rx="12" class="box-fill" />
+        <text x="380" y="131" text-anchor="middle" font-size="13" class="txt">TURN 中继服务器</text>
+        <text x="380" y="148" text-anchor="middle" font-size="10.5" class="txt-sub">帮你转发所有音视频包</text>
+
+        <!-- Client A -->
+        <rect x="30" y="150" width="130" height="72" rx="14" class="box-fill" />
+        <text x="95" y="180" text-anchor="middle" font-size="14" class="txt">手机 A</text>
+        <text x="95" y="200" text-anchor="middle" font-size="10.5" class="txt-sub" id="ipA">192.168.1.10</text>
+
+        <!-- Client B -->
+        <rect x="600" y="150" width="130" height="72" rx="14" class="box-fill" />
+        <text x="665" y="180" text-anchor="middle" font-size="14" class="txt">电脑 B</text>
+        <text x="665" y="200" text-anchor="middle" font-size="10.5" class="txt-sub" id="ipB">192.168.1.25</text>
+
+        <!-- Moving packet -->
+        <circle id="pkt1" r="8" fill="#059669" class="pulse-dot" />
+        <circle id="pkt2" r="8" fill="#059669" class="pulse-dot" />
+        <text id="midLabel" x="380" y="236" text-anchor="middle" font-size="12" class="txt"></text>
+      </svg>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card"><div class="k">最终选中的候选路径</div><div class="v" id="candType"></div></div>
+      <div class="card"><div class="k">音视频流量经过服务器吗？</div><div class="v" id="serverLoad"></div></div>
+      <div class="card"><div class="k">延迟与费用代价</div><div class="v" id="costInfo"></div></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：STUN 和 TURN 都在公网上，为什么公司要给 TURN 花大钱买带宽？</summary>
+      <p><strong>STUN 只在建连那一刻回一句小消息</strong>（“你在公网看起来像 1.2.3.4:56789”），后面的音视频包根本不经过 STUN！<strong>TURN 则是真中转站</strong>：打洞失败时，所有高清视频包都要从 A → TURN → B 走一遍，服务器流量和带宽成本非常高。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const SCENES = {
+  lan: {
+    cand: "host 候选（局域网直连）",
+    load: "不经过！纯本地路由器直通",
+    cost: "延迟最低、零服务器流量费",
+    label: "同一 Wi-Fi 下直接通信，最快最省钱",
+    ipA: "192.168.1.10", ipB: "192.168.1.25",
+    color: "#059669",
+    active: ["p-lan"],
+    stun: [],
+    fail: [],
+    pathId: "p-lan"
+  },
+  nat: {
+    cand: "srflx 候选（STUN 打洞直连）",
+    load: "仅建连问一下 STUN；音视频不经过服务器",
+    cost: "延迟低、服务器流量几乎为 0",
+    label: "先问 STUN 拿到公网地址 → 双方直接打洞发包",
+    ipA: "家网 NAT A", ipB: "家网 NAT B",
+    color: "#059669",
+    active: ["p-direct"],
+    stun: ["p-stun-a", "p-stun-b"],
+    fail: [],
+    pathId: "p-direct"
+  },
+  turn: {
+    cand: "relay 候选（TURN 中继兜底）",
+    load: "全部音视频都经 TURN 转发！",
+    cost: "延迟多绕一跳 + 高昂服务器带宽费",
+    label: "直连打洞被防火墙拦住 × → 切换到 TURN 中继保底通畅",
+    ipA: "公司对称 NAT", ipB: "外网 NAT B",
+    color: "#7c3aed",
+    active: ["p-turn-a", "p-turn-b"],
+    stun: [],
+    fail: ["p-direct"],
+    pathId: "turn-combo"
+  }
+};
+
+let scene = "lan";
+let t = 0;
+
+function setScene(key) {
+  scene = key;
+  const s = SCENES[key];
+  document.querySelectorAll("[data-scene]").forEach((b) => b.classList.toggle("active", b.dataset.scene === key));
+  document.getElementById("candType").textContent = s.cand;
+  document.getElementById("serverLoad").textContent = s.load;
+  document.getElementById("costInfo").textContent = s.cost;
+  document.getElementById("midLabel").textContent = s.label;
+  document.getElementById("ipA").textContent = s.ipA;
+  document.getElementById("ipB").textContent = s.ipB;
+
+  ["p-lan", "p-stun-a", "p-stun-b", "p-turn-a", "p-turn-b", "p-direct"].forEach((id) => {
+    const el = document.getElementById(id);
+    el.className.baseVal = "edge";
+  });
+  s.active.forEach((id) => {
+    document.getElementById(id).className.baseVal = key === "turn" ? "edge active-turn" : "edge active-ok";
+  });
+  s.stun.forEach((id) => {
+    document.getElementById(id).className.baseVal = "edge stun";
+  });
+  s.fail.forEach((id) => {
+    document.getElementById(id).className.baseVal = "edge active-fail";
+  });
+  document.getElementById("pkt1").setAttribute("fill", s.color);
+  document.getElementById("pkt2").setAttribute("fill", s.color);
+  reportHeight();
+}
+
+function posOnScene(u) {
+  if (scene === "lan") {
+    const p = document.getElementById("p-lan");
+    return p.getPointAtLength(u * p.getTotalLength());
+  }
+  if (scene === "nat") {
+    const p = document.getElementById("p-direct");
+    return p.getPointAtLength(u * p.getTotalLength());
+  }
+  if (u < 0.5) {
+    const p = document.getElementById("p-turn-a");
+    return p.getPointAtLength((u * 2) * p.getTotalLength());
+  }
+  const p = document.getElementById("p-turn-b");
+  return p.getPointAtLength(((u - 0.5) * 2) * p.getTotalLength());
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  t = (t + dt * 0.42) % 1;
+  const p1 = posOnScene(t);
+  const p2 = posOnScene((t + 0.5) % 1);
+  const c1 = document.getElementById("pkt1");
+  const c2 = document.getElementById("pkt2");
+  c1.setAttribute("cx", p1.x);
+  c1.setAttribute("cy", p1.y);
+  c2.setAttribute("cx", p2.x);
+  c2.setAttribute("cy", p2.y);
+  requestAnimationFrame(loop);
+}
+
+document.querySelectorAll("[data-scene]").forEach((b) => {
+  b.onclick = () => setScene(b.dataset.scene);
+});
+
+function reportHeight() {
+  try { parent.postMessage({ type: "rtc-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "rtc-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+setScene("lan");
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

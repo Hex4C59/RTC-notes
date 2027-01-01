@@ -23,22 +23,38 @@ export const DocPage: React.FC<{
     fetchDoc(path).then(setDoc).catch((e) => setErr(e.message));
   }, [path]);
 
-  const rendered = useMemo(() => (doc ? renderMarkdown(doc.content, doc.path, doc.demo_id) : null), [doc]);
+  const rendered = useMemo(
+    () => (doc ? renderMarkdown(doc.content, doc.path, doc.demo_id, doc.rtc_demo_id) : null),
+    [doc]
+  );
 
-  // 嵌入的动画 iframe 自动调整高度（随示例/自定义输入变化）并同步明暗主题
+  // 嵌入的动画 iframe（算法动画 / RTC 动态图）自动调整高度并同步明暗主题
   useEffect(() => {
     if (!rendered) return;
-    const frames = Array.from(document.querySelectorAll<HTMLIFrameElement>(".algo-demo-frame"));
+    const frames = Array.from(
+      document.querySelectorAll<HTMLIFrameElement>(".algo-demo-frame, .rtc-demo-frame")
+    );
     if (!frames.length) return;
     const sendTheme = (f: HTMLIFrameElement) => {
       const dark = document.documentElement.classList.contains("dark");
-      try { f.contentWindow?.postMessage({ type: "algo-demo-theme", dark }, "*"); } catch { /* ignore */ }
+      const msgType = f.classList.contains("rtc-demo-frame") ? "rtc-demo-theme" : "algo-demo-theme";
+      try {
+        f.contentWindow?.postMessage({ type: msgType, dark }, "*");
+      } catch {
+        /* ignore */
+      }
     };
     const onMsg = (ev: MessageEvent) => {
-      if (!ev.data || ev.data.type !== "algo-demo-height" || typeof ev.data.height !== "number") return;
+      if (
+        !ev.data ||
+        (ev.data.type !== "algo-demo-height" && ev.data.type !== "rtc-demo-height") ||
+        typeof ev.data.height !== "number"
+      ) {
+        return;
+      }
       const target = frames.find((f) => f.contentWindow === ev.source);
       if (target) {
-        target.style.height = `${Math.max(460, Math.ceil(ev.data.height) + 4)}px`;
+        target.style.height = `${Math.max(400, Math.ceil(ev.data.height) + 6)}px`;
       }
     };
     window.addEventListener("message", onMsg);

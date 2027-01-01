@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 folders = [
     "01-基础", "02-会话与连接", "03-媒体传输", "04-编解码与媒体",
     "05-网络质量", "06-服务端", "07-客户端", "08-测试与排障",

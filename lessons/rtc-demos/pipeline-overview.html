@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一条声音/画面的全程流水线 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; transition: all .15s; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.active { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px; overflow-x: auto; }
+  .pipeline { display: grid; grid-template-columns: repeat(6, minmax(112px, 1fr)); gap: 8px; align-items: center; position: relative; min-width: 720px; }
+  .node { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; transition: all .18s; position: relative; z-index: 2; }
+  .node:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .node.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .node.broken { border-color: var(--bad); background: var(--bad-soft); }
+  .node .step { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .node .name { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .node .mini { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .node .ms { display: inline-block; margin-top: 6px; font-size: 11px; font-family: ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 6px; background: var(--stage); color: var(--text); }
+  .track { position: relative; height: 42px; margin-top: 10px; min-width: 720px; border-radius: 10px; background: var(--card); border: 1px dashed var(--line); overflow: hidden; }
+  .track-line { position: absolute; left: 5%; right: 5%; top: 50%; height: 2px; background: var(--line); transform: translateY(-50%); }
+  .pkt { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; display: flex; align-items: center; justify-content: center; color: #fff; background: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.16); transition: background .2s; }
+  .pkt.ok { background: var(--ok); }
+  .pkt.warn { background: var(--warn); }
+  .pkt.bad { background: var(--bad); opacity: .88; }
+  .info-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-top: 12px; }
+  @media (max-width: 680px) { .info-grid { grid-template-columns: 1fr; } }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--card); }
+  .box h3 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; }
+  .box p { margin: 4px 0; font-size: 12.5px; }
+  .kv { color: var(--muted); font-size: 12px; }
+  .symptom { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+  .foot { margin-top: 10px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">一条声音从麦克风到对方耳朵，要过哪 6 关？</h1>
+        <p class="sub">点击下面任意一个节点，或者“拆掉它”，看数据包在流水线上会发生什么变化。</p>
+      </div>
+      <span class="badge">总挂钩地图 · 教学假设耗时</span>
+    </div>
+
+    <div class="controls">
+      <button id="toggleRun" class="primary">暂停流动</button>
+      <button id="toggleBreak">模拟故障：拆掉当前选中节点</button>
+      <button id="resetBtn">全部恢复正常</button>
+      <span class="kv" id="budgetLabel">当前端到端总延迟（教学假设）：108 ms</span>
+    </div>
+
+    <div class="stage">
+      <div class="pipeline" id="pipeline"></div>
+      <div class="track" id="track">
+        <div class="track-line"></div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="box">
+        <h3><span id="detailTitle"></span><span class="badge" id="detailMs"></span></h3>
+        <p><strong>它干嘛的：</strong><span id="detailRole"></span></p>
+        <p><strong>常见名词：</strong><span id="detailTerms" class="kv"></span></p>
+        <div class="symptom" id="detailSymptom"></div>
+      </div>
+      <div class="box">
+        <h3><span>现在流水线上正在发生什么</span></h3>
+        <p id="statusDesc"></p>
+        <p class="kv" style="margin-top:8px">把每一个新学到的 RTC 概念都往这 6 关上挂：只要知道“它站哪一关、没了它会出什么怪事”，名字忘了也能把原理推出来。</p>
+      </div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：对方说话声音“慢半拍”但很清晰，最可能在哪两关等待最久？</summary>
+      <p>最常见的是 <strong>第 3 关（发送排队）</strong> 和 <strong>第 5 关（接收缓冲）</strong>，外加第 4 关网络传输本身的耗时。如果声音很清晰、没断续，说明第 2 关编码和第 6 关播放没掉链子，只是包在队列或缓冲池里排了太久。</p>
+    </details>
+
+    <div class="foot">
+      <span>图中毫秒数为教学假设，用于建立数量级直觉，不是某产品的固定默认值。</span>
+      <span id="brokenHint">状态：全部正常运行</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    id: 0, step: "第 1 关", name: "采集与预处理", mini: "麦克风 / 摄像头", ms: 12,
+    role: "把空气里的声音或镜头里的光，按固定节奏切成原始数字小块（例如每 20 毫秒一块声音），顺手去掉回声和环境底噪。",
+    terms: "PCM 采样、帧、AEC（回声消除）、NS（降噪）",
+    symptom: "拆掉或出故障：对方听不到你说话、听到自己的回声，或者画面黑屏/倒置。",
+    breakMode: "drop"
+  },
+  {
+    id: 1, step: "第 2 关", name: "编码与打包", mini: "压小 + 贴序号", ms: 16,
+    role: "原始音视频太大，先压成小包裹；再装进 RTP 信封，贴上序号（谁先谁后）和时间戳（什么时候该播）。",
+    terms: "Opus / H.264、RTP 序号、时间戳、关键帧",
+    symptom: "拆掉或出故障：带宽瞬间爆掉，或者对面收到数据却拼不出完整画面、花屏。",
+    breakMode: "stall"
+  },
+  {
+    id: 2, step: "第 3 关", name: "发送排队与控速", mini: "Pacing 匀速发出", ms: 10,
+    role: "不是编出来就一股脑全甩出去，而是先在队列里按网络能承受的速度匀速发包，免得瞬间把家用路由器堵死。",
+    terms: "发送队列、Pacing（节奏控制）、BWE（带宽估计）",
+    symptom: "拆掉或出故障：平均码率没超标，但一到大帧就瞬间拥堵、延迟飙升甚至连续丢包。",
+    breakMode: "slow"
+  },
+  {
+    id: 3, step: "第 4 关", name: "网络传输", mini: "路由器 / 公网", ms: 30,
+    role: "包裹穿过 Wi-Fi、家用路由器、运营商和公网。路上可能丢包、乱序，或者一会儿快一会儿慢（抖动）。",
+    terms: "UDP、NAT、ICE / STUN / TURN、丢包与抖动",
+    symptom: "拆掉或出故障：建连失败（连不上），或部分包永远到不了对面、声音一截一截断。",
+    breakMode: "loss"
+  },
+  {
+    id: 4, step: "第 5 关", name: "接收缓冲与恢复", mini: "抖动缓冲池", ms: 28,
+    role: "把忽快忽慢到达的包先按序号排好队、等一等迟到的包；真丢了就看能不能重传（NACK）、用冗余（FEC）救回或先补一段（PLC）。",
+    terms: "Jitter Buffer（抖动缓冲）、NACK、FEC、PLC、播放截止时间",
+    symptom: "拆掉或出故障：稍微有一点点网络抖动就卡顿、破音、跳字，或者一直干等把延迟拖爆。",
+    breakMode: "jitter"
+  },
+  {
+    id: 5, step: "第 6 关", name: "解码与播放", mini: "扬声器 / 屏幕", ms: 12,
+    role: "到点了就把小块还原成声音或画面送到扬声器/屏幕。赶不上播放截止时间的包就算后来到了也作废，不能倒回去播。",
+    terms: "解码器、音画同步、渲染队列、播放主时钟",
+    symptom: "拆掉或出故障：网络统计有包进来，但还是黑屏、没声音，或嘴型和声音越走越歪。",
+    breakMode: "freeze"
+  }
+];
+
+let selected = 0;
+let brokenId = -1;
+let running = true;
+let seq = 1;
+let packets = [];
+let lastTime = performance.now();
+let spawnTimer = 0;
+
+const pipelineEl = document.getElementById("pipeline");
+const trackEl = document.getElementById("track");
+
+function renderNodes() {
+  pipelineEl.innerHTML = "";
+  STAGES.forEach((s) => {
+    const div = document.createElement("div");
+    div.className = "node" + (s.id === selected ? " selected" : "") + (s.id === brokenId ? " broken" : "");
+    div.innerHTML = `
+      <div class="step">${s.step}</div>
+      <div class="name">${s.name}</div>
+      <div class="mini">${s.mini}</div>
+      <span class="ms">${s.id === brokenId ? "故障" : s.ms + " ms"}</span>
+    `;
+    div.onclick = () => { selected = s.id; updateUI(); };
+    pipelineEl.appendChild(div);
+  });
+}
+
+function updateUI() {
+  renderNodes();
+  const s = STAGES[selected];
+  document.getElementById("detailTitle").textContent = `${s.step} · ${s.name}`;
+  document.getElementById("detailMs").textContent = brokenId === s.id ? "已模拟故障" : `假设耗时 ${s.ms} ms`;
+  document.getElementById("detailRole").textContent = s.role;
+  document.getElementById("detailTerms").textContent = s.terms;
+  document.getElementById("detailSymptom").textContent = s.symptom;
+
+  const breakBtn = document.getElementById("toggleBreak");
+  if (brokenId === selected) {
+    breakBtn.textContent = "恢复当前节点";
+    breakBtn.classList.add("active");
+  } else {
+    breakBtn.textContent = "模拟故障：拆掉当前选中节点";
+    breakBtn.classList.remove("active");
+  }
+
+  let total = STAGES.reduce((a, b) => a + b.ms, 0);
+  if (brokenId === 2) total += 45;
+  if (brokenId === 4) total -= 20;
+  document.getElementById("budgetLabel").textContent =
+    brokenId === -1
+      ? `当前端到端总延迟（教学假设）：${total} ms`
+      : brokenId === 2
+      ? `排队爆仓延迟（教学假设）：~${total} ms ↑`
+      : brokenId === 4
+      ? `无缓冲等待（教学假设）：~${total} ms，但极易卡顿断音`
+      : `当前端到端（教学假设）：第 ${brokenId + 1} 关发生故障`;
+
+  document.getElementById("brokenHint").textContent =
+    brokenId === -1 ? "状态：全部正常运行" : `状态：正在模拟「${STAGES[brokenId].name}」故障`;
+
+  const descMap = {
+    "-1": "数据包（#1、#2…）按顺序匀速穿过 6 关，绿色表示安全抵达并准时播出。试着点“模拟故障”看看每关挂掉后的真实表现。",
+    "0": "源头没有声音/画面输入，后续 5 关全在空转。这正是“查了一堆网络指标却没发现根本没采到数据”的常见坑。",
+    "1": "包体没有正确编码或贴上序号，走到第 2 关就卡住变红，对面就算链路通畅也还原不出画面/声音。",
+    "2": "发送端不控速，包裹扎堆挤在第 3 关排队（橙色），到达时间被严重拖长，延迟立刻飙升。",
+    "3": "公网丢包严重，大约一半包裹在半路消失（变红掉落），对面听起来断断续续。",
+    "4": "接收端没有抖动缓冲，稍微晚到一点的包直接被判定“迟到作废”（变红），声音不停跳字。",
+    "5": "包其实已经全部收到了！但第 6 关解码/播放卡死，堆积在终点前播不出来——典型的“有数据却黑屏/无声”。"
+  };
+  document.getElementById("statusDesc").textContent = descMap[String(brokenId)];
+  reportHeight();
+}
+
+function spawnPacket() {
+  const el = document.createElement("div");
+  el.className = "pkt";
+  const id = seq++;
+  el.textContent = String(id % 100);
+  trackEl.appendChild(el);
+  packets.push({ el, x: 0.05, speed: 0.145, state: "normal", dead: false, life: 0, id, jitterPhase: Math.random() * 6 });
+}
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (running) {
+    spawnTimer += dt;
+    if (spawnTimer > 0.72) {
+      spawnTimer = 0;
+      spawnPacket();
+    }
+    const stagesX = [0.10, 0.26, 0.42, 0.58, 0.74, 0.90];
+    for (let i = packets.length - 1; i >= 0; i--) {
+      const p = packets[i];
+      if (p.dead) {
+        p.life += dt;
+        p.el.style.opacity = String(Math.max(0, 1 - p.life * 2.2));
+        if (p.life > 0.48) { p.el.remove(); packets.splice(i, 1); }
+        continue;
+      }
+
+      let curSpeed = p.speed;
+      if (brokenId === 0 && p.x > stagesX[0] - 0.01) {
+        p.el.className = "pkt bad"; p.dead = true; continue;
+      }
+      if (brokenId === 1 && p.x > stagesX[1] - 0.01 && p.x < stagesX[1] + 0.03) {
+        p.el.className = "pkt bad"; p.dead = true; continue;
+      }
+      if (brokenId === 2 && p.x > stagesX[2] - 0.04 && p.x < stagesX[2] + 0.07) {
+        curSpeed *= 0.34;
+        p.el.className = "pkt warn";
+      }
+      if (brokenId === 3 && Math.abs(p.x - stagesX[3]) < 0.015 && p.id % 2 === 0) {
+        p.el.className = "pkt bad"; p.dead = true; continue;
+      }
+      if (brokenId === 4 && Math.abs(p.x - stagesX[4]) < 0.015 && p.id % 3 !== 0) {
+        p.el.className = "pkt bad"; p.dead = true; continue;
+      }
+      if (brokenId === 5 && p.x > stagesX[5] - 0.03) {
+        curSpeed = 0.01;
+        p.el.className = "pkt warn";
+        if (p.x > stagesX[5] - 0.005) { p.el.className = "pkt bad"; p.dead = true; continue; }
+      }
+
+      p.x += curSpeed * dt;
+      if (p.x > stagesX[4] + 0.04 && p.el.className === "pkt") p.el.className = "pkt ok";
+      p.el.style.left = (p.x * 100).toFixed(2) + "%";
+      if (p.x > 0.96) { p.el.remove(); packets.splice(i, 1); }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("toggleRun").onclick = (e) => {
+  running = !running;
+  e.target.textContent = running ? "暂停流动" : "继续流动";
+};
+document.getElementById("toggleBreak").onclick = () => {
+  brokenId = brokenId === selected ? -1 : selected;
+  updateUI();
+};
+document.getElementById("resetBtn").onclick = () => {
+  brokenId = -1;
+  selected = 0;
+  packets.forEach((p) => p.el.remove());
+  packets = [];
+  updateUI();
+};
+
+function reportHeight() {
+  const h = document.documentElement.scrollHeight;
+  try { parent.postMessage({ type: "rtc-demo-height", height: h }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "rtc-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+updateUI();
+spawnPacket();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

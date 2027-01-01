@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抖动缓冲动态时间轴 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .slider-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--stage); border: 1px solid var(--line); margin-bottom: 12px; }
+  .slider-bar label { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); cursor: pointer; }
+  .big-val { font-family: ui-monospace, Consolas, monospace; font-size: 15px; font-weight: 700; color: var(--accent); min-width: 68px; text-align: right; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 18px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .stat.ok .v { color: var(--ok); }
+  .stat.bad .v { color: var(--bad); }
+  .stat.warn .v { color: var(--warn); }
+  .chart { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow-x: auto; }
+  .rows { min-width: 600px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .row { display: grid; grid-template-columns: 56px 1fr 104px; align-items: center; gap: 10px; }
+  .row-label { font-size: 12px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; }
+  .lane { position: relative; height: 34px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+  .wait-bar { position: absolute; top: 10px; height: 14px; border-radius: 4px; background: var(--accent-soft); border: 1px solid var(--accent); }
+  .wait-bar.late { background: var(--bad-soft); border-color: var(--bad); }
+  .dot-arrive, .dot-play { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 999px; z-index: 3; }
+  .dot-arrive { background: var(--accent); }
+  .dot-play { background: var(--ok); border: 2px solid var(--card); width: 14px; height: 14px; }
+  .dot-play.late { background: var(--bad); }
+  .cursor { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--warn); z-index: 4; pointer-events: none; transition: left .04s linear; }
+  .axis { display: grid; grid-template-columns: 56px 1fr 104px; gap: 10px; font-size: 11px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .axis-ticks { position: relative; height: 16px; }
+  .axis-ticks span { position: absolute; transform: translateX(-50%); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 4px; vertical-align: -1px; }
+  .tag-status { font-size: 11px; font-weight: 700; padding: 3px 6px; border-radius: 6px; text-align: center; white-space: nowrap; }
+  .tag-status.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag-status.bad { background: var(--bad-soft); color: var(--bad); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+  .foot { margin-top: 10px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">网络包一会儿快一会儿慢，接收端为什么要“先等一会儿”？</h1>
+        <p class="sub">拖动“缓冲等待”滑块，看迟到的包怎么被救回来、延迟又涨了多少。</p>
+      </div>
+      <span class="badge">抖动缓冲 · 教学假设时间</span>
+    </div>
+
+    <div class="slider-bar">
+      <label for="bufSlider">多等的时间（缓冲目标）</label>
+      <input id="bufSlider" type="range" min="0" max="60" step="5" value="10">
+      <span class="big-val" id="bufVal">+10 ms</span>
+      <div class="presets">
+        <button data-v="0">几乎不等 (0ms)</button>
+        <button data-v="20">适中 (20ms)</button>
+        <button data-v="45">较稳 (45ms)</button>
+        <button id="playAnim" class="primary">播放时间线</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat ok"><div class="k">准时播出的包</div><div class="v" id="okCount">0 / 6</div></div>
+      <div class="stat bad"><div class="k">赶不上被丢掉的包</div><div class="v" id="lateCount">0 / 6</div></div>
+      <div class="stat warn"><div class="k">你听声音额外晚了</div><div class="v" id="delayVal">10 ms</div></div>
+    </div>
+
+    <div class="chart">
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>包到达接收端的时刻</span>
+      <span><i style="background:var(--ok)"></i>计划播出时刻（赶上了）</span>
+      <span><i style="background:var(--bad)"></i>计划播出时刻（已经迟到，包作废）</span>
+      <span><i style="background:var(--warn)"></i>当前播放时间指针</span>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：把缓冲调到 60ms，是不是网络传输变快了？</summary>
+      <p><strong>不是。</strong>每个包到达接收端的蓝点位置一毫米都没动！调大缓冲只是把所有绿点（计划播出时刻）统一往右推。<strong>代价是：</strong>你听到每一句话都更晚了；而且就算多等 60ms，如果网络突然卡 120ms，包还是会错过。</p>
+    </details>
+
+    <div class="foot">教学假设：发送端每隔 20 ms 发 1 包音频（编号 300–305），到达时刻分别为 0、35、40、82、126、132 ms；按“严格早于计划播放时刻”判定准时，忽略解码与声卡输出耗时。</div>
+  </div>
+</div>
+
+<script>
+// 教学假设：发送间隔 20ms，到达时间有明显抖动
+const PKTS = [
+  { id: 300, basePlay: 10, arrive: 0 },
+  { id: 301, basePlay: 30, arrive: 35 },
+  { id: 302, basePlay: 50, arrive: 40 },
+  { id: 303, basePlay: 70, arrive: 82 },
+  { id: 304, basePlay: 90, arrive: 126 },
+  { id: 305, basePlay: 110, arrive: 132 },
+];
+const MAX_T = 185;
+const slider = document.getElementById("bufSlider");
+const rowsEl = document.getElementById("rows");
+let cursorT = 0;
+let playing = false;
+let rafId = null;
+let last = 0;
+
+function render() {
+  const extra = Number(slider.value);
+  document.getElementById("bufVal").textContent = `+${extra} ms`;
+  document.getElementById("delayVal").textContent = `${extra} ms`;
+
+  let ok = 0;
+  let late = 0;
+  rowsEl.innerHTML = "";
+
+  // axis header
+  const axis = document.createElement("div");
+  axis.className = "axis";
+  axis.innerHTML = `<div>包号</div><div class="axis-ticks">${[0,40,80,120,160].map(t => `<span style="left:${(t/MAX_T)*100}%">${t}ms</span>`).join("")}</div><div style="text-align:center">状态</div>`;
+  rowsEl.appendChild(axis);
+
+  PKTS.forEach((p) => {
+    const playAt = p.basePlay + extra;
+    const isLate = p.arrive >= playAt;
+    if (isLate) late++; else ok++;
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const arrPct = (p.arrive / MAX_T) * 100;
+    const playPct = (playAt / MAX_T) * 100;
+    const leftPct = Math.min(arrPct, playPct);
+    const widthPct = Math.max(0.8, Math.abs(playPct - arrPct));
+    const statusText = isLate
+      ? (p.arrive === playAt ? "压线迟到 (0ms)" : `迟到 ${p.arrive - playAt}ms`)
+      : `等待 ${playAt - p.arrive}ms`;
+
+    row.innerHTML = `
+      <div class="row-label">#${p.id}</div>
+      <div class="lane">
+        <div class="wait-bar ${isLate ? "late" : ""}" style="left:${leftPct}%;width:${widthPct}%"></div>
+        <div class="dot-arrive" style="left:${arrPct}%" title="到达：${p.arrive} ms"></div>
+        <div class="dot-play ${isLate ? "late" : ""}" style="left:${playPct}%" title="计划播出：${playAt} ms"></div>
+        ${playing || cursorT > 0 ? `<div class="cursor" style="left:${(cursorT/MAX_T)*100}%"></div>` : ""}
+      </div>
+      <span class="tag-status ${isLate ? "bad" : "ok"}">${statusText}</span>
+    `;
+    rowsEl.appendChild(row);
+  });
+
+  document.getElementById("okCount").textContent = `${ok} / ${PKTS.length}`;
+  document.getElementById("lateCount").textContent = `${late} / ${PKTS.length}`;
+  reportHeight();
+}
+
+function stepAnim(now) {
+  if (!playing) return;
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  cursorT += dt * 55;
+  if (cursorT >= MAX_T) {
+    cursorT = MAX_T;
+    playing = false;
+    document.getElementById("playAnim").textContent = "重播时间线";
+  }
+  render();
+  if (playing) rafId = requestAnimationFrame(stepAnim);
+}
+
+slider.addEventListener("input", render);
+document.querySelectorAll("[data-v]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    slider.value = btn.dataset.v;
+    render();
+  });
+});
+document.getElementById("playAnim").addEventListener("click", () => {
+  if (playing) {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    document.getElementById("playAnim").textContent = "继续播放";
+  } else {
+    if (cursorT >= MAX_T) cursorT = 0;
+    playing = true;
+    last = performance.now();
+    document.getElementById("playAnim").textContent = "暂停";
+    rafId = requestAnimationFrame(stepAnim);
+  }
+});
+
+function reportHeight() {
+  try { parent.postMessage({ type: "rtc-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "rtc-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

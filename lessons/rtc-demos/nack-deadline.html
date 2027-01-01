@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重传 NACK 与播放截止赛跑 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); font-weight: 600; }
+  .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; border-radius: 12px; background: var(--stage); border: 1px solid var(--line); margin-bottom: 12px; }
+  @media (max-width: 600px) { .controls { grid-template-columns: 1fr; } }
+  .ctrl { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .ctrl-val { font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .arena { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .race-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .track { position: relative; height: 34px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; margin-bottom: 12px; overflow: hidden; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; transition: width .04s linear; }
+  .bar.nack { background: var(--violet-soft); border-right: 3px solid var(--violet); }
+  .bar.deadline { background: var(--warn-soft); border-right: 3px solid var(--warn); }
+  .bar-txt { position: relative; z-index: 2; padding: 0 10px; line-height: 32px; font-size: 12px; font-weight: 600; }
+  .verdict { border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 600; margin-top: 6px; }
+  .verdict.ok { background: var(--ok-soft); color: var(--ok); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+  .foot { margin-top: 10px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">丢了一包，让对面“再发一遍（NACK）”来得及吗？</h1>
+        <p class="sub">这是一场赛跑：一边是重传包往返，一边是播放倒计时。</p>
+      </div>
+      <span class="badge">NACK 重传 · 教学假设</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="ctrl-head"><span>网络来回一趟（RTT）</span><span class="ctrl-val" id="rttVal">40 ms</span></div>
+        <input id="rttSlider" type="range" min="10" max="160" step="5" value="40">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span>距离这包该播放还剩</span><span class="ctrl-val" id="leftVal">55 ms</span></div>
+        <input id="leftSlider" type="range" min="10" max="160" step="5" value="55">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="startBtn" class="primary">开始赛跑</button>
+      <button id="presetGood">国内同城（RTT 30ms / 剩 55ms）</button>
+      <button id="presetBad">跨国/弱网（RTT 120ms / 剩 55ms）</button>
+    </div>
+
+    <div class="arena">
+      <div class="race-label">
+        <span>赛跑线 1：发出 NACK 请求 → 对方补发重传包到达（需约 RTT + 10ms 处理）</span>
+        <span id="nackTime">需要 50 ms</span>
+      </div>
+      <div class="track">
+        <div class="bar nack" id="nackBar" style="width:0%"></div>
+        <div class="bar-txt" id="nackStatus">等待发枪</div>
+      </div>
+
+      <div class="race-label">
+        <span>赛跑线 2：播放截止倒计时（到了这时刻还没到，就只能跳过去）</span>
+        <span id="deadTime">剩余 55 ms</span>
+      </div>
+      <div class="track">
+        <div class="bar deadline" id="deadBar" style="width:0%"></div>
+        <div class="bar-txt" id="deadStatus">等待发枪</div>
+      </div>
+
+      <div class="verdict ok" id="verdict"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：为什么跨国语音通话很少只靠 NACK 重传救丢包？</summary>
+      <p>因为跨国 RTT 动辄 120–200 ms，等你发现丢包、发请求、等对方补发回来，那个字早播过去了。<strong>工程里通常这样做：</strong>RTT 短就先靠 NACK 补发；RTT 长或者来不及，就靠 <strong>FEC（提前带备份）</strong> 或 <strong>PLC（接收端先猜一段补上）</strong>。</p>
+    </details>
+
+    <div class="foot">教学假设：固定加 10 ms 表示发现丢包与对方打包重发的本地处理耗时。</div>
+  </div>
+</div>
+
+<script>
+const rttSlider = document.getElementById("rttSlider");
+const leftSlider = document.getElementById("leftSlider");
+const OVERHEAD = 10;
+let elapsed = 0;
+let running = false;
+let last = 0;
+let raf = null;
+
+function getParams() {
+  const rtt = Number(rttSlider.value);
+  const left = Number(leftSlider.value);
+  const need = rtt + OVERHEAD;
+  const scale = Math.max(need, left, 100);
+  return { rtt, left, need, scale };
+}
+
+function updateSummary() {
+  const { rtt, left, need } = getParams();
+  document.getElementById("rttVal").textContent = `${rtt} ms`;
+  document.getElementById("leftVal").textContent = `${left} ms`;
+  document.getElementById("nackTime").textContent = `需要 ${need} ms（RTT ${rtt} + 处理 10）`;
+  document.getElementById("deadTime").textContent = `剩余 ${left} ms`;
+
+  const v = document.getElementById("verdict");
+  if (need < left) {
+    v.className = "verdict ok";
+    v.textContent = `结果预测：赶得上！重传包比播放时刻早到 ${left - need} ms，可以正常播出。`;
+  } else if (need === left) {
+    v.className = "verdict bad";
+    v.textContent = "结果预测：压线赶不上！刚好等于播放时刻（余量 0 ms），稍微抖动就会错过。";
+  } else {
+    v.className = "verdict bad";
+    v.textContent = `结果预测：赶不上！等补发包回来已经晚了 ${need - left} ms——这包白传了，只能丢掉或用 PLC 补声音。`;
+  }
+  reportHeight();
+}
+
+function renderProgress() {
+  const { need, left, scale } = getParams();
+  const nPct = Math.min(100, (Math.min(elapsed, need) / scale) * 100);
+  const dPct = Math.min(100, (Math.min(elapsed, left) / scale) * 100);
+  document.getElementById("nackBar").style.width = `${nPct}%`;
+  document.getElementById("deadBar").style.width = `${dPct}%`;
+
+  const nEl = document.getElementById("nackStatus");
+  const dEl = document.getElementById("deadStatus");
+  if (elapsed === 0) {
+    nEl.textContent = "等待发枪";
+    dEl.textContent = "等待发枪";
+    return;
+  }
+  nEl.textContent = elapsed >= need
+    ? `补发包到达（第 ${need} ms）`
+    : elapsed < need / 2 ? `NACK 请求正在飞向发送端…（${Math.round(elapsed)} ms）` : `补发包正在飞回接收端…（${Math.round(elapsed)} ms）`;
+  dEl.textContent = elapsed >= left ? `到点播放！（第 ${left} ms）` : `倒计时中…（已过 ${Math.round(elapsed)} ms）`;
+}
+
+function loop(now) {
+  if (!running) return;
+  const { need, left } = getParams();
+  const end = Math.max(need, left);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  elapsed += dt * 50;
+  if (elapsed >= end) {
+    elapsed = end;
+    running = false;
+    document.getElementById("startBtn").textContent = "再跑一次";
+  }
+  renderProgress();
+  if (running) raf = requestAnimationFrame(loop);
+}
+
+function startRace() {
+  cancelAnimationFrame(raf);
+  elapsed = 0;
+  running = true;
+  last = performance.now();
+  document.getElementById("startBtn").textContent = "赛跑中…";
+  updateSummary();
+  renderProgress();
+  raf = requestAnimationFrame(loop);
+}
+
+rttSlider.oninput = () => { cancelAnimationFrame(raf); elapsed = 0; running = false; document.getElementById("startBtn").textContent = "开始赛跑"; updateSummary(); renderProgress(); };
+leftSlider.oninput = () => { cancelAnimationFrame(raf); elapsed = 0; running = false; document.getElementById("startBtn").textContent = "开始赛跑"; updateSummary(); renderProgress(); };
+document.getElementById("startBtn").onclick = startRace;
+document.getElementById("presetGood").onclick = () => { rttSlider.value = 30; leftSlider.value = 55; startRace(); };
+document.getElementById("presetBad").onclick = () => { rttSlider.value = 120; leftSlider.value = 55; startRace(); };
+
+function reportHeight() {
+  try { parent.postMessage({ type: "rtc-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "rtc-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+updateSummary();
+renderProgress();
+</script>
+</body>
+</html>

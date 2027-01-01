@@ -3,11 +3,16 @@ import { CheckCircle2, Circle, ArrowRight, Search, BookOpen, Sparkles } from "lu
 import type { Catalog, ProgressData, ProblemItem } from "../types";
 import { DocCard } from "../components/common";
 
+const extractProblemId = (path: string): string => {
+  const fname = path.split("/").pop() || "";
+  const m = fname.match(/^0*(\d+)(?:\s|$)/);
+  return m ? m[1] : "";
+};
+
 const RouteList: React.FC<{
   items: ProblemItem[];
-  solvedIds: string[];
   onOpenDoc: (p: string) => void;
-}> = ({ items, solvedIds, onOpenDoc }) => {
+}> = ({ items, onOpenDoc }) => {
   const [filter, setFilter] = useState<"all" | "solved" | "todo">("all");
   const [kw, setKw] = useState("");
   const [showLimit, setShowLimit] = useState(true);
@@ -126,8 +131,8 @@ export const AlgorithmsPage: React.FC<{
         </div>
       </section>
 
-      {tab === "150" && (progress ? <RouteList items={progress.route150} solvedIds={progress.solved_ids} onOpenDoc={onOpenDoc} /> : <p className="text-slate-400 text-sm">加载进度…</p>)}
-      {tab === "hot100" && (progress ? <RouteList items={progress.hot100} solvedIds={progress.solved_ids} onOpenDoc={onOpenDoc} /> : <p className="text-slate-400 text-sm">加载进度…</p>)}
+      {tab === "150" && (progress ? <RouteList items={progress.route150} onOpenDoc={onOpenDoc} /> : <p className="text-slate-400 text-sm">加载进度…</p>)}
+      {tab === "hot100" && (progress ? <RouteList items={progress.hot100} onOpenDoc={onOpenDoc} /> : <p className="text-slate-400 text-sm">加载进度…</p>)}
       {tab === "guides" && (
         <div className="space-y-8">
           <section>
@@ -166,9 +171,10 @@ export const AlgorithmsPage: React.FC<{
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {problemDocs.slice(0, limit).map((d) => (
-              <DocCard key={d.path} doc={d} onOpen={onOpenDoc} extraTag={solvedSet.has(d.path.split("/").pop()?.slice(0, 4).replace(/^0+/, "") || "") ? undefined : undefined} />
-            ))}
+            {problemDocs.slice(0, limit).map((d) => {
+              const pid = extractProblemId(d.path);
+              return <DocCard key={d.path} doc={d} onOpen={onOpenDoc} extraTag={pid && solvedSet.has(pid) ? "已通过" : undefined} />;
+            })}
           </div>
           {limit < problemDocs.length && (
             <button onClick={() => setLimit(limit + 48)} className="mt-6 w-full py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-600 hover:text-blue-600">

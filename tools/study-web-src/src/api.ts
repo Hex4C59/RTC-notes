@@ -1,4 +1,4 @@
-import type { Catalog, DocPayload, ProgressData } from "./types";
+import type { Catalog, DocPayload, InteractiveCatalog, ProgressData } from "./types";
 
 export async function fetchCatalog(): Promise<Catalog> {
   const res = await fetch("/api/catalog");
@@ -9,6 +9,12 @@ export async function fetchCatalog(): Promise<Catalog> {
 export async function fetchProgress(): Promise<ProgressData> {
   const res = await fetch("/api/progress");
   if (!res.ok) throw new Error("无法读取本地进度");
+  return res.json();
+}
+
+export async function fetchInteractive(): Promise<InteractiveCatalog> {
+  const res = await fetch("/api/interactive");
+  if (!res.ok) throw new Error("无法读取互动资源列表");
   return res.json();
 }
 

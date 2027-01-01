@@ -129,4 +129,46 @@ export interface DocPayload {
   previous: DocMeta | null;
   next: DocMeta | null;
   demo_id?: string | null;
+  rtc_demo_id?: string | null;
+}
+
+export interface RtcDemoMeta {
+  id: string;
+  stage: string;
+  title: string;
+  summary: string;
+  concept: string;
+  minutes: string;
+  url: string;
+}
+
+export interface MiniLabMeta {
+  id: string;
+  file: string;
+  title: string;
+  summary: string;
+  url: string;
+}
+
+export interface IncidentMeta {
+  id: string;
+  area: string;
+  title: string;
+  story: string;
+  path: string;
+}
+
+export interface InteractiveLessonMeta {
+  id: string;
+  file: string;
+  title: string;
+  url: string;
+}
+
+export interface InteractiveCatalog {
+  rtc_demos: RtcDemoMeta[];
+  mini_labs: MiniLabMeta[];
+  incidents: IncidentMeta[];
+  lessons: InteractiveLessonMeta[];
+  teaching_cards: InteractiveLessonMeta[];
 }

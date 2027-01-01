@@ -1,6 +1,6 @@
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "10-课程" / "力扣与手撕算法" / "逐题练习"
+ROOT = Path(__file__).resolve().parents[2] / "10-课程" / "力扣与手撕算法" / "逐题练习"
 
 DESCRIPTIONS = {
     "OF05 替换空格.md": """## 题目描述（剑指 Offer 原题）

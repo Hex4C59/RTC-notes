@@ -20,7 +20,9 @@ python3 tools/vault_structure.py --sync --check
 
 新增概念时先完成正文与参考来源，再登记 `topics[].concepts`、`concept_order` 与 `concept_owner`。新增课程或实验也先创建材料，再登记对应路线。`--report` 可指定一个不存在的 JSON 路径保存检查结果，程序拒绝覆盖已有报告。
 
-本次文件迁移对照见 `path_migrations.json`；它只记录旧位置与新位置，不参与阅读顺序生成。
+本次文件迁移对照见 `scripts/path_migrations.json`；它只记录旧位置与新位置，不参与阅读顺序生成。
+
+一次性历史维护脚本（`fix_offer_descriptions.py`、`remove_generic_concept_openings.py`、`sync_leetcode_descriptions.py`）已归档到 `tools/scripts/`，顶层保留日常入口（`vault_structure.py`、`vault_interview.py`、`vault_cases.py`、`readability_audit.py`、`study_server.py`、`test_lessons.cjs`）。
 
 ## 离线演示复测（维护者选做）
 

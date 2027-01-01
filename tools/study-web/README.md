@@ -22,11 +22,14 @@ python tools/study_server.py
 
 ```powershell
 cd tools/study-web-src
-npm install --cache ../../.npm-cache   # 工作区内缓存；若沙箱限制 tools 子目录写入需放开权限
+npm install --cache ../../.npm-cache   # 工作区内缓存（已加入 .gitignore）
+npm run typecheck
 npm run build
 ```
 
-Python 服务优先返回 `dist/index.html` 并托管 `dist/assets`；`dist` 不存在时回退到旧版静态 `index.html`。新增笔记后可请求 `/api/refresh` 重建内存目录，无需重启服务。
+Python 服务直接返回 `dist/index.html` 并托管 `dist/assets`（已移除旧版 v1 静态文件与 `/static/` 回退）。后端代码按职责拆分为 `tools/study_server/` 包，仍保留 `tools/study_server.py` 作为兼容启动入口。新增笔记后可请求 `/api/refresh` 重建内存目录，无需重启服务。
+
+练习代码目录默认读取 `E:\Cache\CppPractice`，可通过环境变量 `RTC_CODE_DIR` 覆盖；监听地址与端口默认 `127.0.0.1:8765`，可通过 `RTC_STUDY_HOST` / `RTC_STUDY_PORT` 覆盖。
 
 ## 功能
 

@@ -17,7 +17,7 @@ from typing import Iterable
 import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 NOTE_DIR = ROOT / "10-课程" / "力扣与手撕算法" / "逐题练习"
 CACHE_PATH = ROOT / ".codex-recovery" / "leetcode-content-cache.json"
 API = "https://leetcode.cn/graphql"
