@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>播放器进度条 Seek 精确定位 · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .frames { display: grid; grid-template-columns: repeat(12, minmax(48px, 1fr)); gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  @media (max-width: 720px) { .frames { grid-template-columns: repeat(6, 1fr); } }
+  .frame { background: var(--card); border: 2px solid var(--line); border-radius: 9px; padding: 8px 4px; text-align: center; cursor: pointer; transition: all .15s; }
+  .frame:hover { border-color: var(--accent); }
+  .frame.key-base { border-style: solid; border-color: var(--accent); }
+  .frame.target { box-shadow: 0 0 0 3px var(--accent-soft); }
+  .frame.silent { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .frame.shown { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); transform: translateY(-2px); }
+  .frame .k { font-family: ui-monospace, Consolas, monospace; font-size: 13px; font-weight: 800; }
+  .frame .t { font-size: 9.5px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .frame .s { font-size: 10px; font-weight: 700; margin-top: 3px; min-height: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 580px) { .stats { grid-template-columns: 1fr; } }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 16px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .log { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">拖动进度条到 P10，播放器为什么还要先跳回 I6？</h1>
+        <p class="sub">点击下面任意一帧作为你的目标时间点，对比「精确 Seek」和「关键帧快跳」。</p>
+      </div>
+      <span class="badge">播放器 Seek · 教学假设</span>
+    </div>
+
+    <div class="bar">
+      <button id="modeAccurate" class="active">精确 Seek（松手用，帧级准确）</button>
+      <button id="modeFast">关键帧快跳（拖动预览用，更快）</button>
+      <button id="btnRun" class="primary">执行 Seek 动画</button>
+    </div>
+
+    <div class="stage">
+      <div class="frames" id="frames"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">目标时间点</div><div class="v" id="stTarget">P10 (333 ms)</div></div>
+        <div class="stat"><div class="k">实际解码帧数</div><div class="v" id="stDecoded">0 帧</div></div>
+        <div class="stat"><div class="k">最终画面时间偏差</div><div class="v" id="stError">0 ms</div></div>
+      </div>
+      <div class="log" id="logText"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：为什么“视频 GOP 设很大（10 秒才 1 个 I 帧）”时拖进度条会特别慢？</summary>
+      <p>因为精确 Seek 必须从目标点<strong>前面最近的 I 帧</strong>一路静默解码追到目标点。如果拖到第 9.9 秒，就算只是本地文件，播放器也得闷头解完前面将近 300 帧才能让你看到画面！</p>
+    </details>
+  </div>
+</div>
+
+<script>
+// 教学假设：30fps ≈ 33.3ms/帧，GOP=6（I0 和 I6 为关键帧）
+const FRAMES = Array.from({ length: 12 }, (_, i) => ({
+  id: i,
+  isKey: i % 6 === 0,
+  label: (i % 6 === 0 ? "I" : "P") + i,
+  ms: Math.round(i * 33.3),
+}));
+
+let mode = "accurate"; // accurate | fast
+let targetIdx = 10;
+let silentSet = new Set();
+let shownIdx = -1;
+let timer = null;
+
+function stopTimer() {
+  if (timer) { clearInterval(timer); timer = null; }
+}
+
+function nearestKeyBefore(idx) {
+  for (let i = idx; i >= 0; i--) if (FRAMES[i].isKey) return i;
+  return 0;
+}
+
+function render(msg) {
+  const el = document.getElementById("frames");
+  el.innerHTML = "";
+  FRAMES.forEach((f) => {
+    const cls = ["frame"];
+    if (f.isKey) cls.push("key-base");
+    if (f.id === targetIdx) cls.push("target");
+    if (silentSet.has(f.id)) cls.push("silent");
+    if (f.id === shownIdx) cls.push("shown");
+
+    const st = f.id === shownIdx ? "上屏!" : silentSet.has(f.id) ? "解但不画" : f.id === targetIdx ? "目标" : f.isKey ? "I 帧" : "";
+    const div = document.createElement("div");
+    div.className = cls.join(" ");
+    div.innerHTML = `<div class="k">${f.label}</div><div class="t">${f.ms}ms</div><div class="s">${st}</div>`;
+    div.onclick = () => {
+      stopTimer();
+      targetIdx = f.id;
+      silentSet.clear();
+      shownIdx = -1;
+      runSeek();
+    };
+    el.appendChild(div);
+  });
+
+  document.getElementById("modeAccurate").classList.toggle("active", mode === "accurate");
+  document.getElementById("modeFast").classList.toggle("active", mode === "fast");
+  document.getElementById("stTarget").textContent = `${FRAMES[targetIdx].label} (${FRAMES[targetIdx].ms} ms)`;
+  const decCount = shownIdx >= 0 ? silentSet.size + 1 : silentSet.size;
+  document.getElementById("stDecoded").textContent = `${decCount} 帧`;
+  const errMs = shownIdx >= 0 ? Math.abs(FRAMES[targetIdx].ms - FRAMES[shownIdx].ms) : 0;
+  document.getElementById("stError").textContent = shownIdx >= 0 ? (errMs === 0 ? "0 ms（精确）" : `偏早 ${errMs} ms`) : "—";
+  document.getElementById("logText").textContent = msg;
+  reportHeight();
+}
+
+function runSeek() {
+  stopTimer();
+  silentSet.clear();
+  shownIdx = -1;
+  const key = nearestKeyBefore(targetIdx);
+
+  if (mode === "fast") {
+    shownIdx = key;
+    const diff = FRAMES[targetIdx].ms - FRAMES[key].ms;
+    render(`关键帧快跳：直接定位到 ${FRAMES[key].label} 并立刻显示（只解 1 帧，超快！），但比目标 ${FRAMES[targetIdx].label} 偏早 ${diff} ms。`);
+    return;
+  }
+
+  let cur = key;
+  render(`精确 Seek：先回退到最近的完整底图 ${FRAMES[key].label}，开始静默解码追赶 ${FRAMES[targetIdx].label}……`);
+  const stepFn = () => {
+    if (cur < targetIdx) {
+      silentSet.add(cur);
+      render(`正在静默解码 ${FRAMES[cur].label}（只算参考，不画到屏幕上）……`);
+      cur++;
+    } else {
+      stopTimer();
+      shownIdx = targetIdx;
+      const wasted = silentSet.size;
+      render(`完成！共解 ${wasted + 1} 帧（其中 ${wasted} 帧解完丢弃），画面精确停在 ${FRAMES[targetIdx].label}（误差 0 ms）。`);
+    }
+  };
+  stepFn();
+  if (cur <= targetIdx) timer = setInterval(stepFn, 360);
+}
+
+document.getElementById("modeAccurate").onclick = () => { mode = "accurate"; runSeek(); };
+document.getElementById("modeFast").onclick = () => { mode = "fast"; runSeek(); };
+document.getElementById("btnRun").onclick = runSeek;
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+runSeek();
+</script>
+</body>
+</html>

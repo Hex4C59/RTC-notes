@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B 帧解码顺序（DTS）与显示顺序（PTS） · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.active { background: var(--violet); color: #fff; border-color: var(--violet); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+  .lane { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; }
+  .lane h4 { margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; min-height: 44px; align-items: center; }
+  .fchip { min-width: 58px; padding: 6px 9px; border-radius: 9px; text-align: center; font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 13px; border: 2px solid var(--line); background: var(--stage); transition: all .2s; }
+  .fchip small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+  .fchip.type-I { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .fchip.type-P { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .fchip.type-B { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
+  .fchip.done { opacity: .4; }
+  .fchip.current { transform: scale(1.08); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .fchip.shown { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .empty { font-size: 12px; color: var(--muted); font-style: italic; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 580px) { .stats { grid-template-columns: 1fr; } }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 16px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .log { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">为什么视频的“解码顺序（DTS）”和“播放顺序（PTS）”不一样？</h1>
+        <p class="sub">逐步解码对比：开启 B 帧（点播省带宽） vs 关闭 B 帧（RTC 实时通话）。</p>
+      </div>
+      <span class="badge">B 帧重排 · 教学假设</span>
+    </div>
+
+    <div class="bar">
+      <button id="modeB" class="active">开启 B 帧（点播常用）</button>
+      <button id="modeNoB">关闭 B 帧（RTC 常用）</button>
+      <button id="btnStep" class="primary">解下一帧</button>
+      <button id="btnAuto">自动播放</button>
+      <button id="btnReset">重置</button>
+    </div>
+
+    <div class="stats" style="margin-bottom:10px">
+      <div class="stat"><div class="k">已解码帧数</div><div class="v" id="stDec">0 / 7</div></div>
+      <div class="stat"><div class="k">当前重排序暂存帧</div><div class="v" id="stBuf">0 帧</div></div>
+      <div class="stat"><div class="k">因 B 帧产生的额外等待</div><div class="v" id="stDelay">2 帧（~67 ms）</div></div>
+    </div>
+
+    <div class="stage">
+      <div class="lane">
+        <h4><span>① 输入码流（按 DTS 解码顺序到达）</span><span>每帧按 30fps ≈ 33.3ms 计</span></h4>
+        <div class="chips" id="inLane"></div>
+      </div>
+      <div class="lane">
+        <h4><span>② 解码后重排序队列（等前面的 B 帧解完才能放行）</span><span style="color:var(--warn)">暂存中的帧</span></h4>
+        <div class="chips" id="bufLane"></div>
+      </div>
+      <div class="lane">
+        <h4><span>③ 屏幕显示顺序（严格按 PTS：0 → 1 → 2 → 3 → 4 → 5 → 6）</span><span style="color:var(--ok)">已播出</span></h4>
+        <div class="chips" id="outLane"></div>
+      </div>
+      <div class="log" id="logText"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：如果播放器忽略 PTS，把解完的帧直接显示到屏幕上会怎样？</summary>
+      <p>画面会按 <code>0 → 3 → 1 → 2 → 6 → 4 → 5</code> 前后跳动，人眼看着像剧烈抽搐/倒放！所以只要码流里有 B 帧，播放器就必须靠重排序队列按 PTS 排好再画。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const MODES = {
+  withB: {
+    delay: "2 帧（~67 ms）",
+    stream: [
+      { id: 0, type: "I", ref: "完整底图", note: "解完 I0：没有前置依赖，立刻送显示 PTS=0！" },
+      { id: 3, type: "P", ref: "参考 I0", note: "先解出未来的 P3！但 1 和 2 还没出来，P3 只能先塞进重排序队列等待。" },
+      { id: 1, type: "B", ref: "参考 I0+P3", note: "用 I0 和刚暂存的 P3 解出 B1 → 立刻送显示 PTS=1（P3 继续等）。" },
+      { id: 2, type: "B", ref: "参考 I0+P3", note: "解出 B2 → 送显示 PTS=2，此时队列里的 P3 也终于能顺着播出 PTS=3！" },
+      { id: 6, type: "P", ref: "参考 P3", note: "先解出未来的 P6！暂时放进重排序队列，等 B4 和 B5。" },
+      { id: 4, type: "B", ref: "参考 P3+P6", note: "解出 B4 → 立刻送显示 PTS=4。" },
+      { id: 5, type: "B", ref: "参考 P3+P6", note: "解出 B5 → 送显示 PTS=5，随后把队列里的 P6 放行 PTS=6，全部对齐！" },
+    ]
+  },
+  noB: {
+    delay: "0 帧（零重排等待）",
+    stream: [
+      { id: 0, type: "I", ref: "完整底图", note: "解完 I0 → 立刻显示 PTS=0（重排序队列始终为空）。" },
+      { id: 1, type: "P", ref: "参考 I0", note: "解完 P1 → 立刻显示 PTS=1。" },
+      { id: 2, type: "P", ref: "参考 P1", note: "解完 P2 → 立刻显示 PTS=2。" },
+      { id: 3, type: "P", ref: "参考 P2", note: "解完 P3 → 立刻显示 PTS=3。" },
+      { id: 4, type: "P", ref: "参考 P3", note: "解完 P4 → 立刻显示 PTS=4。" },
+      { id: 5, type: "P", ref: "参考 P4", note: "解完 P5 → 立刻显示 PTS=5。" },
+      { id: 6, type: "P", ref: "参考 P5", note: "解完 P6 → 立刻显示 PTS=6，全程无额外重排延迟，最适合 RTC！" },
+    ]
+  }
+};
+
+let mode = "withB";
+let stepIdx = 0;
+let buffer = [];
+let shown = [];
+let nextPts = 0;
+let autoTimer = null;
+
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.getElementById("btnAuto").textContent = "自动播放";
+}
+
+function reset() {
+  stopAuto();
+  stepIdx = 0;
+  buffer = [];
+  shown = [];
+  nextPts = 0;
+  render("点击「解下一帧」，看解码顺序（DTS）和播放顺序（PTS）怎么配合。");
+}
+
+function step() {
+  const s = MODES[mode].stream;
+  if (stepIdx >= s.length) { stopAuto(); return; }
+  const f = s[stepIdx++];
+  buffer.push(f);
+  buffer.sort((a, b) => a.id - b.id);
+  while (buffer.length && buffer[0].id === nextPts) {
+    shown.push(buffer.shift());
+    nextPts++;
+  }
+  render(`第 ${stepIdx} 步 · ${f.type}${f.id}（${f.ref}）：${f.note}`);
+  if (stepIdx >= s.length) stopAuto();
+}
+
+function render(msg) {
+  const s = MODES[mode].stream;
+  document.getElementById("modeB").classList.toggle("active", mode === "withB");
+  document.getElementById("modeNoB").classList.toggle("active", mode === "noB");
+  document.getElementById("stDec").textContent = `${stepIdx} / ${s.length}`;
+  document.getElementById("stBuf").textContent = `${buffer.length} 帧`;
+  document.getElementById("stDelay").textContent = MODES[mode].delay;
+
+  document.getElementById("inLane").innerHTML = s.map((f, i) => {
+    const cls = i < stepIdx - 1 ? "done" : i === stepIdx - 1 ? "current" : "";
+    return `<div class="fchip type-${f.type} ${cls}">${f.type}${f.id}<small>DTS ${i + 1}</small></div>`;
+  }).join("");
+
+  document.getElementById("bufLane").innerHTML = buffer.length
+    ? buffer.map((f) => `<div class="fchip type-${f.type}">${f.type}${f.id}<small>等 PTS ${nextPts}</small></div>`).join("")
+    : `<span class="empty">队列为空（无需等待）</span>`;
+
+  document.getElementById("outLane").innerHTML = shown.length
+    ? shown.map((f) => `<div class="fchip shown">${f.type}${f.id}<small>PTS ${f.id}</small></div>`).join("")
+    : `<span class="empty">尚未输出显示</span>`;
+
+  document.getElementById("logText").textContent = msg;
+  document.getElementById("btnStep").disabled = stepIdx >= s.length;
+  reportHeight();
+}
+
+document.getElementById("modeB").onclick = () => { mode = "withB"; reset(); };
+document.getElementById("modeNoB").onclick = () => { mode = "noB"; reset(); };
+document.getElementById("btnStep").onclick = step;
+document.getElementById("btnReset").onclick = reset;
+document.getElementById("btnAuto").onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  if (stepIdx >= MODES[mode].stream.length) reset();
+  document.getElementById("btnAuto").textContent = "暂停";
+  step();
+  autoTimer = setInterval(step, 950);
+};
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HLS 切片延迟与 GOP 首帧秒开缓存 · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tabs, .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .gop-row { display: grid; grid-template-columns: repeat(8, minmax(56px, 1fr)); gap: 6px; overflow-x: auto; margin: 10px 0; }
+  @media (max-width: 640px) { .gop-row { grid-template-columns: repeat(4, 1fr); } }
+  .cell { background: var(--card); border: 2px solid var(--line); border-radius: 9px; padding: 8px 4px; text-align: center; cursor: pointer; transition: all .15s; }
+  .cell.key { border-color: var(--accent); }
+  .cell.sent { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .cell.wait { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); border-style: dashed; }
+  .cell.join { box-shadow: 0 0 0 3px var(--accent-soft); }
+  .cell .k { font-family: ui-monospace, Consolas, monospace; font-weight: 800; font-size: 13px; }
+  .cell .t { font-size: 10px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .cell .s { font-size: 10px; font-weight: 700; margin-top: 3px; min-height: 14px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 16px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .log { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; }
+  .proto-list { display: flex; flex-direction: column; gap: 10px; }
+  .proto { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; }
+  .proto-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+  .track { position: relative; height: 24px; background: var(--stage); border-radius: 8px; overflow: hidden; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .proto .note { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">直播点开为什么能“秒出画面”？HLS 为什么慢十几秒？</h1>
+        <p class="sub">切换两个视图：先看「GOP 首帧秒开缓存」，再直观对比 4 种直播协议的典型延迟。</p>
+      </div>
+      <span class="badge">直播分发 · 教学假设</span>
+    </div>
+
+    <div class="tabs">
+      <button id="tabGop" class="active">视图 1：GOP 首帧秒开缓存</button>
+      <button id="tabProto">视图 2：4 种直播协议延迟对比</button>
+    </div>
+
+    <div id="viewGop" class="stage">
+      <div class="bar">
+        <button id="cacheOn" class="active">开启 GOP 缓存（边缘秒开）</button>
+        <button id="cacheOff">关闭 GOP 缓存（黑屏等下一 I 帧）</button>
+        <span style="font-size:12px;color:var(--muted)">点击下方任意时刻模拟“新观众点进直播间”</span>
+      </div>
+      <div class="gop-row" id="gopRow"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">新观众首帧等待（TTFF）</div><div class="v" id="stTtff">—</div></div>
+        <div class="stat"><div class="k">画面落后主播现场（初始延迟）</div><div class="v" id="stLag">—</div></div>
+      </div>
+      <div class="log" id="gopLog"></div>
+    </div>
+
+    <div id="viewProto" class="stage" hidden>
+      <div class="proto-list" id="protoList"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：开启 GOP 缓存让观众秒开画面，付出的代价是什么？</summary>
+      <p><strong>代价是“初始画面比主播现场慢了一截”！</strong>比如观众在 `t = 1.5s` 进房，服务器立刻补发了 `t = 0s` 开始的 `I0 + P1..P3`，观众瞬间看到清晰画面（首帧极快），但画面内容滞后了 `1.5s`。工程上常用轻微倍速追帧把这段滞后慢慢追平。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+// 教学假设：每 0.5s 一帧示意，GOP = 3.0s（t=0.0 和 t=3.0 为关键帧 I）
+const SLOTS = [
+  { id: 0, label: "I0", t: 0.0, isKey: true },
+  { id: 1, label: "P1", t: 0.5, isKey: false },
+  { id: 2, label: "P2", t: 1.0, isKey: false },
+  { id: 3, label: "P3", t: 1.5, isKey: false },
+  { id: 4, label: "P4", t: 2.0, isKey: false },
+  { id: 5, label: "P5", t: 2.5, isKey: false },
+  { id: 6, label: "I6", t: 3.0, isKey: true },
+  { id: 7, label: "P7", t: 3.5, isKey: false },
+];
+
+let cacheEnabled = true;
+let joinIdx = 3; // 默认观众在 t=1.5s 进房
+
+function renderGop() {
+  document.getElementById("cacheOn").classList.toggle("active", cacheEnabled);
+  document.getElementById("cacheOff").classList.toggle("active", !cacheEnabled);
+
+  const row = document.getElementById("gopRow");
+  row.innerHTML = "";
+  const joinT = SLOTS[joinIdx].t;
+  const lastKey = joinIdx >= 6 ? 6 : 0;
+  const nextKey = joinIdx === 0 || joinIdx === 6 ? joinIdx : (joinIdx < 6 ? 6 : -1);
+
+  SLOTS.forEach((s) => {
+    const cls = ["cell"];
+    if (s.isKey) cls.push("key");
+    if (s.id === joinIdx) cls.push("join");
+
+    let tag = s.isKey ? "关键帧" : "";
+    if (cacheEnabled) {
+      if (s.id >= lastKey && s.id <= joinIdx) { cls.push("sent"); tag = "秒发补齐"; }
+    } else {
+      if (nextKey >= 0 && s.id >= joinIdx && s.id < nextKey) { cls.push("wait"); tag = "黑屏干等"; }
+      else if (s.id === nextKey) { cls.push("sent"); tag = "终于出图"; }
+    }
+
+    const div = document.createElement("div");
+    div.className = cls.join(" ");
+    div.innerHTML = `<div class="k">${s.label}</div><div class="t">t=${s.t.toFixed(1)}s</div><div class="s">${tag}</div>`;
+    div.onclick = () => { joinIdx = s.id; renderGop(); };
+    row.appendChild(div);
+  });
+
+  const ttffEl = document.getElementById("stTtff");
+  const lagEl = document.getElementById("stLag");
+  const logEl = document.getElementById("gopLog");
+
+  if (cacheEnabled) {
+    const lag = +(joinT - SLOTS[lastKey].t).toFixed(1);
+    ttffEl.textContent = "≈ 0.1 s（秒开）";
+    ttffEl.style.color = "var(--ok)";
+    lagEl.textContent = lag === 0 ? "0.0 s（刚好踩到 I 帧）" : `${lag.toFixed(1)} s（补发旧 GOP）`;
+    lagEl.style.color = lag > 1.5 ? "var(--warn)" : "var(--text)";
+    logEl.textContent = lag === 0
+      ? `观众恰好在 ${SLOTS[joinIdx].label} 进房，直接拿到最新关键帧，既秒开又零滞后！`
+      : `边缘节点立刻把缓存的 ${SLOTS[lastKey].label}..${SLOTS[joinIdx].label} 下发给观众：瞬间出画面，初始画面比现场晚 ${lag.toFixed(1)} 秒。`;
+  } else {
+    if (nextKey < 0) {
+      ttffEl.textContent = "需等下一组 I 帧";
+      ttffEl.style.color = "var(--bad)";
+      lagEl.textContent = "—";
+      logEl.textContent = `观众在 P7（t=3.5s）进房，无 GOP 缓存只能黑屏等到下一组 I 帧（例如 t=6.0s）到达！`;
+    } else {
+      const wait = +(SLOTS[nextKey].t - joinT).toFixed(1);
+      ttffEl.textContent = `${wait.toFixed(1)} s（干等 I 帧）`;
+      ttffEl.style.color = wait === 0 ? "var(--ok)" : "var(--bad)";
+      lagEl.textContent = "0.0 s（紧跟最新）";
+      lagEl.style.color = "var(--ok)";
+      logEl.textContent = wait === 0
+        ? `运气极好！观众刚进来就赶上关键帧 ${SLOTS[joinIdx].label}。`
+        : `无 GOP 缓存：观众在 ${SLOTS[joinIdx].label} 进来却没有底图，只能黑屏干等 ${wait.toFixed(1)} 秒直到 ${SLOTS[nextKey].label} 到达！`;
+    }
+  }
+  reportHeight();
+}
+
+const PROTOS = [
+  { name: "经典 HLS（如 3×6s 切片缓冲）", lat: "约 15–20 s", pct: 95, color: "#dc2626", note: "最稳、CDN 成本最低、iOS 原生通吃，但必须等整片切完再缓存多片。" },
+  { name: "LL-HLS / LL-DASH（分片 + 预加载）", lat: "约 2–5 s", pct: 28, color: "#d97706", note: "拆成 0.2–0.5s 小活页并支持阻塞刷新，兼顾大并发与较低延迟。" },
+  { name: "HTTP-FLV（长连接流式不切片）", lat: "约 1–3 s", pct: 18, color: "#2563eb", note: "国内直播间主流单向观看协议，配 GOP 缓存可秒开。" },
+  { name: "WebRTC / WHEP（UDP 实时）", lat: "< 0.5 s", pct: 6, color: "#059669", note: "连麦互动首选，延迟最低，但需要专用媒体节点且带宽成本高于普通 HTTP CDN。" },
+];
+
+function renderProtos() {
+  document.getElementById("protoList").innerHTML = PROTOS.map((p) => `
+    <div class="proto">
+      <div class="proto-head"><span>${p.name}</span><span style="color:${p.color};font-family:ui-monospace,Consolas,monospace">${p.lat}</span></div>
+      <div class="track"><div class="fill" style="width:${p.pct}%;background:${p.color}">${p.pct >= 18 ? p.lat : ""}</div></div>
+      <div class="note">${p.note}</div>
+    </div>
+  `).join("");
+  reportHeight();
+}
+
+document.getElementById("tabGop").onclick = () => {
+  document.getElementById("tabGop").classList.add("active");
+  document.getElementById("tabProto").classList.remove("active");
+  document.getElementById("viewGop").hidden = false;
+  document.getElementById("viewProto").hidden = true;
+  renderGop();
+};
+document.getElementById("tabProto").onclick = () => {
+  document.getElementById("tabProto").classList.add("active");
+  document.getElementById("tabGop").classList.remove("active");
+  document.getElementById("viewProto").hidden = false;
+  document.getElementById("viewGop").hidden = true;
+  renderProtos();
+};
+document.getElementById("cacheOn").onclick = () => { cacheEnabled = true; renderGop(); };
+document.getElementById("cacheOff").onclick = () => { cacheEnabled = false; renderGop(); };
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+renderGop();
+renderProtos();
+</script>
+</body>
+</html>

@@ -18,6 +18,11 @@
       "dir": "03-音频处理与3A"
     },
     {
+      "id": "player",
+      "label": "媒体与播放器",
+      "dir": "04-媒体处理与播放器"
+    },
+    {
       "id": "network",
       "label": "网络与传输",
       "dir": "05-网络与传输协议"
@@ -26,6 +31,11 @@
       "id": "rtc",
       "label": "RTC 实时通信",
       "dir": "06-RTC实时通信"
+    },
+    {
+      "id": "live",
+      "label": "直播与分发",
+      "dir": "07-直播与流媒体分发"
     },
     {
       "id": "client",
@@ -265,6 +275,54 @@
       ],
       "minutes": "3",
       "url": "/lessons/demos/audio-3a-pipeline.html"
+    },
+    {
+      "id": "bframe-dts-pts",
+      "track": "codec",
+      "stage": "B 帧重排",
+      "title": "B 帧解码顺序（DTS）与显示顺序（PTS）",
+      "summary": "逐步对比开启 B 帧（P3 需先暂存重排）与关闭 B 帧（零重排等待，RTC 常用）。",
+      "concept": "02-编解码与画质/B 帧与 DTS-PTS 重排序队列.md",
+      "related_docs": [],
+      "minutes": "3",
+      "url": "/lessons/demos/bframe-dts-pts.html"
+    },
+    {
+      "id": "player-seek",
+      "track": "player",
+      "stage": "进度条 Seek",
+      "title": "播放器进度条 Seek 精确定位与关键帧回退",
+      "summary": "点选任意帧对比精确 Seek（回退 I 帧静默追帧）与关键帧快跳的速度和误差。",
+      "concept": "04-媒体处理与播放器/Seek 精确定位与关键帧回退.md",
+      "related_docs": [],
+      "minutes": "3",
+      "url": "/lessons/demos/player-seek.html"
+    },
+    {
+      "id": "hls-gop-startup",
+      "track": "live",
+      "stage": "秒开与切片",
+      "title": "HLS 切片延迟与 GOP 首帧秒开缓存",
+      "summary": "对比开启/关闭 GOP 缓存的首帧等待与初始滞后，并横向对比 4 种直播协议延迟。",
+      "concept": "07-直播与流媒体分发/HLS、LL-HLS 与 DASH 切片分发.md",
+      "related_docs": [
+        "07-直播与流媒体分发/CDN 回源与 GOP 首帧秒开缓存.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/hls-gop-startup.html"
+    },
+    {
+      "id": "yuv-color-range",
+      "track": "client",
+      "stage": "YUV 偏色",
+      "title": "YUV 转 RGB 色域与范围偏色对比",
+      "summary": "实时像素对比 Limited/Full Range 发灰死黑、BT.601/709 偏色与 U/V 平面反色。",
+      "concept": "08-客户端与跨平台/YUV 转 RGB 着色器与偏色坑.md",
+      "related_docs": [
+        "01-音视频基础/YCbCr 与色度抽样.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/yuv-color-range.html"
     }
   ]
 }

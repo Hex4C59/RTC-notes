@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YUV 转 RGB 色域与范围偏色对比 · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .card h4 { margin: 0 0 6px; font-size: 12.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
+  .diag { margin-top: 10px; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; }
+  .diag.ok { background: var(--ok-soft); color: var(--ok); }
+  .diag.warn { background: var(--warn-soft); color: var(--warn); }
+  .diag.bad { background: var(--bad-soft); color: var(--bad); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">视频明明解码成功了，为什么发灰、死黑、偏色甚至整屏变蓝？</h1>
+        <p class="sub">左侧是编码器写入的真实画面（BT.709 + Limited 16–235），点击右侧错误解读方式看真实像素变化！</p>
+      </div>
+      <span class="badge">YUV → RGB · 实时像素渲染</span>
+    </div>
+
+    <div class="bar">
+      <button data-mode="correct" class="active">正确匹配（BT.709 + Limited）</button>
+      <button data-mode="washout">错配 1：误按 Full Range（发灰起雾）</button>
+      <button data-mode="crush">错配 2：Full 误按 Limited（死黑过曝）</button>
+      <button data-mode="matrix">错配 3：BT.709 误用 BT.601（红绿偏色）</button>
+      <button data-mode="uvswap">错配 4：U/V 平面传反（阿凡达蓝脸）</button>
+    </div>
+
+    <div class="stage">
+      <div class="grid">
+        <div class="card">
+          <h4><span>标准原图（正确解读）</span><span style="color:var(--ok)">参考基准</span></h4>
+          <canvas id="cRef" width="320" height="170"></canvas>
+        </div>
+        <div class="card">
+          <h4><span>当前渲染器输出</span><span id="outTag" style="color:var(--ok)">完全一致</span></h4>
+          <canvas id="cOut" width="320" height="170"></canvas>
+        </div>
+      </div>
+      <div class="diag ok" id="diagBox"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：看到“人物发蓝、嘴唇变青”，优先查色域矩阵还是 U/V 平面顺序？</summary>
+      <p><strong>先查 U/V 平面顺序！</strong><code>BT.601</code> 和 <code>BT.709</code> 错配只会让红绿轻微偏移；只有 <code>NV12 / NV21</code> 或 <code>I420 / YV12</code> 把 <code>U</code>（蓝差）和 <code>V</code>（红差）传反了，才会出现明显的“蓝脸阿凡达”。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const W = 320, H = 170;
+
+function clamp(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+
+// Generate clean reference RGB test card (color bars + skin tone band + grayscale ramp)
+function makeTestRGB() {
+  const arr = new Uint8ClampedArray(W * H * 4);
+  const bars = [
+    [255, 255, 255], [235, 220, 40], [30, 225, 225], [40, 210, 60],
+    [225, 50, 210], [230, 45, 45], [35, 80, 235], [10, 10, 10]
+  ];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let r, g, b;
+      if (y < 95) {
+        const bi = Math.min(7, Math.floor((x / W) * 8));
+        [r, g, b] = bars[bi];
+      } else if (y < 130) {
+        // Warm skin-like gradient + vivid green/red patch
+        if (x < W / 2) {
+          const t = x / (W / 2);
+          r = 235 - t * 35; g = 178 - t * 42; b = 142 - t * 45;
+        } else {
+          const t = (x - W / 2) / (W / 2);
+          r = 200 * (1 - t) + 30 * t; g = 45 * (1 - t) + 195 * t; b = 55;
+        }
+      } else {
+        // Full 0..255 grayscale ramp to expose Limited/Full washout & crush!
+        const l = Math.round((x / (W - 1)) * 255);
+        r = l; g = l; b = l;
+      }
+      const i = (y * W + x) * 4;
+      arr[i] = clamp(r); arr[i + 1] = clamp(g); arr[i + 2] = clamp(b); arr[i + 3] = 255;
+    }
+  }
+  return arr;
+}
+
+// Encode RGB [0..255] -> YUV using BT.709 coefficients
+function rgbToYuv709(r, g, b, fullRange) {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const Y = 0.2126 * rn + 0.7152 * gn + 0.0722 * bn;
+  const U = (bn - Y) / 1.8556;
+  const V = (rn - Y) / 1.5748;
+  if (fullRange) {
+    return [Y * 255, U * 255 + 128, V * 255 + 128];
+  }
+  return [16 + Y * 219, 128 + U * 224, 128 + V * 224];
+}
+
+// Decode YUV -> RGB
+function yuvToRgb(yByte, uByte, vByte, useFullRange, use601) {
+  let y = useFullRange ? yByte / 255 : (yByte - 16) / 219;
+  let u = useFullRange ? (uByte - 128) / 255 : (uByte - 128) / 224;
+  let v = useFullRange ? (vByte - 128) / 255 : (vByte - 128) / 224;
+  let r, g, b;
+  if (use601) {
+    r = y + 1.402 * v;
+    g = y - 0.344136 * u - 0.714136 * v;
+    b = y + 1.772 * u;
+  } else {
+    r = y + 1.5748 * v;
+    g = y - 0.187324 * u - 0.468124 * v;
+    b = y + 1.8556 * u;
+  }
+  return [clamp(r * 255), clamp(g * 255), clamp(b * 255)];
+}
+
+const SRC_RGB = makeTestRGB();
+
+function renderCanvas(id, srcFull, decFull, dec601, swapUV) {
+  const c = document.getElementById(id);
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(W, H);
+  for (let i = 0; i < SRC_RGB.length; i += 4) {
+    const [y, u, v] = rgbToYuv709(SRC_RGB[i], SRC_RGB[i + 1], SRC_RGB[i + 2], srcFull);
+    const [r, g, b] = yuvToRgb(y, swapUV ? v : u, swapUV ? u : v, decFull, dec601);
+    img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+const MODES = {
+  correct: {
+    args: [false, false, false, false],
+    tag: "完全一致", tagColor: "var(--ok)", cls: "ok",
+    msg: "正确匹配：编码端写入 BT.709 + Limited (16–235)，渲染端按相同参数还原，最右黑条沉得下去、红绿与肤色自然。"
+  },
+  washout: {
+    args: [false, true, false, false],
+    tag: "发灰发雾!", tagColor: "var(--warn)", cls: "warn",
+    msg: "Limited 误按 Full Range：看底部灰度条和最右黑条！纯黑（Y=16）变成了深灰，纯白（Y=235）发暗，整张画面像蒙了一层白雾。"
+  },
+  crush: {
+    args: [true, false, false, false],
+    tag: "死黑过曝!", tagColor: "var(--warn)", cls: "warn",
+    msg: "Full 误按 Limited Range：看底部灰度条两端！0–15 全部被压死成纯黑，236–255 全部爆成死白，暗部和亮部细节全丢了。"
+  },
+  matrix: {
+    args: [false, false, true, false],
+    tag: "红绿偏色!", tagColor: "var(--warn)", cls: "warn",
+    msg: "BT.709 误用 BT.601 矩阵：对比中间肤色带和红绿条，红色发暗/偏橙、绿色亮度与色调发生明显偏移（高清视频常见坑）。"
+  },
+  uvswap: {
+    args: [false, false, false, true],
+    tag: "蓝红反转!", tagColor: "var(--bad)", cls: "bad",
+    msg: "U/V 平面传反（如 NV12 当 NV21）：红色变蓝、蓝色变红、肤色变青紫——经典“阿凡达蓝脸”！优先查像素格式与平面顺序。"
+  }
+};
+
+function setMode(key) {
+  const m = MODES[key];
+  document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === key));
+  renderCanvas("cOut", ...m.args);
+  const tag = document.getElementById("outTag");
+  tag.textContent = m.tag;
+  tag.style.color = m.tagColor;
+  const diag = document.getElementById("diagBox");
+  diag.className = `diag ${m.cls}`;
+  diag.textContent = m.msg;
+  reportHeight();
+}
+
+document.querySelectorAll("[data-mode]").forEach((b) => {
+  b.onclick = () => setMode(b.dataset.mode);
+});
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+renderCanvas("cRef", false, false, false, false);
+setMode("correct");
+</script>
+</body>
+</html>
