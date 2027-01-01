@@ -20,6 +20,10 @@ status: growing
 
 先理解“大小为 K 的小根堆”。小根堆的堆顶是堆里最小的值。若堆中保存当前最大的 K 个值，那么堆顶就是这 K 个值里最容易被新数据淘汰的那个。
 
+```algo-demo
+ENG05
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/ENG05.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么

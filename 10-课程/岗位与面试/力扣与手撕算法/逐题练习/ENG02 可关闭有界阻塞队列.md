@@ -20,6 +20,10 @@ status: growing
 
 先把四个词翻成动作。`mutex` 是一把互斥锁，同一时刻只让一个线程读写队列。`condition_variable` 是等待通知的门铃。`wait_for` 会暂时释放锁并等待，醒来后重新拿锁。谓词是“现在能不能继续”的检查，必须在醒来后再次判断。
 
+```algo-demo
+ENG02
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/ENG02.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么

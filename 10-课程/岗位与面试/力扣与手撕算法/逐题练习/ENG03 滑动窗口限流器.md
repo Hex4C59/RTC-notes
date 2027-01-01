@@ -20,6 +20,10 @@ status: growing
 
 把每次“通过”的时间放进递增队列。窗口定义为 `[now-window, now)`，左端点包含，恰好等于 `now-window` 的记录已经离开窗口，所以代码使用 `>=` 清理。
 
+```algo-demo
+ENG03
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/ENG03.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么

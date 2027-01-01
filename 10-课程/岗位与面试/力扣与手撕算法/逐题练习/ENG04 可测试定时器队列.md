@@ -20,6 +20,10 @@ status: growing
 
 回调就是“到时间后要执行的一小段函数”。`std::function<void()>` 是一个可以保存这种无参数、无返回值函数的容器。把任务按 `due` 放进最小堆，堆顶就是最早到期的任务。`now` 由测试传入，不读取系统时钟。
 
+```algo-demo
+ENG04
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/ENG04.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么
