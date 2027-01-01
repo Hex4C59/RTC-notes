@@ -46,9 +46,11 @@ Python 服务直接返回 `dist/index.html` 并托管 `dist/assets`（已移除�
 | `/api/catalog` | 公开笔记目录、路线与专题结构（不含私有进度文件） |
 | `/api/progress` | 实时解析 `00-知识地图/学习路线/我的 RTC 学习进度.md` 与练习代码目录生成 |
 | `/api/code?id=27` | 读取 `E:\Cache\CppPractice\<id>.cpp`（仅数字题号） |
-| `/api/document?path=...` | 返回公开笔记正文与元数据；若对应算法题已生成动画则附带 `demo_id` |
+| `/api/document?path=...` | 返回公开笔记正文与元数据；若对应算法题已生成动画则附带 `demo_id`，若匹配交互动图则附带 `media_demo_id` |
+| `/api/interactive` | 返回 9 大领域的交互动图清单（22 张）、排障案、互动课与速查卡 |
 | `/asset?path=...` | 仅返回知识库根目录内的图片文件 |
-| `/lessons/algo-demos/<name>.html` | 托管已生成的算法题动画演示（离线单文件 HTML） |
+| `/lessons/demos/<name>.html` | 托管音视频/RTC 交互动图（零依赖单文件 HTML，共 22 张） |
+| `/lessons/algo-demos/<name>.html` | 托管已生成的算法题动画演示（离线单文件 HTML，共 287 张） |
 
 ## 算法题动画演示
 
@@ -61,7 +63,7 @@ python -X utf8 tools/algo_demos/build.py --all          # 构建全部动画
 python -X utf8 tools/algo_demos/build.py tools/algo_demos/specs/26.py   # 只构建某题
 ```
 
-笔记文件名以题号开头（如 `0026 ...md`）且已有对应 `lessons/algo-demos/<id>.html` 时，动画会自动插入到该笔记 `## 独立思考`（或 `## 解法`）开头；也可在 Markdown 任意位置写 `algo-demo` 代码块（内容写题号）手动指定位置。修改播放器模板后需用 `--all` 重建全部 HTML。
+笔记文件名以题号开头（如 `0026 ...md`）且已有对应 `lessons/algo-demos/<id>.html` 时，动画会自动插入到该笔记 `## 独立思考`（或 `## 解法`）开头；`ENG*`、`OF*`、`LCR*` 等非纯数字题号通过 Markdown 中的 `algo-demo` 代码块显式嵌入。修改播放器模板后需用 `--all` 重建全部 HTML。运行 `python -m unittest tools/test_study_server.py -v` 可验证服务端路由、动图绑定与隐私隔离。
 
 ## 隐私规则
 

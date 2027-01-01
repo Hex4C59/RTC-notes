@@ -51,6 +51,9 @@ actions = [12, 1, 6, 12, 6, 12, 6]
 
 观察每个二进制位的总次数对 3 取余。
 
+> [!note] 实现对照
+> 当前仓库参考提交版 `labs/algorithms/leetcode-cpp/submit/LCR178.hpp` 采用 `std::unordered_map<int, int>` 计数实现（时间 $O(n)$、空间 $O(n)$），下方逐步动画严格对齐该提交版代码；逐位对 3 取余是进阶的 $O(1)$ 空间优化思路。
+
 ```algo-demo
 LCR178
 ```

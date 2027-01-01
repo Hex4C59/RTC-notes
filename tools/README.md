@@ -22,7 +22,15 @@ python3 tools/vault_structure.py --sync --check
 
 本次文件迁移对照见 `scripts/path_migrations.json`；它只记录旧位置与新位置，不参与阅读顺序生成。
 
-一次性历史维护脚本（`fix_offer_descriptions.py`、`remove_generic_concept_openings.py`、`sync_leetcode_descriptions.py`）已归档到 `tools/scripts/`，顶层保留日常入口（`vault_structure.py`、`vault_interview.py`、`vault_cases.py`、`readability_audit.py`、`study_server.py`、`test_lessons.cjs`）。
+一次性历史维护脚本（`fix_offer_descriptions.py`、`remove_generic_concept_openings.py`、`sync_leetcode_descriptions.py`）已归档到 `tools/scripts/`，顶层保留日常入口（`vault_structure.py`、`vault_interview.py`、`vault_cases.py`、`readability_audit.py`、`study_server.py`、`test_study_server.py`、`test_lessons.cjs`）。
+
+## 学习台服务端单元测试
+
+```bash
+python3 -m unittest tools/test_study_server.py -v
+```
+
+覆盖 `manifest.json` 完整性、私有文件隔离、防路径穿越、`/api/catalog`、`/api/interactive`、`/api/document` 的 `media_demo_id` 绑定以及排障动图静态托管，无需第三方依赖；推送 `main` 分支时会由 `.github/workflows/check.yml` 与结构/题库/可读性及算法动画校验一并执行。
 
 ## 离线演示复测（维护者选做）
 

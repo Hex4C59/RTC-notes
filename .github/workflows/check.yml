@@ -1,0 +1,36 @@
+name: Vault & Study Server Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check vault structure and links
+        run: python3 tools/vault_structure.py --check
+
+      - name: Check interview question bank
+        run: python3 tools/vault_interview.py
+
+      - name: Check beginner readability audit
+        run: python3 tools/readability_audit.py
+
+      - name: Run study server unit & integration tests
+        run: python3 -m unittest tools/test_study_server.py -v
+
+      - name: Verify all 287 algorithm animation specs
+        run: python3 -X utf8 tools/algo_demos/build.py --all --check
