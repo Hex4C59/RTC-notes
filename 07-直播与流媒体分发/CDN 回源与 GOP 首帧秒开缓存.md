@@ -4,7 +4,7 @@ tags: [live/concept, cdn, streaming]
 domain: live
 tracks: [live, network]
 type: concept
-status: growing
+status: stable
 ---
 
 # CDN 回源与 GOP 首帧秒开缓存
@@ -50,6 +50,14 @@ flowchart LR
 ### 2. 防回源风暴（雪崩保护）
 - **Singleflight / 回源合并**：同一路流有 1000 个新观众同时到达一个冷边缘节点时，只放行 **1 条** 上行回源请求，其余 999 个挂起等待同一条流就绪后共享输出。
 - **多级缓存（Edge → Mid-tier → Origin）**：全国上百个边缘节点先汇聚到少数中转大区节点（Mid-tier），源站永远只承接极少量连接。
+
+### 3. 首帧耗时（TTFF）常见拆解对照
+
+| 场景 | 典型首帧等待来源 | 优化抓手 |
+| --- | --- | --- |
+| 命中边缘 + 开 GOP 缓存 | DNS/TCP/TLS + 首 GOP 下发与首帧解码 | HTTP-FLV 长连接复用、短首 GOP、预建连 |
+| 命中边缘 + 无 GOP 缓存 | 额外平均等待 `0.5 × GOP`（4 s GOP 即约 2 s） | 开启 GOP 缓存或缩短关键帧间隔 |
+| 边缘未命中（冷流回源） | 逐级回源握手 + 等待上游首包 | Singleflight 合并、Mid-tier 汇聚、推流预热 |
 
 ## 常见误区与故障表现
 

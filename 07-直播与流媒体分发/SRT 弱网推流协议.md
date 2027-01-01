@@ -4,7 +4,7 @@ tags: [live/concept, network/udp, streaming]
 domain: live
 tracks: [live, network]
 type: concept
-status: growing
+status: stable
 ---
 
 # SRT 弱网推流协议
@@ -58,7 +58,10 @@ flowchart LR
 
 ## 工程要点与取舍
 
-1. **`latency` 经验起点**：SRT 官方通常建议把 `latency` 设为 **至少 `3–4 × RTT`**（例如 RTT = `50 ms` → 配 `200 ms`），让重传有足够时间跑完来回；设太小重传来不及，设太大则白白增加直播延迟。
+1. **`latency` 经验起点**：SRT 官方通常建议把 `latency` 设为 **至少 `3–4 × RTT`**，让重传有足够时间跑完来回；设太小重传来不及，设太大则白白增加直播延迟。常见场景参考：
+   - 同城/区域专线（`RTT = 20 ms`）→ 起点约 `80 ms`（`80000 us`），可再按抖动留余量到 `120 ms`；
+   - 跨省/普通公网（`RTT = 50 ms`）→ 起点约 `200 ms`（`200000 us`）；
+   - 跨洲回源（`RTT = 180 ms`）→ 起点约 `720 ms`（`720000 us`），若丢包高常配到 `1000 ms` 以上。
 2. **注意两端取最大值**：SRT 协商最终使用的接收缓冲延迟是 **推流端与接收端两者 `latency` 中的较大值**。
 3. **常见负载是 MPEG-TS**：SRT 本身只是传输通道，里面最常装的是抗切分/容错较好的 `MPEG-TS` 码流，接入云端后再转封装成 [[HTTP-FLV 拉流服务|FLV]] / [[HLS、LL-HLS 与 DASH 切片分发|HLS]] 分发。
 

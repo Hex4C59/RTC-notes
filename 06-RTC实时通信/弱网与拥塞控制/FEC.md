@@ -2,7 +2,7 @@
 aliases: [Forward Error Correction, 前向纠错, FEC]
 tags: [rtc/concept, rtc/transport, rtc/resilience]
 type: concept
-status: growing
+status: stable
 ---
 
 # FEC
@@ -23,6 +23,16 @@ FEC（Forward Error Correction）在原始媒体之外发送可计算的冗余�
 3. 冗余要占带宽预算；链路已经挤时盲目开 FEC，可能让原始媒体也一起更堵。
 
 ## 它怎么工作（初读版）
+
+```mermaid
+flowchart LR
+    E["编码帧 → 原始媒体包"] --> G["按保护窗口收齐一批包"]
+    G --> F["生成冗余包<br/>(带关联元数据)"]
+    F --> P["原包 + 冗余经 Pacer 发出"]
+    P --> R{"收端缺包数 ≤ 冗余能力?"}
+    R -- 是 --> REC["XOR/RS 重建 → 组帧解码"]
+    R -- 否 --> FB["回退 RTX / PLC / 关键帧刷新"]
+```
 
 ```text
 编码帧 -> 媒体包

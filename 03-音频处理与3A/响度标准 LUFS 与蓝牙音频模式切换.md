@@ -4,7 +4,7 @@ tags: [audio/concept, client/audio, rtc/audio, live/audio]
 domain: audio
 tracks: [audio, client, rtc, live]
 type: concept
-status: growing
+status: stable
 ---
 
 # 响度标准 LUFS 与蓝牙音频模式切换
@@ -84,6 +84,7 @@ flowchart LR
   ffmpeg -i input.wav -af loudnorm=print_format=summary -f null -
   ```
   观察输出中的 `Input Integrated`（整体 LUFS）与 `Input True Peak`（真峰值 dBTP）。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 2]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：单路 `440 Hz`（峰值 `-2.5 dBFS`）测得 `I=-6.2 LUFS / TP=-2.5 dBFS`；两路直接浮点叠加后 `I=-3.1 LUFS / TP=+3.1 dBFS`（直观说明峰值已超 0 dBFS）；加 `alimiter` 后压回 `I=-6.2 LUFS / TP=0.0 dBFS`。
 - **验蓝牙切换**：准备一部连着蓝牙耳机的手机，先播放音乐确认音质，再进房上麦/下麦退出，记录采样率切换、短时中断时长以及退出后音乐音质是否恢复。
 
 ## 阅读导航

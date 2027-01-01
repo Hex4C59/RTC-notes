@@ -4,7 +4,7 @@ tags: [codec/concept, player/video, live/video, rtc/video]
 domain: codec
 tracks: [codec, player, live, rtc]
 type: concept
-status: growing
+status: stable
 ---
 
 # 画质评估 PSNR、SSIM、VMAF 与 AV1-VP9 对比
@@ -79,6 +79,7 @@ flowchart LR
   ```bash
   ffmpeg -i distorted.mp4 -i reference.mp4 -lavfi "[0:v][1:v]psnr;[0:v][1:v]ssim" -f null -
   ```
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 1]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：同一 3 s `640×360@30fps` 合成源下，`bf=0, crf=23`（313,463 B）得 `PSNR=42.75 dB / SSIM=0.9940 / VMAF=95.84`；`bf=2, crf=23`（281,612 B，体积 **-10.2%**）得 `PSNR=42.29 dB / SSIM=0.9933 / VMAF=95.75`；`bf=2, cbr=600k`（265,193 B）得 `PSNR=41.77 dB / SSIM=0.9926 / VMAF=95.38`。可见体积差 10% 时 VMAF 仅差 0.09 分，不能脱离码率与延迟单看一项指标。
 
 ## 阅读导航
 

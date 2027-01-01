@@ -2,7 +2,7 @@
 aliases: [Secure Frame, SFrame 内容保护]
 tags: [rtc/concept, rtc/security, rtc/transport]
 type: concept
-status: growing
+status: stable
 ---
 
 # SFrame
@@ -25,6 +25,12 @@ SFrame（Secure Frame，RFC 9605）提供面向媒体对象的加密封装。它
 ## 一帧媒体经过哪两层保护
 
 以下选择 RFC 9605 允许的“整帧保护”方式讲解；规范也讨论逐包负载保护，二者的开销与包化集成不同。
+
+```mermaid
+flowchart LR
+    A["发送端 A<br/>编码帧 → SFrame 端到端加密"] -->|"SRTP (A↔SFU)"| S["SFU<br/>只解外层 SRTP<br/>按可见元数据转发"]
+    S -->|"SRTP (SFU↔B)"| B["接收端 B<br/>解 SRTP → SFrame 解密 → 解码"]
+```
 
 ```text
 A：采集 → 编码帧 → SFrame 内容保护 → RTP 包化 → A—SFU 的 SRTP

@@ -4,7 +4,7 @@ tags: [player/concept, network/http, streaming]
 domain: player
 tracks: [player, live, network]
 type: concept
-status: growing
+status: stable
 ---
 
 # 点播缓冲、预加载与 HTTP Range
@@ -55,6 +55,15 @@ flowchart LR
 
 ### 3. 短视频预加载（Preload）
 刷短视频时，播放器会在你观看当前第 1 条期间，提前用 Range 请求把**第 2、3 条视频的前 500 KB–1 MB（或首 GOP）**拉进本地磁盘/内存缓存，实现划过去瞬间秒开（注意控制并发和取消逻辑，避免抢当前正在播视频的带宽）。
+
+### 4. HTTP Range 关键响应头与状态码
+
+| 头 / 状态码 | 含义 | 缺失或错误时的表现 |
+| --- | --- | --- |
+| `Accept-Ranges: bytes` | 服务端声明支持字节区间请求 | 播放器无法安全发起分片 Seek |
+| `206 Partial Content` | 成功只返回请求的字节区间 | 若回 `200 OK`，会变成重下整文件 |
+| `Content-Range: bytes 0-1023/1048576` | 本段起止偏移与文件总长度 | 播放器算错总时长或进度条边界 |
+| `416 Range Not Satisfiable` | 请求区间超出文件总长度 | 常见于文件刚更新或旧缓存长度失配 |
 
 ## 常见误区与故障表现
 
