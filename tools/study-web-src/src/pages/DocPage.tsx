@@ -71,6 +71,65 @@ export const DocPage: React.FC<{
       mo.disconnect();
     };
   }, [rendered]);
+  // 渲染正文中的 Mermaid 图表，并在明暗主题切换时自动重绘
+  useEffect(() => {
+    if (!rendered) return;
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>(".mermaid-block"));
+    if (!blocks.length) return;
+    let cancelled = false;
+    let renderSeq = 0;
+
+    const renderAll = async () => {
+      const dark = document.documentElement.classList.contains("dark");
+      const { default: mermaid } = await import("mermaid");
+      if (cancelled) return;
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: dark ? "dark" : "default",
+        fontFamily: 'system-ui, -apple-system, "Microsoft YaHei", sans-serif',
+        flowchart: { useMaxWidth: false, htmlLabels: true },
+        sequence: { useMaxWidth: false },
+      });
+      const seq = ++renderSeq;
+      for (let i = 0; i < blocks.length; i++) {
+        if (cancelled || seq !== renderSeq) return;
+        const block = blocks[i];
+        const canvas = block.querySelector<HTMLElement>(".mermaid-canvas");
+        if (!canvas) continue;
+        const encoded = block.getAttribute("data-mermaid") || "";
+        let src = "";
+        try {
+          src = decodeURIComponent(encoded);
+        } catch {
+          src = encoded;
+        }
+        try {
+          const id = `rtc-mermaid-${Date.now()}-${seq}-${i}`;
+          const { svg } = await mermaid.render(id, src);
+          if (cancelled || seq !== renderSeq) return;
+          canvas.innerHTML = svg;
+          canvas.classList.remove("text-xs", "text-slate-400", "text-rose-500");
+        } catch (e) {
+          if (cancelled || seq !== renderSeq) return;
+          const msg = e instanceof Error ? e.message : String(e);
+          canvas.textContent = `图表渲染失败：${msg}（可展开下方源码查看）`;
+          canvas.classList.add("text-rose-500");
+          const details = block.querySelector("details");
+          if (details) details.open = true;
+        }
+      }
+    };
+
+    void renderAll();
+    const mo = new MutationObserver(() => { void renderAll(); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      cancelled = true;
+      mo.disconnect();
+    };
+  }, [rendered]);
+
   const docKind = useMemo(() => catalog.documents.find((d) => d.path === path)?.kind || doc?.meta?.kind || "", [catalog, path, doc]);
 
   useEffect(() => {

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.264 视频分片与 MTU（FU-A） · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .ctrls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 12px; background: var(--stage); border: 1px solid var(--line); margin-bottom: 12px; }
+  @media (max-width: 600px) { .ctrls { grid-template-columns: 1fr; } }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .frame-bar { background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .arrow-down { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+  .frags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .frag { flex: 1; min-width: 118px; background: var(--card); border: 2px solid var(--ok); border-radius: 10px; padding: 9px 10px; cursor: pointer; transition: all .15s; text-align: center; }
+  .frag:hover { transform: translateY(-2px); }
+  .frag.lost { border-color: var(--bad); background: var(--bad-soft); border-style: dashed; }
+  .frag .flag { font-family: ui-monospace, Consolas, monospace; font-size: 11px; font-weight: 700; color: var(--ok); }
+  .frag.lost .flag { color: var(--bad); }
+  .frag .sz { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .frag .tip { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .verdict { margin-top: 12px; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+  .verdict.ok { background: var(--ok-soft); color: var(--ok); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">一帧视频有 4000 字节，为什么要拆成好几个 UDP 小包（FU-A）？</h1>
+        <p class="sub">拖动帧大小或单包上限（MTU 负载），再点击任意一片模拟丢包，看接收端能不能拼回这一帧。</p>
+      </div>
+      <span class="badge">H.264 分片 · 教学假设</span>
+    </div>
+
+    <div class="ctrls">
+      <div class="ctrl">
+        <label><span>编码后这一帧视频（NALU）大小</span><span class="mono" id="nalVal">4000 B</span></label>
+        <input id="nalSlider" type="range" min="800" max="8000" step="400" value="4000">
+      </div>
+      <div class="ctrl">
+        <label><span>每个 RTP 包最多装视频数据</span><span class="mono" id="mtuVal">1100 B</span></label>
+        <input id="mtuSlider" type="range" min="600" max="1400" step="100" value="1100">
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="frame-bar">
+        <span id="nalLabel">一整帧 H.264 数据（4000 字节）</span>
+        <span id="fragCountLabel"></span>
+      </div>
+      <div class="arrow-down">↓ 如果直接塞进一个 UDP 大包，容易超过网口 MTU（通常约 1500 B）被 IP 分片或丢弃，所以改成 RTP FU-A 主动拆片（点击任意一片模拟丢包）：</div>
+      <div class="frags" id="frags"></div>
+      <div class="verdict ok" id="verdict"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：拆成 4 片后，只要丢了中间第 2 片，剩下的 3 片还能解出半张图吗？</summary>
+      <p><strong>通常不能。</strong>接收端要按 <code>S=1</code>（开始）→ 中间片 → <code>E=1</code>（结束）把整块 NALU 重新拼完整再交给解码器。少了一片就缺一块比特流，通常整帧作废并请求 NACK 补发那一小片。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const nalSlider = document.getElementById("nalSlider");
+const mtuSlider = document.getElementById("mtuSlider");
+let lostSet = new Set();
+
+function render() {
+  const nal = Number(nalSlider.value);
+  const cap = Number(mtuSlider.value);
+  document.getElementById("nalVal").textContent = `${nal} B`;
+  document.getElementById("mtuVal").textContent = `${cap} B`;
+  document.getElementById("nalLabel").textContent = `一整帧 H.264 数据（${nal} 字节）`;
+
+  const frags = [];
+  if (nal <= cap) {
+    frags.push({ idx: 0, bytes: nal, flag: "单一 NALU（无需分片）", tip: "1 个 RTP 包就能装下" });
+  } else {
+    let rem = nal;
+    let i = 0;
+    const total = Math.ceil(nal / cap);
+    while (rem > 0) {
+      const take = Math.min(cap, rem);
+      rem -= take;
+      const isStart = i === 0;
+      const isEnd = i === total - 1;
+      frags.push({
+        idx: i,
+        bytes: take,
+        flag: isStart ? "FU-A  S=1, E=0" : isEnd ? "FU-A  S=0, E=1" : "FU-A  S=0, E=0",
+        tip: isStart ? "开头片（标记起始）" : isEnd ? "结尾片（标记收尾）" : "中间片",
+      });
+      i++;
+    }
+  }
+
+  // Clean out-of-range lost indices
+  lostSet = new Set([...lostSet].filter((x) => x < frags.length));
+  document.getElementById("fragCountLabel").textContent = `拆成 ${frags.length} 个 RTP 包`;
+
+  const el = document.getElementById("frags");
+  el.innerHTML = "";
+  frags.forEach((f) => {
+    const isLost = lostSet.has(f.idx);
+    const div = document.createElement("div");
+    div.className = "frag" + (isLost ? " lost" : "");
+    div.innerHTML = `
+      <div class="flag">${isLost ? "已丢弃 ×" : f.flag}</div>
+      <div class="sz">${f.bytes} B</div>
+      <div class="tip">第 ${f.idx + 1} 片 · ${f.tip}</div>
+    `;
+    div.onclick = () => {
+      if (lostSet.has(f.idx)) lostSet.delete(f.idx); else lostSet.add(f.idx);
+      render();
+    };
+    el.appendChild(div);
+  });
+
+  const v = document.getElementById("verdict");
+  if (lostSet.size === 0) {
+    v.className = "verdict ok";
+    v.textContent = frags.length === 1
+      ? "完整收到：这一帧小于单包上限，不用分片，直接送解码器。"
+      : `完整组帧：从 S=1 到 E=1 的 ${frags.length} 片全部收齐，成功拼回 ${nal} 字节交给解码器！`;
+  } else {
+    v.className = "verdict bad";
+    const missing = [...lostSet].sort((a, b) => a - b).map((x) => `第 ${x + 1} 片`).join("、");
+    v.textContent = `组帧失败：丢了 ${missing}！剩下的 ${frags.length - lostSet.size} 片无法拼成完整画面，必须等 NACK 重传补齐，否则整帧丢弃。`;
+  }
+  reportHeight();
+}
+
+nalSlider.oninput = render;
+mtuSlider.oninput = render;
+
+function reportHeight() {
+  try { parent.postMessage({ type: "rtc-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "rtc-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

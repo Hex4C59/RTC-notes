@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音画同步与主时钟对齐 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .stage { grid-template-columns: 1fr; } }
+  .actor { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+  .actor h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+  .lamp { width: 64px; height: 64px; border-radius: 999px; margin: 0 auto 8px; border: 3px solid var(--line); background: var(--stage); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; transition: transform .08s, background .08s, border-color .08s; }
+  .lamp.beat-a { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); transform: scale(1.12); }
+  .lamp.beat-v { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); transform: scale(1.12); }
+  .pts { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--muted); }
+  .meter-wrap { grid-column: 1 / -1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .meter-bar { position: relative; height: 18px; border-radius: 999px; background: var(--stage); border: 1px solid var(--line); }
+  .center-mark { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--ok); }
+  .needle { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 999px; background: var(--accent); border: 2px solid var(--card); transition: left .18s ease-out, background .18s; }
+  .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; margin-top: 4px; }
+  .status { grid-column: 1 / -1; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; background: var(--ok-soft); color: var(--ok); }
+  .status.bad { background: var(--bad-soft); color: var(--bad); }
+  .status.warn { background: var(--warn-soft); color: var(--warn); }
+  .slider-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12.5px; }
+  .slider-row input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">声音和嘴型怎么做到一起拍响？如果画面卡晚了怎么追回来？</h1>
+        <p class="sub">看两盏节拍灯（代表声音发拍与画面张嘴），对比“各播各的”与“以音频为主时钟”。</p>
+      </div>
+      <span class="badge">音画同步 · 教学假设</span>
+    </div>
+
+    <div class="bar">
+      <button id="modeFree">不同步（各播各的）</button>
+      <button id="modeSync" class="active">以音频为主时钟（推荐）</button>
+      <button id="btnLag" class="warn">模拟画面卡晚 +120 ms</button>
+      <button id="btnEarly" class="warn">模拟画面抢跑 -120 ms</button>
+      <button id="btnReset">恢复对齐</button>
+    </div>
+
+    <div class="stage">
+      <div class="actor">
+        <h3>音频轨（主时钟 · 尽量不动它）</h3>
+        <div class="lamp" id="lampA">拍</div>
+        <div class="pts">当前 PTS：<span id="ptsA">0</span> ms</div>
+      </div>
+      <div class="actor">
+        <h3>视频轨（跟着音频时钟调整）</h3>
+        <div class="lamp" id="lampV">嘴</div>
+        <div class="pts">当前 PTS：<span id="ptsV">0</span> ms</div>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-head">
+          <span>音画差值（视频相对音频）</span>
+          <span id="diffLabel" style="font-family:ui-monospace,Consolas,monospace">0 ms（对齐）</span>
+        </div>
+        <div class="meter-bar">
+          <div class="center-mark" title="0ms 完美对齐"></div>
+          <div class="needle" id="needle" style="left:50%"></div>
+        </div>
+        <div class="ticks"><span>-180ms（画面太早）</span><span>0ms（同步）</span><span>+180ms（画面太晚）</span></div>
+      </div>
+
+      <div class="slider-row">
+        <label for="offSlider"><strong>手动拖动偏移感受一下：</strong></label>
+        <input id="offSlider" type="range" min="-180" max="180" step="10" value="0">
+      </div>
+
+      <div class="status" id="syncStatus">当前对齐良好：声音和画面同时亮灯，人眼看着很自然。</div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：为什么播放器普遍“以音频为主时钟”，而不是拉快/放慢声音去追画面？</summary>
+      <p>因为<strong>人耳对声音速度、破音和断续非常敏感</strong>，哪怕把声音停 20 ms 都会听出来卡顿；而画面多留一帧 30 ms 或偷偷丢掉一帧过期画面，人眼几乎察觉不到。所以宁可让视频去追音频，也不轻易折腾音频。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+let syncMode = "audio-master";
+let offsetMs = 0; // positive = video is behind audio (late)
+let audioClock = 0;
+let last = performance.now();
+let beatIdx = -1;
+let correctTimer = 0;
+let audioFlash = 0;
+let videoFlash = 0;
+
+const lampA = document.getElementById("lampA");
+const lampV = document.getElementById("lampV");
+const slider = document.getElementById("offSlider");
+
+function updateStatus() {
+  const abs = Math.abs(offsetMs);
+  const pct = Math.max(4, Math.min(96, 50 + (offsetMs / 180) * 46));
+  const needle = document.getElementById("needle");
+  needle.style.left = `${pct}%`;
+  needle.style.background = abs <= 30 ? "var(--ok)" : abs <= 80 ? "var(--warn)" : "var(--bad)";
+
+  document.getElementById("diffLabel").textContent =
+    offsetMs === 0 ? "0 ms（完美对齐）" : offsetMs > 0 ? `+${offsetMs} ms（画面晚了）` : `${offsetMs} ms（画面早了）`;
+  slider.value = String(Math.max(-180, Math.min(180, offsetMs)));
+
+  const st = document.getElementById("syncStatus");
+  if (abs <= 30) {
+    st.className = "status";
+    st.textContent = "同步良好（差值 ≤ 30 ms）：两盏灯几乎一起亮，嘴型和声音完全贴合。";
+  } else if (syncMode === "free") {
+    st.className = "status bad";
+    st.textContent = `各播各的：差值停留在 ${offsetMs > 0 ? "+" : ""}${offsetMs} ms 不会自己恢复，观众会明显感觉嘴型和声音错位！`;
+  } else {
+    st.className = "status warn";
+    st.textContent = offsetMs > 0
+      ? `正在追赶：画面晚了 ${offsetMs} ms，视频轨正在跳过过期帧，逐步拉回音频主时钟……`
+      : `正在等待：画面早了 ${Math.abs(offsetMs)} ms，视频轨多显示一会当前帧，等音频主时钟追上……`;
+  }
+  reportHeight();
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  audioClock += dt * 1000;
+
+  // Beat every 900ms
+  const aBeat = Math.floor(audioClock / 900);
+  const vClock = audioClock - offsetMs;
+  const vBeat = Math.floor(vClock / 900);
+
+  if (aBeat !== beatIdx) {
+    beatIdx = aBeat;
+    audioFlash = 0.16;
+  }
+  const vPhase = ((vClock % 900) + 900) % 900;
+  if (vPhase < 160) videoFlash = 0.08;
+
+  audioFlash = Math.max(0, audioFlash - dt);
+  videoFlash = Math.max(0, videoFlash - dt);
+  lampA.classList.toggle("beat-a", audioFlash > 0);
+  lampV.classList.toggle("beat-v", videoFlash > 0);
+
+  document.getElementById("ptsA").textContent = String(Math.round(audioClock % 10000));
+  document.getElementById("ptsV").textContent = String(Math.round((Math.max(0, vClock)) % 10000));
+
+  // Audio-master auto correction
+  if (syncMode === "audio-master" && offsetMs !== 0) {
+    correctTimer += dt;
+    if (correctTimer >= 0.45) {
+      correctTimer = 0;
+      const step = Math.min(20, Math.abs(offsetMs));
+      offsetMs = offsetMs > 0 ? offsetMs - step : offsetMs + step;
+      updateStatus();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById("modeFree").onclick = () => {
+  syncMode = "free";
+  document.getElementById("modeFree").classList.add("active");
+  document.getElementById("modeSync").classList.remove("active");
+  updateStatus();
+};
+document.getElementById("modeSync").onclick = () => {
+  syncMode = "audio-master";
+  correctTimer = 0;
+  document.getElementById("modeSync").classList.add("active");
+  document.getElementById("modeFree").classList.remove("active");
+  updateStatus();
+};
+document.getElementById("btnLag").onclick = () => { offsetMs = 120; correctTimer = 0; updateStatus(); };
+document.getElementById("btnEarly").onclick = () => { offsetMs = -120; correctTimer = 0; updateStatus(); };
+document.getElementById("btnReset").onclick = () => { offsetMs = 0; updateStatus(); };
+slider.oninput = () => { offsetMs = Number(slider.value); correctTimer = 0; updateStatus(); };
+
+function reportHeight() {
+  try { parent.postMessage({ type: "rtc-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "rtc-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+updateStatus();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

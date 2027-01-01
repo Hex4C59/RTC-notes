@@ -274,10 +274,10 @@ export const PlaygroundPage: React.FC<{
         </div>
       )}
 
-      {/* Tab 1: 6 个核心动态图 */}
+      {/* Tab 1: 核心动态图 */}
       {tab === "demos" && activeDemo && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {interactive.rtc_demos.map((d, idx) => {
               const done = Boolean(studyState.demosDone[d.id]);
               const active = d.id === activeDemo.id;
