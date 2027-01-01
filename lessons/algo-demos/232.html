@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力扣 232 用栈实现队列（双栈惰性倒换） · 动画演示</title>
+<style>
+  :root {
+    --page-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --stage-bg: #fafbfc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --cell-bg: #ffffff;
+    --cell-border: #d1d5db;
+    --code-bg: #f3f4f6;
+    --code-text: #1f2937;
+    --code-ln: #9ca3af;
+    --code-hl: #dbeafe;
+    --btn-bg: #ffffff;
+    --btn-hover: #f3f4f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark {
+    --page-bg: #0b1120;
+    --card-bg: #0f172a;
+    --stage-bg: #131c31;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263349;
+    --cell-bg: #1e293b;
+    --cell-border: #334155;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-ln: #64748b;
+    --code-hl: rgba(37, 99, 235, 0.32);
+    --btn-bg: #1e293b;
+    --btn-hover: #27354d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.standalone { background: var(--page-bg); padding: 20px 14px; }
+  body.standalone .demo-card { max-width: 940px; margin: 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .demo-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; }
+  .demo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .demo-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .demo-open { font-size: 12px; color: var(--muted); text-decoration: none; display: none; }
+  body.standalone .demo-open { display: inline; color: var(--accent); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .ctrl-label { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  button.pill { appearance: none; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; font-family: inherit; }
+  button.pill:hover { background: var(--btn-hover); }
+  button.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  input.custom-input { border: 1px solid var(--border); background: var(--btn-bg); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .custom-err { color: #dc2626; font-size: 12px; width: 100%; }
+
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 2px 0 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+  .vars-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .var-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(37,99,235,0.08); color: var(--text); border: 1px solid rgba(37,99,235,0.18); padding: 2px 8px; border-radius: 6px; }
+  .var-chip b { color: var(--accent); font-weight: 600; }
+
+  .stage-box { background: var(--stage-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px 14px; }
+  .row-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row-wrap:last-of-type { margin-bottom: 0; }
+  .row-label { width: 54px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+  .grid-scroll { overflow-x: auto; padding: 10px 6px 8px 4px; flex: 1; min-width: 0; }
+  .cells-grid { display: grid; grid-template-rows: auto minmax(var(--cell-h, 50px), auto) 18px auto; row-gap: 3px; column-gap: var(--cell-gap, 10px); align-items: center; margin: 0 auto; width: max-content; }
+  .cell { grid-row: 2; min-height: var(--cell-h, 50px); border-radius: 10px; border: 1.5px solid var(--cell-border); background: var(--cell-bg); display: flex; align-items: center; justify-content: center; font-size: var(--cell-font, 20px); font-weight: 600; position: relative; color: var(--text); transition: border-color .15s, background .15s; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .cell .space-mark { color: var(--muted); font-weight: 400; font-size: var(--cell-font, 20px); }
+  .cell-idx { grid-row: 3; text-align: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ptr-slot { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; flex-wrap: wrap; }
+  .ptr-slot.top { grid-row: 1; }
+  .ptr-slot.bottom { grid-row: 4; }
+
+  .st-answer { background: #ecfdf5 !important; border-color: #34d399 !important; color: #065f46 !important; }
+  html.dark .st-answer { background: rgba(16,185,129,0.14) !important; border-color: rgba(16,185,129,0.5) !important; color: #6ee7b7 !important; }
+  .st-active { border-color: #2563eb !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #eff6ff !important; }
+  html.dark .st-active { background: rgba(37,99,235,0.18) !important; }
+  .st-compare { background: #fff7ed !important; border-color: #fb923c !important; }
+  html.dark .st-compare { background: rgba(251,146,60,0.16) !important; }
+  .st-written { background: #fef9c3 !important; border-color: #eab308 !important; }
+  html.dark .st-written { background: rgba(234,179,8,0.2) !important; }
+  .st-dim { opacity: 0.52; background: transparent !important; }
+  .st-placeholder { border-style: dashed !important; color: var(--muted) !important; background: transparent !important; font-weight: 400 !important; }
+  .st-warn { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  html.dark .st-warn { background: rgba(239,68,68,0.16) !important; color: #fca5a5 !important; }
+
+  .cell-ring { position: absolute; inset: -5px; border-radius: 13px; pointer-events: none; border: 2px dashed #10b981; }
+  .box-overlay { grid-row: 2; pointer-events: none; border-radius: 13px; margin: -7px -4px; position: relative; align-self: stretch; }
+  .box-label { position: absolute; top: -10px; left: 8px; font-size: 10px; background: var(--card-bg); padding: 0 5px; border-radius: 4px; font-weight: 600; }
+
+  .ptr-badge { color: #fff; font-size: var(--ptr-font, 11px); font-weight: 600; padding: 2px 6px; border-radius: 5px; position: relative; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  .ptr-badge.top::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: inherit; }
+  .ptr-badge.bottom::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-bottom-color: inherit; }
+
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; min-height: 20px; line-height: 1.55; }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .code-panel { position: relative; background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 20px; color: var(--code-text); max-height: 340px; }
+  .code-line { display: flex; white-space: pre; padding: 0 10px 0 0; border-left: 3px solid transparent; }
+  .code-line.hl { background: var(--code-hl); border-left-color: var(--accent); }
+  .code-line .ln { width: 28px; flex: none; text-align: right; padding-right: 10px; color: var(--code-ln); user-select: none; }
+  .explain-panel { border: 1px solid var(--border); border-left: 4px solid #2563eb; border-radius: 10px; padding: 13px 15px; font-size: 13.5px; line-height: 1.65; background: var(--card-bg); }
+  .explain-panel.tone-success { border-left-color: #16a34a; }
+  .explain-panel.tone-warn { border-left-color: #ea580c; }
+  .explain-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .explain-text { color: var(--text); opacity: 0.88; }
+  .explain-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: rgba(148,163,184,0.16); padding: 1px 5px; border-radius: 4px; }
+
+  .playback-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .playback-bar button.pill { padding: 7px 14px; }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; min-width: 84px; }
+  button.pill.primary:hover { background: var(--accent-hover); }
+  .step-counter { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 56px; }
+</style>
+</head>
+<body>
+<div class="demo-card">
+  <div class="demo-header">
+    <h2 class="demo-title" id="demoTitle"></h2>
+    <a class="demo-open" id="demoOpenLink" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <div class="ctrl-row" id="modeRow" style="display:none"></div>
+  <div class="ctrl-row" id="caseRow"></div>
+  <div class="legend-bar" id="legendBar"></div>
+  <div class="stage-box" id="stageBox"></div>
+  <div class="detail-grid">
+    <div class="code-panel" id="codePanel"></div>
+    <div class="explain-panel" id="explainPanel"></div>
+  </div>
+  <div class="playback-bar">
+    <button class="pill" id="btnReset" title="回到第 1 步">⏮ 重置</button>
+    <button class="pill" id="btnPrev">◀ 上一步</button>
+    <button class="pill primary" id="btnPlay">⏸ 暂停</button>
+    <button class="pill" id="btnNext">下一步 ▶</button>
+    <button class="pill" id="btnSpeed" title="切换播放速度">速度: 1x</button>
+    <span class="step-counter" id="stepCounter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+const DATA = {"id": "232", "title": "力扣 232 用栈实现队列（双栈惰性倒换）", "inputLabel": "选操作：", "modeLabel": "写法对比：", "customPlaceholder": "+x 入队 - 出队 ? 队头，如：+1 +2 ? - +3 - -", "modes": [{"key": "main", "label": "", "code": "#include <stack>\n\nclass MyQueue {\n    std::stack<int> incoming;\n    std::stack<int> outgoing;\n    void prepareFront() {\n        if (!outgoing.empty()) return;\n        while (!incoming.empty()) {\n            outgoing.push(incoming.top());\n            incoming.pop();\n        }\n    }\n\npublic:\n    MyQueue() = default;\n    void push(int x) { incoming.push(x); }\n    int pop() {\n        prepareFront();\n        int front = outgoing.top();\n        outgoing.pop();\n        return front;\n    }\n    int peek() {\n        prepareFront();\n        return outgoing.top();\n    }\n    bool empty() { return incoming.empty() && outgoing.empty(); }\n};", "legend": [{"type": "fill", "color": "blue", "text": "incoming（入栈区，栈顶在右侧）"}, {"type": "fill", "color": "green", "text": "outgoing（出栈区，栈顶即队头）"}, {"type": "fill", "color": "orange", "text": "本轮刚入栈/搬移/弹出元素"}]}], "defaultMode": "main", "cases": [{"label": "经典交错 +1 +2 ? - +3 - -", "input": {"ops": [{"type": "push", "v": 1}, {"type": "push", "v": 2}, {"type": "peek"}, {"type": "pop"}, {"type": "push", "v": 3}, {"type": "pop"}, {"type": "pop"}]}}, {"label": "批量入再批量出", "input": {"ops": [{"type": "push", "v": 10}, {"type": "push", "v": 20}, {"type": "push", "v": 30}, {"type": "pop"}, {"type": "pop"}, {"type": "pop"}]}}, {"label": "outgoing 未空继续 push", "input": {"ops": [{"type": "push", "v": 5}, {"type": "push", "v": 6}, {"type": "pop"}, {"type": "push", "v": 7}, {"type": "peek"}]}}, {"label": "单元素进出", "input": {"ops": [{"type": "push", "v": 9}, {"type": "peek"}, {"type": "pop"}]}}], "precomputed": {"main": [[{"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "incoming", "value": 0}, {"name": "outgoing", "value": 0}], "caption": "双栈模拟队列：push 只压 incoming；pop/peek 在 outgoing 空时才整体倒入", "title": "初始化双栈 MyQueue", "text": "每个元素最多经历 1 次入 `incoming`、1 次倒入 `outgoing`、1 次弹出，均摊时间 **O(1)**。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "compare", "ring": "", "v": 1}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(1)"}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 0}], "caption": "push(1) 直接压入 incoming 栈顶", "title": "push(1)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 1}, {"cls": "compare", "ring": "", "v": 2}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(2)"}, {"name": "incSize", "value": 2}, {"name": "outSize", "value": 0}], "caption": "push(2) 直接压入 incoming 栈顶", "title": "push(2)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 1}], "pointers": [{"pos": "top", "color": "green", "idx": 1, "label": "队头"}], "boxes": []}], "lines": [8, 9, 10], "vars": [{"name": "action", "value": "prepareFront()"}, {"name": "moved", "value": 2}, {"name": "outTop", "value": 1}], "caption": "outgoing 为空：把 incoming 全部倒进 outgoing，顺序反转后队头就在栈顶！", "title": "prepareFront() 整体搬移", "text": "只有在 `outgoing` 完全空时才搬移；反序压栈后，最早入队的元素正好位于 `outgoing` 栈顶。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 2}, {"cls": "compare", "ring": "", "v": 1}], "pointers": [{"pos": "top", "color": "green", "idx": 1, "label": "队头"}], "boxes": []}], "lines": [25], "vars": [{"name": "op", "value": "peek()"}, {"name": "ret", "value": 1}], "caption": "peek() 返回 outgoing 栈顶 1（不弹出）", "title": "peek() → 1", "text": "`outgoing` 非空，直接返回栈顶 `1`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 2}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 1}, {"name": "empty", "value": false}], "caption": "pop() 弹出 outgoing 栈顶 1", "title": "pop() → 1", "text": "先进先出弹出 `1`，剩余 `1` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "compare", "ring": "", "v": 3}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 2}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(3)"}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 1}], "caption": "push(3) 直接压入 incoming 栈顶", "title": "push(3)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 3}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 2}, {"name": "empty", "value": false}], "caption": "pop() 弹出 outgoing 栈顶 2", "title": "pop() → 2", "text": "先进先出弹出 `2`，剩余 `1` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "compare", "ring": "", "v": 3}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [8, 9, 10], "vars": [{"name": "action", "value": "prepareFront()"}, {"name": "moved", "value": 1}, {"name": "outTop", "value": 3}], "caption": "outgoing 为空：把 incoming 全部倒进 outgoing，顺序反转后队头就在栈顶！", "title": "prepareFront() 整体搬移", "text": "只有在 `outgoing` 完全空时才搬移；反序压栈后，最早入队的元素正好位于 `outgoing` 栈顶。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 3}, {"name": "empty", "value": true}], "caption": "pop() 弹出 outgoing 栈顶 3", "title": "pop() → 3", "text": "先进先出弹出 `3`，剩余 `0` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [27], "vars": [{"name": "empty", "value": true}, {"name": "incSize", "value": 0}, {"name": "outSize", "value": 0}], "caption": "操作完成：incoming 剩 0 个，outgoing 剩 0 个", "title": "结束：双栈状态核对", "text": "只要保证“不为空绝不倒入”，先入队的元素永远排在后入队之前。", "tone": "success", "graph": null}], [{"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "incoming", "value": 0}, {"name": "outgoing", "value": 0}], "caption": "双栈模拟队列：push 只压 incoming；pop/peek 在 outgoing 空时才整体倒入", "title": "初始化双栈 MyQueue", "text": "每个元素最多经历 1 次入 `incoming`、1 次倒入 `outgoing`、1 次弹出，均摊时间 **O(1)**。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "compare", "ring": "", "v": 10}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(10)"}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 0}], "caption": "push(10) 直接压入 incoming 栈顶", "title": "push(10)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 10}, {"cls": "compare", "ring": "", "v": 20}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(20)"}, {"name": "incSize", "value": 2}, {"name": "outSize", "value": 0}], "caption": "push(20) 直接压入 incoming 栈顶", "title": "push(20)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 10}, {"cls": "active", "ring": "", "v": 20}, {"cls": "compare", "ring": "", "v": 30}], "pointers": [{"pos": "top", "color": "blue", "idx": 2, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(30)"}, {"name": "incSize", "value": 3}, {"name": "outSize", "value": 0}], "caption": "push(30) 直接压入 incoming 栈顶", "title": "push(30)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 30}, {"cls": "answer", "ring": "", "v": 20}, {"cls": "compare", "ring": "", "v": 10}], "pointers": [{"pos": "top", "color": "green", "idx": 2, "label": "队头"}], "boxes": []}], "lines": [8, 9, 10], "vars": [{"name": "action", "value": "prepareFront()"}, {"name": "moved", "value": 3}, {"name": "outTop", "value": 10}], "caption": "outgoing 为空：把 incoming 全部倒进 outgoing，顺序反转后队头就在栈顶！", "title": "prepareFront() 整体搬移", "text": "只有在 `outgoing` 完全空时才搬移；反序压栈后，最早入队的元素正好位于 `outgoing` 栈顶。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 30}, {"cls": "answer", "ring": "", "v": 20}], "pointers": [{"pos": "top", "color": "green", "idx": 1, "label": "队头"}], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 10}, {"name": "empty", "value": false}], "caption": "pop() 弹出 outgoing 栈顶 10", "title": "pop() → 10", "text": "先进先出弹出 `10`，剩余 `2` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 30}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 20}, {"name": "empty", "value": false}], "caption": "pop() 弹出 outgoing 栈顶 20", "title": "pop() → 20", "text": "先进先出弹出 `20`，剩余 `1` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 30}, {"name": "empty", "value": true}], "caption": "pop() 弹出 outgoing 栈顶 30", "title": "pop() → 30", "text": "先进先出弹出 `30`，剩余 `0` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [27], "vars": [{"name": "empty", "value": true}, {"name": "incSize", "value": 0}, {"name": "outSize", "value": 0}], "caption": "操作完成：incoming 剩 0 个，outgoing 剩 0 个", "title": "结束：双栈状态核对", "text": "只要保证“不为空绝不倒入”，先入队的元素永远排在后入队之前。", "tone": "success", "graph": null}], [{"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "incoming", "value": 0}, {"name": "outgoing", "value": 0}], "caption": "双栈模拟队列：push 只压 incoming；pop/peek 在 outgoing 空时才整体倒入", "title": "初始化双栈 MyQueue", "text": "每个元素最多经历 1 次入 `incoming`、1 次倒入 `outgoing`、1 次弹出，均摊时间 **O(1)**。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "compare", "ring": "", "v": 5}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(5)"}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 0}], "caption": "push(5) 直接压入 incoming 栈顶", "title": "push(5)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 5}, {"cls": "compare", "ring": "", "v": 6}], "pointers": [{"pos": "top", "color": "blue", "idx": 1, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(6)"}, {"name": "incSize", "value": 2}, {"name": "outSize", "value": 0}], "caption": "push(6) 直接压入 incoming 栈顶", "title": "push(6)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 6}, {"cls": "compare", "ring": "", "v": 5}], "pointers": [{"pos": "top", "color": "green", "idx": 1, "label": "队头"}], "boxes": []}], "lines": [8, 9, 10], "vars": [{"name": "action", "value": "prepareFront()"}, {"name": "moved", "value": 2}, {"name": "outTop", "value": 5}], "caption": "outgoing 为空：把 incoming 全部倒进 outgoing，顺序反转后队头就在栈顶！", "title": "prepareFront() 整体搬移", "text": "只有在 `outgoing` 完全空时才搬移；反序压栈后，最早入队的元素正好位于 `outgoing` 栈顶。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 6}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 5}, {"name": "empty", "value": false}], "caption": "pop() 弹出 outgoing 栈顶 5", "title": "pop() → 5", "text": "先进先出弹出 `5`，剩余 `1` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "compare", "ring": "", "v": 7}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 6}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(7)"}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 1}], "caption": "push(7) 直接压入 incoming 栈顶", "title": "push(7)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 7}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "compare", "ring": "", "v": 6}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [25], "vars": [{"name": "op", "value": "peek()"}, {"name": "ret", "value": 6}], "caption": "peek() 返回 outgoing 栈顶 6（不弹出）", "title": "peek() → 6", "text": "`outgoing` 非空，直接返回栈顶 `6`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "active", "ring": "", "v": 7}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "answer", "ring": "", "v": 6}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [27], "vars": [{"name": "empty", "value": false}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 1}], "caption": "操作完成：incoming 剩 1 个，outgoing 剩 1 个", "title": "结束：双栈状态核对", "text": "只要保证“不为空绝不倒入”，先入队的元素永远排在后入队之前。", "tone": "success", "graph": null}], [{"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [15], "vars": [{"name": "incoming", "value": 0}, {"name": "outgoing", "value": 0}], "caption": "双栈模拟队列：push 只压 incoming；pop/peek 在 outgoing 空时才整体倒入", "title": "初始化双栈 MyQueue", "text": "每个元素最多经历 1 次入 `incoming`、1 次倒入 `outgoing`、1 次弹出，均摊时间 **O(1)**。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [{"cls": "compare", "ring": "", "v": 9}], "pointers": [{"pos": "top", "color": "blue", "idx": 0, "label": "top"}], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [16], "vars": [{"name": "op", "value": "push(9)"}, {"name": "incSize", "value": 1}, {"name": "outSize", "value": 0}], "caption": "push(9) 直接压入 incoming 栈顶", "title": "push(9)", "text": "入队无需搬移 `outgoing`，直接压入 `incoming`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "compare", "ring": "", "v": 9}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [8, 9, 10], "vars": [{"name": "action", "value": "prepareFront()"}, {"name": "moved", "value": 1}, {"name": "outTop", "value": 9}], "caption": "outgoing 为空：把 incoming 全部倒进 outgoing，顺序反转后队头就在栈顶！", "title": "prepareFront() 整体搬移", "text": "只有在 `outgoing` 完全空时才搬移；反序压栈后，最早入队的元素正好位于 `outgoing` 栈顶。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [{"cls": "compare", "ring": "", "v": 9}], "pointers": [{"pos": "top", "color": "green", "idx": 0, "label": "队头"}], "boxes": []}], "lines": [25], "vars": [{"name": "op", "value": "peek()"}, {"name": "ret", "value": 9}], "caption": "peek() 返回 outgoing 栈顶 9（不弹出）", "title": "peek() → 9", "text": "`outgoing` 非空，直接返回栈顶 `9`。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [19, 20, 21], "vars": [{"name": "op", "value": "pop()"}, {"name": "ret", "value": 9}, {"name": "empty", "value": true}], "caption": "pop() 弹出 outgoing 栈顶 9", "title": "pop() → 9", "text": "先进先出弹出 `9`，剩余 `0` 个元素。", "tone": "info", "graph": null}, {"rows": [{"label": "incoming", "cells": [], "pointers": [], "boxes": []}, {"label": "outgoing", "cells": [], "pointers": [], "boxes": []}], "lines": [27], "vars": [{"name": "empty", "value": true}, {"name": "incSize", "value": 0}, {"name": "outSize", "value": 0}], "caption": "操作完成：incoming 剩 0 个，outgoing 剩 0 个", "title": "结束：双栈状态核对", "text": "只要保证“不为空绝不倒入”，先入队的元素永远排在后入队之前。", "tone": "success", "graph": null}]]}};
+const GENERATE_FRAMES = new Function("input", "modeKey", "const ops = input.ops;\nconst inc = [], out = [];\nconst frames = [];\n\nconst makeRows = (hiInc, hiOut) => [\n  {\n    label: 'incoming',\n    cells: inc.map((v, i) => ({ v, cls: i === hiInc ? 'compare' : 'active' })),\n    pointers: inc.length ? [{ idx: inc.length - 1, label: 'top', pos: 'top', color: 'blue' }] : []\n  },\n  {\n    label: 'outgoing',\n    cells: out.map((v, i) => ({ v, cls: i === hiOut ? 'compare' : 'answer' })),\n    pointers: out.length ? [{ idx: out.length - 1, label: '队头', pos: 'top', color: 'green' }] : []\n  }\n];\n\nframes.push({\n  rows: makeRows(-1, -1),\n  line: 15,\n  vars: { incoming: 0, outgoing: 0 },\n  caption: '双栈模拟队列：push 只压 incoming；pop/peek 在 outgoing 空时才整体倒入',\n  title: '初始化双栈 MyQueue',\n  text: '每个元素最多经历 1 次入 `incoming`、1 次倒入 `outgoing`、1 次弹出，均摊时间 **O(1)**。'\n});\n\nfor (const op of ops) {\n  if (op.type === 'push') {\n    inc.push(op.v);\n    frames.push({\n      rows: makeRows(inc.length - 1, -1),\n      line: 16,\n      vars: { op: `push(${op.v})`, incSize: inc.length, outSize: out.length },\n      caption: `push(${op.v}) 直接压入 incoming 栈顶`,\n      title: `push(${op.v})`,\n      text: `入队无需搬移 \\`outgoing\\`，直接压入 \\`incoming\\`。`\n    });\n  } else {\n    if (out.length === 0) {\n      while (inc.length > 0) {\n        const x = inc.pop();\n        out.push(x);\n      }\n      frames.push({\n        rows: makeRows(-1, out.length - 1),\n        lines: [8, 9, 10],\n        vars: { action: 'prepareFront()', moved: out.length, outTop: out.length ? out[out.length - 1] : '空' },\n        caption: `outgoing 为空：把 incoming 全部倒进 outgoing，顺序反转后队头就在栈顶！`,\n        title: 'prepareFront() 整体搬移',\n        text: '只有在 `outgoing` 完全空时才搬移；反序压栈后，最早入队的元素正好位于 `outgoing` 栈顶。'\n      });\n    }\n    if (op.type === 'peek') {\n      const top = out[out.length - 1];\n      frames.push({\n        rows: makeRows(-1, out.length - 1),\n        line: 25,\n        vars: { op: 'peek()', ret: top },\n        caption: `peek() 返回 outgoing 栈顶 ${top}（不弹出）`,\n        title: `peek() → ${top}`,\n        text: `\\`outgoing\\` 非空，直接返回栈顶 \\`${top}\\`。`\n      });\n    } else {\n      const top = out.pop();\n      frames.push({\n        rows: makeRows(-1, -1),\n        lines: [19, 20, 21],\n        vars: { op: 'pop()', ret: top, empty: inc.length === 0 && out.length === 0 },\n        caption: `pop() 弹出 outgoing 栈顶 ${top}`,\n        title: `pop() → ${top}`,\n        text: `先进先出弹出 \\`${top}\\`，剩余 \\`${inc.length + out.length}\\` 个元素。`\n      });\n    }\n  }\n}\n\nframes.push({\n  rows: makeRows(-1, -1),\n  line: 27,\n  vars: { empty: inc.length === 0 && out.length === 0, incSize: inc.length, outSize: out.length },\n  caption: `操作完成：incoming 剩 ${inc.length} 个，outgoing 剩 ${out.length} 个`,\n  title: '结束：双栈状态核对',\n  text: '只要保证“不为空绝不倒入”，先入队的元素永远排在后入队之前。',\n  tone: 'success'\n});\nreturn frames;");
+const PARSE_CUSTOM = "const toks = String(text).trim().split(/[\\s,，]+/).filter(Boolean);\nif (!toks.length || toks.length > 10) throw new Error('请输入 1~10 个操作（+x 入队，- 出队，? 看队头）');\nconst ops = toks.map(t => {\n  if (t === '-' || t === 'pop') return { type: 'pop' };\n  if (t === '?' || t === 'peek') return { type: 'peek' };\n  const m = t.match(/^\\+(-?\\d+)$/);\n  if (!m) throw new Error('无法识别：' + t + '（用 +数字、- 或 ?）');\n  return { type: 'push', v: Number(m[1]) };\n});\nreturn { ops };" === null ? null : new Function("text", "const toks = String(text).trim().split(/[\\s,，]+/).filter(Boolean);\nif (!toks.length || toks.length > 10) throw new Error('请输入 1~10 个操作（+x 入队，- 出队，? 看队头）');\nconst ops = toks.map(t => {\n  if (t === '-' || t === 'pop') return { type: 'pop' };\n  if (t === '?' || t === 'peek') return { type: 'peek' };\n  const m = t.match(/^\\+(-?\\d+)$/);\n  if (!m) throw new Error('无法识别：' + t + '（用 +数字、- 或 ?）');\n  return { type: 'push', v: Number(m[1]) };\n});\nreturn { ops };");
+
+const COLORS = {
+  blue:   { badge: "#2563eb", border: "#3b82f6", bg: "#eff6ff", text: "#1d4ed8" },
+  green:  { badge: "#10b981", border: "#10b981", bg: "#ecfdf5", text: "#047857" },
+  orange: { badge: "#f97316", border: "#f97316", bg: "#fff7ed", text: "#c2410c" },
+  purple: { badge: "#8b5cf6", border: "#8b5cf6", bg: "#f5f3ff", text: "#6d28d9" },
+  rose:   { badge: "#e11d48", border: "#e11d48", bg: "#fff1f2", text: "#be123c" },
+  slate:  { badge: "#475569", border: "#64748b", bg: "#f8fafc", text: "#334155" }
+};
+const SPEEDS = [0.5, 1, 1.5, 2, 4];
+const STATE_CLASSES = ["st-answer", "st-active", "st-compare", "st-written", "st-dim", "st-placeholder", "st-warn"];
+
+let modeIdx = Math.max(0, DATA.modes.findIndex(m => m.key === (DATA.defaultMode || DATA.modes[0].key)));
+let caseIdx = 0;
+let customInput = null;
+let frames = [];
+let stepIdx = 0;
+let playing = false;
+let speedIdx = 1;
+let timer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtInline(s) {
+  return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+}
+function isDarkMode() {
+  return new URLSearchParams(location.search).get("theme") === "dark" || document.documentElement.classList.contains("dark");
+}
+function currentMode() { return DATA.modes[modeIdx]; }
+function currentCase() { return DATA.cases[caseIdx]; }
+
+function normalizeFrame(f) {
+  const out = Object.assign({}, f);
+  if (!out.rows) {
+    out.rows = [{
+      label: f.arrayLabel || "",
+      cells: f.array || [],
+      pointers: f.pointers || [],
+      boxes: f.boxes || []
+    }];
+  }
+  out.rows = out.rows.map(r => {
+    const ptrs = r.pointers || [];
+    const cells = (r.cells || []).map(c => {
+      if (c !== null && typeof c === "object") return c;
+      return { v: c, cls: "", ring: "" };
+    });
+    // 指针指向末尾下一格（如 end = s.size()）时补一个占位格承接指针标签
+    const maxP = ptrs.reduce((m, p) => Math.max(m, Number(p.idx) || 0), -1);
+    while (cells.length <= maxP) cells.push({ v: null, cls: "placeholder", ring: "" });
+    return {
+      label: r.label || "",
+      cells,
+      pointers: ptrs,
+      boxes: r.boxes || []
+    };
+  });
+  out.lines = f.lines || (typeof f.line === "number" && f.line > 0 ? [f.line] : []);
+  out.vars = f.vars ? (Array.isArray(f.vars) ? f.vars : Object.keys(f.vars).map(k => ({ name: k, value: f.vars[k] }))) : [];
+  out.caption = out.caption || "";
+  return out;
+}
+
+function loadFrames(keepIndex) {
+  stopTimer();
+  if (caseIdx === -1) {
+    const modeKey = currentMode().key;
+    try {
+      frames = GENERATE_FRAMES(customInput, modeKey).map(normalizeFrame);
+      if (!frames.length) throw new Error("empty frames");
+    } catch (e) {
+      frames = GENERATE_FRAMES(DATA.cases[0].input, modeKey).map(normalizeFrame);
+      caseIdx = 0; customInput = null;
+    }
+  } else {
+    frames = DATA.precomputed[currentMode().key][caseIdx].map(normalizeFrame);
+  }
+  stepIdx = keepIndex ? Math.min(stepIdx, frames.length - 1) : 0;
+  renderControls();
+  renderAll();
+  startTimer();
+}
+
+function renderControls() {
+  document.getElementById("demoTitle").textContent = DATA.title + " · 动画演示";
+  const modeRow = document.getElementById("modeRow");
+  modeRow.innerHTML = "";
+  if (DATA.modes.length > 1) {
+    modeRow.style.display = "flex";
+    if (DATA.modeLabel) {
+      const lab = document.createElement("span");
+      lab.className = "ctrl-label";
+      lab.textContent = DATA.modeLabel;
+      modeRow.appendChild(lab);
+    }
+    DATA.modes.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (i === modeIdx ? " active" : "");
+      b.textContent = m.label || m.key;
+      b.onclick = () => {
+        modeIdx = i;
+        if (caseIdx === -1) caseIdx = 0;
+        customInput = null;
+        loadFrames(false);
+      };
+      modeRow.appendChild(b);
+    });
+  } else {
+    modeRow.style.display = "none";
+  }
+
+  const caseRow = document.getElementById("caseRow");
+  caseRow.innerHTML = "";
+  const clab = document.createElement("span");
+  clab.className = "ctrl-label";
+  clab.textContent = DATA.inputLabel || "选数组：";
+  caseRow.appendChild(clab);
+  DATA.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill" + (caseIdx === i ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => { caseIdx = i; customInput = null; loadFrames(false); };
+    caseRow.appendChild(b);
+  });
+  if (PARSE_CUSTOM) {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "custom-input";
+    inp.placeholder = DATA.customPlaceholder || "自定义输入";
+    inp.value = customInput !== null ? (DATA.currentCustomText || "") : "";
+    inp.id = "customInputBox";
+    inp.onkeydown = (e) => { if (e.key === "Enter") loadCustom(inp.value); };
+    caseRow.appendChild(inp);
+    const lb = document.createElement("button");
+    lb.type = "button";
+    lb.className = "pill";
+    lb.textContent = "载入";
+    lb.onclick = () => loadCustom(inp.value);
+    caseRow.appendChild(lb);
+    const errSpan = document.createElement("span");
+    errSpan.id = "customErr";
+    errSpan.className = "custom-err";
+    errSpan.style.display = "none";
+    caseRow.appendChild(errSpan);
+  }
+}
+
+function loadCustom(text) {
+  const errEl = document.getElementById("customErr");
+  try {
+    const parsed = PARSE_CUSTOM(text);
+    if (parsed === null || parsed === undefined) throw new Error("输入为空");
+    // 先验证能生成步骤再切换
+    const test = GENERATE_FRAMES(parsed, currentMode().key);
+    if (!test || !test.length) throw new Error("没有可演示的步骤");
+    customInput = parsed;
+    DATA.currentCustomText = text;
+    caseIdx = -1;
+    const inp = document.getElementById("customInputBox");
+    if (inp) inp.value = text;
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    loadFrames(false);
+  } catch (e) {
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = "自定义输入有误：" + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+function renderLegend(frame) {
+  const bar = document.getElementById("legendBar");
+  bar.innerHTML = "";
+  const legend = currentMode().legend || DATA.legend || [];
+  legend.forEach(item => {
+    const wrap = document.createElement("span");
+    wrap.className = "legend-item";
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    const col = COLORS[item.color || "blue"] || COLORS.blue;
+    if (item.type === "dashed") {
+      sw.style.background = "transparent";
+      sw.style.border = "2px dashed " + col.border;
+      sw.style.height = "13px";
+    } else if (item.type === "outline") {
+      sw.style.background = item.bg || "var(--cell-bg)";
+      sw.style.border = "2px solid " + col.border;
+    } else if (item.type === "badge") {
+      sw.style.background = col.badge;
+      sw.style.borderRadius = "3px";
+    } else {
+      sw.style.background = col.bg;
+      sw.style.border = "1.5px solid " + col.border;
+    }
+    const txt = document.createElement("span");
+    txt.textContent = item.text;
+    wrap.appendChild(sw);
+    wrap.appendChild(txt);
+    bar.appendChild(wrap);
+  });
+  if (frame.vars && frame.vars.length) {
+    const vg = document.createElement("div");
+    vg.className = "vars-group";
+    frame.vars.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "var-chip";
+      chip.innerHTML = "<b>" + escapeHtml(v.name) + "</b> = " + escapeHtml(v.value);
+      vg.appendChild(chip);
+    });
+    bar.appendChild(vg);
+  }
+}
+
+function renderGraph(g, box) {
+  const dark = isDarkMode();
+  const W = g.width || 680, H = g.height || 220;
+  const NS = "http://www.w3.org/2000/svg";
+  const scroll = document.createElement("div");
+  scroll.style.cssText = "width:100%;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.style.display = "block";
+  const avail = box.clientWidth || 680;
+  if (W <= avail - 4) { svg.style.width = "100%"; svg.style.height = "auto"; }
+  else { svg.style.width = W + "px"; svg.style.height = H + "px"; }
+
+  const strokeFor = {
+    slate: dark ? "#94a3b8" : "#64748b",
+    blue: dark ? "#60a5fa" : "#2563eb",
+    green: dark ? "#34d399" : "#10b981",
+    orange: dark ? "#fb923c" : "#f97316",
+    purple: dark ? "#a78bfa" : "#8b5cf6",
+    rose: dark ? "#fb7185" : "#e11d48"
+  };
+  const edgeColorKey = c => strokeFor[c] ? c : "slate";
+  const estTextW = (s, fontSize) => {
+    let w = 0;
+    String(s).split("").forEach(ch => { w += ch.charCodeAt(0) > 255 ? fontSize : fontSize * 0.58; });
+    return w;
+  };
+
+  const defs = document.createElementNS(NS, "defs");
+  Object.keys(strokeFor).forEach(k => {
+    const m = document.createElementNS(NS, "marker");
+    m.setAttribute("id", "gmk-" + k);
+    m.setAttribute("viewBox", "0 0 10 10");
+    m.setAttribute("refX", "8.5");
+    m.setAttribute("refY", "5");
+    m.setAttribute("markerWidth", "7");
+    m.setAttribute("markerHeight", "7");
+    m.setAttribute("orient", "auto-start-reverse");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", "M 0 1.2 L 9 5 L 0 8.8 z");
+    p.setAttribute("fill", strokeFor[k]);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+
+  const byId = {};
+  (g.nodes || []).forEach(n => { byId[n.id] = n; });
+  const halfSize = n => {
+    if (n.shape === "circle") { const r = n.r || 20; return { hw: r, hh: r }; }
+    return { hw: (n.w || 58) / 2, hh: (n.h || 44) / 2 };
+  };
+  const portPoint = (n, tx, ty, side) => {
+    const { hw, hh } = halfSize(n);
+    if (side === "top") return { x: n.x, y: n.y - hh };
+    if (side === "bottom") return { x: n.x, y: n.y + hh };
+    if (side === "left") return { x: n.x - hw, y: n.y };
+    if (side === "right") return { x: n.x + hw, y: n.y };
+    const dx = tx - n.x, dy = ty - n.y;
+    if (!dx && !dy) return { x: n.x, y: n.y - hh };
+    const t = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+    return { x: n.x + dx * t, y: n.y + dy * t };
+  };
+
+  (g.edges || []).forEach(e => {
+    const a = byId[e.from];
+    if (!a) return;
+    const colorKey = edgeColorKey(e.color);
+    const col = strokeFor[colorKey];
+    const path = document.createElementNS(NS, "path");
+    let d = "", midX = 0, midY = 0;
+    if (e.to === null || e.to === undefined) {
+      const p1 = portPoint(a, a.x + 50, a.y, e.fromPort || "right");
+      const x2 = p1.x + 32, y2 = p1.y;
+      d = "M " + p1.x + " " + p1.y + " L " + x2 + " " + y2;
+      midX = x2 + 22; midY = y2 - 12;
+    } else {
+      const b = byId[e.to];
+      if (!b) return;
+      if (e.from === e.to) {
+        const { hw, hh } = halfSize(a);
+        const x1 = a.x + hw, y1 = a.y + hh * 0.5;
+        const x2 = a.x + hw, y2 = a.y - hh * 0.5;
+        d = "M " + x1 + " " + y1 + " C " + (x1 + 38) + " " + (y1 + 16) + " " + (x2 + 38) + " " + (y2 - 16) + " " + x2 + " " + y2;
+        midX = a.x + hw + 30; midY = a.y;
+      } else if (e.via) {
+        const vias = Array.isArray(e.via) ? e.via : [e.via];
+        const first = vias[0], lastV = vias[vias.length - 1];
+        const p1 = portPoint(a, first.x, first.y, e.fromPort);
+        const p2 = portPoint(b, lastV.x, lastV.y, e.toPort);
+        const pts = [p1].concat(vias, [p2]);
+        d = "M " + pts.map(p => p.x + " " + p.y).join(" L ");
+        let bestLen = -1, bx = 0, by = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          if (l > bestLen) { bestLen = l; bx = (pts[i].x + pts[i + 1].x) / 2; by = (pts[i].y + pts[i + 1].y) / 2 - 12; }
+        }
+        midX = bx; midY = by;
+      } else if (e.curve) {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        const cx = (p1.x + p2.x) / 2 - (dy / len) * e.curve;
+        const cy = (p1.y + p2.y) / 2 + (dx / len) * e.curve;
+        d = "M " + p1.x + " " + p1.y + " Q " + cx + " " + cy + " " + p2.x + " " + p2.y;
+        midX = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
+        midY = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+      } else {
+        const p1 = portPoint(a, b.x, b.y, e.fromPort);
+        const p2 = portPoint(b, a.x, a.y, e.toPort);
+        d = "M " + p1.x + " " + p1.y + " L " + p2.x + " " + p2.y;
+        midX = (p1.x + p2.x) / 2; midY = (p1.y + p2.y) / 2 - 8;
+      }
+    }
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", col);
+    path.setAttribute("stroke-width", e.width || 1.8);
+    if (e.dashed) path.setAttribute("stroke-dasharray", "5 4");
+    path.setAttribute("marker-end", "url(#gmk-" + colorKey + ")");
+    if (e.both && !(e.to === null || e.to === undefined)) path.setAttribute("marker-start", "url(#gmk-" + colorKey + ")");
+    svg.appendChild(path);
+
+    const lab = e.label !== undefined ? e.label : (e.to === null || e.to === undefined ? "nullptr" : "");
+    if (lab) {
+      const tw = estTextW(lab, 11) + 10;
+      const rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", midX - tw / 2); rect.setAttribute("y", midY - 9);
+      rect.setAttribute("width", tw); rect.setAttribute("height", 17);
+      rect.setAttribute("rx", 5);
+      rect.setAttribute("fill", dark ? "#131c31" : "#ffffff");
+      rect.setAttribute("opacity", "0.94");
+      svg.appendChild(rect);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", midX); t.setAttribute("y", midY + 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", "11");
+      t.setAttribute("fill", col);
+      t.textContent = lab;
+      svg.appendChild(t);
+    }
+  });
+
+  (g.nodes || []).forEach(n => {
+    const { hw, hh } = halfSize(n);
+    const cls = String(n.cls || "").trim().split(/\s+/)[0];
+    const palMap = {
+      "":          { fill: dark ? "#1e293b" : "#ffffff", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#e2e8f0" : "#0f172a" },
+      active:      { fill: dark ? "rgba(37,99,235,0.26)" : "#dbeafe", stroke: "#3b82f6", text: dark ? "#93c5fd" : "#1d4ed8" },
+      answer:      { fill: dark ? "rgba(16,185,129,0.22)" : "#d1fae5", stroke: "#10b981", text: dark ? "#6ee7b7" : "#047857" },
+      compare:     { fill: dark ? "rgba(249,115,22,0.24)" : "#ffedd5", stroke: "#f97316", text: dark ? "#fdba74" : "#c2410c" },
+      written:     { fill: dark ? "rgba(139,92,246,0.24)" : "#ede9fe", stroke: "#8b5cf6", text: dark ? "#c4b5fd" : "#6d28d9" },
+      warn:        { fill: dark ? "rgba(239,68,68,0.22)" : "#fee2e2", stroke: "#ef4444", text: dark ? "#fca5a5" : "#b91c1c" },
+      dim:         { fill: dark ? "#172033" : "#f1f5f9", stroke: dark ? "#334155" : "#e2e8f0", text: dark ? "#64748b" : "#94a3b8" },
+      placeholder: { fill: dark ? "rgba(30,41,59,0.35)" : "#f8fafc", stroke: dark ? "#475569" : "#cbd5e1", text: dark ? "#94a3b8" : "#94a3b8" }
+    };
+    const pal = palMap[cls] || palMap[""];
+    const shapeEl = document.createElementNS(NS, n.shape === "circle" ? "circle" : "rect");
+    if (n.shape === "circle") {
+      const r = n.r || 20;
+      shapeEl.setAttribute("cx", n.x); shapeEl.setAttribute("cy", n.y); shapeEl.setAttribute("r", r);
+    } else {
+      shapeEl.setAttribute("x", n.x - hw); shapeEl.setAttribute("y", n.y - hh);
+      shapeEl.setAttribute("width", hw * 2); shapeEl.setAttribute("height", hh * 2);
+      shapeEl.setAttribute("rx", n.rx || 10);
+    }
+    shapeEl.setAttribute("fill", pal.fill);
+    shapeEl.setAttribute("stroke", pal.stroke);
+    shapeEl.setAttribute("stroke-width", cls && cls !== "dim" ? 2 : 1.5);
+    if (cls === "placeholder") shapeEl.setAttribute("stroke-dasharray", "4 3");
+    svg.appendChild(shapeEl);
+
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", n.x);
+    t.setAttribute("y", n.sub ? n.y - 2 : n.y + 6);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", n.fontSize || 16);
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", pal.text);
+    t.textContent = n.label !== undefined ? String(n.label) : "";
+    svg.appendChild(t);
+
+    if (n.sub !== undefined && n.sub !== "") {
+      const st = document.createElementNS(NS, "text");
+      st.setAttribute("x", n.x);
+      st.setAttribute("y", n.y + 14);
+      st.setAttribute("text-anchor", "middle");
+      st.setAttribute("font-size", "10.5");
+      st.setAttribute("fill", pal.text);
+      st.setAttribute("opacity", "0.85");
+      st.textContent = String(n.sub);
+      svg.appendChild(st);
+    }
+
+    let list = n.badges || (n.badge ? [{ text: n.badge, color: "blue" }] : []);
+    if (!Array.isArray(list)) list = [list];
+    list = list.map(b => typeof b === "string" ? { text: b, color: "blue" } : b);
+    ["top", "bottom"].forEach(pos => {
+      const items = list.filter(b => (b.pos || "top") === pos);
+      if (!items.length) return;
+      const gap = 4, ph = 19;
+      const widths = items.map(b => estTextW(b.text, 10.5) + 12);
+      const totalW = widths.reduce((s, w) => s + w, 0) + gap * (items.length - 1);
+      let cx = n.x - totalW / 2;
+      const baseY = pos === "top" ? (n.y - hh - ph - 9) : (n.y + hh + (n.sub ? 26 : 12));
+      items.forEach((b, i) => {
+        const colKey = strokeFor[b.color] ? b.color : "blue";
+        const bw = widths[i];
+        const gRect = document.createElementNS(NS, "rect");
+        gRect.setAttribute("x", cx); gRect.setAttribute("y", baseY);
+        gRect.setAttribute("width", bw); gRect.setAttribute("height", ph);
+        gRect.setAttribute("rx", 9.5);
+        gRect.setAttribute("fill", COLORS[colKey] ? COLORS[colKey].badge : "#2563eb");
+        svg.appendChild(gRect);
+        const gt = document.createElementNS(NS, "text");
+        gt.setAttribute("x", cx + bw / 2);
+        gt.setAttribute("y", baseY + 13.5);
+        gt.setAttribute("text-anchor", "middle");
+        gt.setAttribute("font-size", "10.5");
+        gt.setAttribute("font-weight", "600");
+        gt.setAttribute("fill", "#ffffff");
+        gt.textContent = b.text;
+        svg.appendChild(gt);
+        if (pos === "top") {
+          const tick = document.createElementNS(NS, "line");
+          tick.setAttribute("x1", n.x); tick.setAttribute("y1", baseY + ph);
+          tick.setAttribute("x2", n.x); tick.setAttribute("y2", n.y - hh);
+          tick.setAttribute("stroke", strokeFor[colKey]);
+          tick.setAttribute("stroke-width", "1.3");
+          tick.setAttribute("stroke-dasharray", "2 2");
+          svg.appendChild(tick);
+        }
+        cx += bw + gap;
+      });
+    });
+  });
+
+  scroll.appendChild(svg);
+  box.appendChild(scroll);
+  const focus = (g.nodes || []).filter(n => /active|compare|warn/.test(n.cls || ""));
+  if (focus.length && W > avail) {
+    const fx = focus.reduce((s, n) => s + n.x, 0) / focus.length;
+    scroll.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
+  }
+}
+
+function renderStage(frame) {
+  const box = document.getElementById("stageBox");
+  box.innerHTML = "";
+  if (frame.graph) renderGraph(frame.graph, box);
+  frame.rows.forEach(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "row-wrap";
+    if (r.label) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      lab.textContent = r.label;
+      wrap.appendChild(lab);
+    } else if (frame.rows.some(x => x.label)) {
+      const lab = document.createElement("div");
+      lab.className = "row-label";
+      wrap.appendChild(lab);
+    }
+    if (!r.cells.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "color:var(--muted);font-size:13px;padding:12px 4px;";
+      empty.textContent = "空数组（没有元素）";
+      wrap.appendChild(empty);
+      box.appendChild(wrap);
+      return;
+    }
+    const scroller = document.createElement("div");
+    scroller.className = "grid-scroll";
+    const grid = document.createElement("div");
+    grid.className = "cells-grid";
+    const n = r.cells.length;
+    const availW = Math.max(240, (box.clientWidth || 640) - (r.label ? 88 : 40));
+    let gap = n <= 7 ? 12 : (n <= 11 ? 8 : 5);
+    let cellW = n <= 7 ? 58 : Math.min(58, Math.floor((availW - (n - 1) * gap) / n));
+    cellW = Math.max(28, cellW);
+    const cellH = cellW >= 48 ? 52 : (cellW >= 36 ? 44 : 38);
+    const fontPx = cellW >= 48 ? 20 : (cellW >= 36 ? 16 : 13);
+    if (frame.graph) grid.style.margin = "0";
+    grid.style.gridTemplateColumns = `repeat(${Math.max(n, 1)}, ${cellW}px)`;
+    grid.style.setProperty("--cell-gap", gap + "px");
+    grid.style.setProperty("--cell-h", cellH + "px");
+    grid.style.setProperty("--cell-font", fontPx + "px");
+    grid.style.setProperty("--ptr-font", cellW >= 44 ? "11px" : "10px");
+
+    r.boxes.forEach(bx => {
+      const d = document.createElement("div");
+      d.className = "box-overlay";
+      d.style.gridColumn = `${bx.from + 1} / ${bx.to + 2}`;
+      const col = COLORS[bx.color || "green"] || COLORS.green;
+      const isDashed = bx.style !== "solid";
+      d.style.border = `2px ${isDashed ? "dashed" : "solid"} ${col.border}`;
+      if (bx.label) {
+        const lb = document.createElement("span");
+        lb.className = "box-label";
+        lb.style.color = col.text;
+        lb.textContent = bx.label;
+        d.appendChild(lb);
+      }
+      grid.appendChild(d);
+    });
+
+    r.cells.forEach((c, idx) => {
+      const cell = document.createElement("div");
+      const clsList = (c.cls || "").split(/\s+/).filter(Boolean).map(x => "st-" + x.replace(/^st-/, ""));
+      cell.className = "cell " + clsList.filter(x => STATE_CLASSES.includes(x)).join(" ");
+      cell.style.gridColumn = String(idx + 1);
+      const val = c.text !== undefined ? c.text : c.v;
+      if (val === " " || val === "") {
+        cell.innerHTML = '<span class="space-mark">␣</span>';
+        cell.title = "空格字符（' '）";
+      } else {
+        const textStr = val === null || val === undefined ? "·" : String(val);
+        cell.textContent = textStr;
+        if (textStr !== "·") {
+          let estW = 0;
+          for (const ch of textStr) estW += ch.charCodeAt(0) > 255 ? fontPx : fontPx * 0.64;
+          if (estW > cellW - 10) {
+            const fit = Math.max(10, Math.floor(fontPx * (cellW - 10) / estW));
+            cell.style.fontSize = fit + "px";
+          }
+          cell.style.whiteSpace = "nowrap";
+          cell.title = textStr;
+        }
+      }
+      if (c.ring) {
+        const ring = document.createElement("div");
+        ring.className = "cell-ring";
+        const [rColor, rStyle] = String(c.ring).split("-");
+        const col = COLORS[rColor || "green"] || COLORS.green;
+        ring.style.borderColor = col.border;
+        if (rStyle === "solid") ring.style.borderStyle = "solid";
+        ring.title = c.ringTitle || "";
+        cell.appendChild(ring);
+      }
+      grid.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "cell-idx";
+      idxEl.style.gridColumn = String(idx + 1);
+      idxEl.textContent = c.hideIndex ? "" : String(idx);
+      grid.appendChild(idxEl);
+    });
+
+    // 上下指针标签：同一格多个指针自动并排显示
+    [ "top", "bottom" ].forEach(pos => {
+      const byCol = new Map();
+      r.pointers.filter(p => (p.pos || "top") === pos).forEach(p => {
+        if (p.idx < 0 || p.idx >= n) return;
+        if (!byCol.has(p.idx)) byCol.set(p.idx, []);
+        byCol.get(p.idx).push(p);
+      });
+      byCol.forEach((list, colIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "ptr-slot " + pos;
+        slot.style.gridColumn = String(colIdx + 1);
+        list.forEach(p => {
+          const col = COLORS[p.color || "blue"] || COLORS.blue;
+          const b = document.createElement("div");
+          b.className = "ptr-badge " + pos;
+          b.style.background = col.badge;
+          b.style.borderTopColor = col.badge;
+          b.style.borderBottomColor = col.badge;
+          b.style.color = "#fff";
+          b.textContent = p.label;
+          slot.appendChild(b);
+        });
+        grid.appendChild(slot);
+      });
+    });
+
+    scroller.appendChild(grid);
+    wrap.appendChild(scroller);
+    box.appendChild(wrap);
+
+    // 超出可视宽度的长数组：自动横向滚动跟随当前指针与中点格
+    if (grid.scrollWidth > scroller.clientWidth + 2) {
+      const focusIdxs = r.pointers
+        .map(p => Math.min(n - 1, Math.max(0, p.idx)))
+        .filter(i => Number.isFinite(i));
+      r.cells.forEach((c, idx) => {
+        const cls = String(c.cls || "").split(/\s+/);
+        if (cls.includes("compare")) focusIdxs.push(idx);
+      });
+      if (focusIdxs.length) {
+        const lo = Math.min(...focusIdxs);
+        const hi = Math.max(...focusIdxs);
+        const colLeft = i => i * (cellW + gap);
+        const spanLeft = colLeft(lo);
+        const spanRight = colLeft(hi) + cellW;
+        const viewW = scroller.clientWidth;
+        const pad = 36;
+        let target = (colLeft(focusIdxs[0])) - pad;
+        if (spanRight - spanLeft + pad * 2 > viewW) {
+          target = (spanLeft + spanRight) / 2 - viewW / 2;
+        } else if (spanRight + pad > scroller.scrollLeft + viewW) {
+          target = spanRight + pad - viewW;
+        }
+        const maxScroll = grid.scrollWidth - viewW;
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+      }
+    }
+  });
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = fmtInline(frame.caption || "");
+  box.appendChild(cap);
+}
+
+function renderDetail(frame) {
+  const mode = currentMode();
+  const code = (mode.code || DATA.code || "").replace(/\r/g, "").trimEnd();
+  const lines = code.split("\n");
+  const panel = document.getElementById("codePanel");
+  panel.innerHTML = "";
+  let activeEl = null;
+  lines.forEach((ln, i) => {
+    const d = document.createElement("div");
+    const isHl = frame.lines.includes(i + 1);
+    d.className = "code-line" + (isHl ? " hl" : "");
+    d.innerHTML = `<span class="ln">${i + 1}</span><span>${escapeHtml(ln) || " "}</span>`;
+    panel.appendChild(d);
+    if (isHl && !activeEl) activeEl = d;
+  });
+  if (activeEl) {
+    const lineTop = activeEl.offsetTop;
+    const lineBottom = lineTop + activeEl.offsetHeight;
+    if (lineTop < panel.scrollTop + 8 || lineBottom > panel.scrollTop + panel.clientHeight - 8) {
+      panel.scrollTop = Math.max(0, lineTop - panel.clientHeight / 2 + activeEl.offsetHeight / 2);
+    }
+  }
+  const exp = document.getElementById("explainPanel");
+  const tone = frame.tone || "info";
+  exp.className = "explain-panel" + (tone === "success" ? " tone-success" : tone === "warn" ? " tone-warn" : "");
+  exp.innerHTML = `<div class="explain-title">${escapeHtml(frame.title || "")}</div><div class="explain-text">${fmtInline(frame.text || "")}</div>`;
+}
+
+function renderAll() {
+  if (!frames.length) return;
+  const f = frames[stepIdx];
+  renderLegend(f);
+  renderStage(f);
+  renderDetail(f);
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${frames.length}`;
+  document.getElementById("btnPlay").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+}
+
+function stopTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+function startTimer() {
+  stopTimer();
+  if (!playing) { renderAll(); return; }
+  if (stepIdx >= frames.length - 1) { playing = false; renderAll(); return; }
+  renderAll();
+  timer = setTimeout(() => {
+    stepIdx = Math.min(stepIdx + 1, frames.length - 1);
+    if (stepIdx >= frames.length - 1) { playing = false; stopTimer(); renderAll(); return; }
+    startTimer();
+  }, Math.round(1100 / SPEEDS[speedIdx]));
+}
+function setPlaying(p) {
+  playing = p;
+  if (playing && stepIdx >= frames.length - 1) stepIdx = 0;
+  startTimer();
+}
+
+document.getElementById("btnReset").onclick = () => { playing = false; stepIdx = 0; startTimer(); };
+document.getElementById("btnPrev").onclick = () => { playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); };
+document.getElementById("btnNext").onclick = () => { playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); };
+document.getElementById("btnPlay").onclick = () => setPlaying(!playing);
+document.getElementById("btnSpeed").onclick = () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  document.getElementById("btnSpeed").textContent = "速度: " + SPEEDS[speedIdx] + "x";
+  if (playing) startTimer();
+};
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); playing = false; stepIdx = Math.min(frames.length - 1, stepIdx + 1); startTimer(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); playing = false; stepIdx = Math.max(0, stepIdx - 1); startTimer(); }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "algo-demo-theme") {
+    document.documentElement.classList.toggle("dark", !!e.data.dark);
+    if (frames[stepIdx] && frames[stepIdx].graph) renderStage(frames[stepIdx]);
+    reportHeight();
+  }
+});
+function reportHeight() {
+  try { parent.postMessage({ type: "algo-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch (_) {}
+}
+if (window.ResizeObserver) {
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+}
+
+if (window.parent !== window) {
+  // 嵌入网页时由父页面设置高度；默认透明背景，背景色用卡片色
+} else {
+  document.body.classList.add("standalone");
+  document.getElementById("demoOpenLink").style.display = "none";
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+}
+
+loadFrames(false);
+</script>
+</body>
+</html>
