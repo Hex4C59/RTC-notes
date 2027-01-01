@@ -51,6 +51,7 @@ export const PlaygroundPage: React.FC<{
     t === "incidents" || t === "lessons" || t === "cards" ? t : "demos";
 
   const [tab, setTab] = useState<TabKey>(validTab(initialTab));
+  const [selectedTrack, setSelectedTrack] = useState<string>("all");
   const [selectedDemoId, setSelectedDemoId] = useState<string>(initialTarget || "pipeline-overview");
   const [selectedCaseId, setSelectedCaseId] = useState<string>(
     initialTab === "incidents" && initialTarget ? initialTarget : "01"
@@ -76,8 +77,8 @@ export const PlaygroundPage: React.FC<{
 
   useEffect(() => {
     if (!interactive) return;
-    if (interactive.rtc_demos.length && !interactive.rtc_demos.some((d) => d.id === selectedDemoId)) {
-      setSelectedDemoId(interactive.rtc_demos[0].id);
+    if (interactive.demos.length && !interactive.demos.some((d) => d.id === selectedDemoId)) {
+      setSelectedDemoId(interactive.demos[0].id);
     }
     if (interactive.incidents.length && !interactive.incidents.some((c) => c.id === selectedCaseId)) {
       setSelectedCaseId(interactive.incidents[0].id);
@@ -87,20 +88,20 @@ export const PlaygroundPage: React.FC<{
     }
   }, [interactive, selectedDemoId, selectedCaseId, selectedCardUrl]);
 
-  // 同步 iframe 高度与暗色主题（兼容 rtc-demos 自适应协议）
+  // 同步 iframe 高度与暗色主题（media-demo 自适应协议）
   useEffect(() => {
     const f = frameRef.current;
     if (!f) return;
     const sendTheme = () => {
       const dark = document.documentElement.classList.contains("dark");
       try {
-        f.contentWindow?.postMessage({ type: "rtc-demo-theme", dark }, "*");
+        f.contentWindow?.postMessage({ type: "media-demo-theme", dark }, "*");
       } catch {
         /* ignore */
       }
     };
     const onMsg = (ev: MessageEvent) => {
-      if (!ev.data || ev.data.type !== "rtc-demo-height" || typeof ev.data.height !== "number") return;
+      if (!ev.data || ev.data.type !== "media-demo-height" || typeof ev.data.height !== "number") return;
       if (ev.source === f.contentWindow) {
         f.style.height = `${Math.max(440, Math.ceil(ev.data.height) + 8)}px`;
       }
@@ -121,9 +122,19 @@ export const PlaygroundPage: React.FC<{
     setTimeout(() => setToast(""), 2400);
   };
 
+  const visibleDemos = useMemo(
+    () =>
+      !interactive
+        ? []
+        : selectedTrack === "all"
+        ? interactive.demos
+        : interactive.demos.filter((d) => d.track === selectedTrack),
+    [interactive, selectedTrack]
+  );
+
   const activeDemo = useMemo(
-    () => interactive?.rtc_demos.find((d) => d.id === selectedDemoId) || interactive?.rtc_demos[0] || null,
-    [interactive, selectedDemoId]
+    () => interactive?.demos.find((d) => d.id === selectedDemoId) || visibleDemos[0] || interactive?.demos[0] || null,
+    [interactive, selectedDemoId, visibleDemos]
   );
 
   const activeCase = useMemo(
@@ -132,7 +143,7 @@ export const PlaygroundPage: React.FC<{
   );
 
   const demosDoneCount = useMemo(
-    () => (interactive ? interactive.rtc_demos.filter((d) => studyState.demosDone[d.id]).length : 0),
+    () => (interactive ? interactive.demos.filter((d) => studyState.demosDone[d.id]).length : 0),
     [interactive, studyState.demosDone]
   );
 
@@ -221,7 +232,7 @@ export const PlaygroundPage: React.FC<{
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-blue-100">
               <Gamepad2 size={13} /> 具象动态图 · 排障闯关 · 1→3→7 天复习
             </span>
-            <h1 className="text-2xl font-bold mt-2.5 tracking-tight">RTC 互动闯关室</h1>
+            <h1 className="text-2xl font-bold mt-2.5 tracking-tight">音视频与 RTC 互动闯关室</h1>
             <p className="text-blue-100/80 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
               不动代码、不背大段定义。先看动态图或真实故障现象，猜一次再揭晓；只有猜错或卡壳的点才会进入待重碰清单。
             </p>
@@ -245,7 +256,7 @@ export const PlaygroundPage: React.FC<{
 
         <div className="mt-4 flex flex-wrap gap-2">
           {([
-            ["demos", `动态原理图 (${demosDoneCount}/${interactive.rtc_demos.length})`, PlayCircle],
+            ["demos", `动态原理图 (${demosDoneCount}/${interactive.demos.length})`, PlayCircle],
             ["incidents", `现场排障 (${incidentsDoneCount}/${interactive.incidents.length})`, AlertCircle],
             ["lessons", `互动课与小实验 (${interactive.lessons.length + interactive.mini_labs.length})`, FlaskConical],
             ["cards", `速查卡 (${interactive.teaching_cards.length})`, Layers],
@@ -274,11 +285,46 @@ export const PlaygroundPage: React.FC<{
         </div>
       )}
 
-      {/* Tab 1: 核心动态图 */}
+      {/* Tab 1: 核心动态图（支持按领域筛选） */}
       {tab === "demos" && activeDemo && (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setSelectedTrack("all")}
+              className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                selectedTrack === "all"
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400"
+              }`}
+            >
+              全部 ({interactive.demos.length})
+            </button>
+            {interactive.tracks.map((tr) => {
+              const cnt = interactive.demos.filter((d) => d.track === tr.id).length;
+              if (!cnt) return null;
+              const active = selectedTrack === tr.id;
+              return (
+                <button
+                  key={tr.id}
+                  onClick={() => {
+                    setSelectedTrack(tr.id);
+                    const first = interactive.demos.find((d) => d.track === tr.id);
+                    if (first) setSelectedDemoId(first.id);
+                    setHookOpen(false);
+                  }}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                    active
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400"
+                  }`}
+                >
+                  {tr.label || tr.title || tr.id} ({cnt})
+                </button>
+              );
+            })}
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-            {interactive.rtc_demos.map((d, idx) => {
+            {visibleDemos.map((d, idx) => {
               const done = Boolean(studyState.demosDone[d.id]);
               const active = d.id === activeDemo.id;
               return (
@@ -298,7 +344,7 @@ export const PlaygroundPage: React.FC<{
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold">
                     <span className={done ? "text-emerald-700 dark:text-emerald-300" : "text-slate-400"}>
-                      第 {idx + 1} 关
+                      {d.track_label} · {String(idx + 1).padStart(2, "0")}
                     </span>
                     {done && <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />}
                   </div>

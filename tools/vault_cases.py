@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import re
 
-SOURCE = "10-课程/现场排障"
+SOURCE = "10-课程/音视频与RTC/现场排障"
 TARGET = "assets/rtc-case-data.js"
 
 def plain(s):

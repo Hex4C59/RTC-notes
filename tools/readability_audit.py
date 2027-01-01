@@ -16,7 +16,7 @@ def check_files(root: Path) -> dict:
     errors: list[str] = []
     checked = {"beginner": 0, "easy": 0, "topic_01_16": 0, "integrated_recap": 0}
 
-    beginner_dir = root / "10-课程" / "零基础课程"
+    beginner_dir = root / "10-课程" / "音视频与RTC" / "零基础课程"
     for path in sorted(beginner_dir.glob("[0-9][0-9] *.md")):
         text = path.read_text(encoding="utf-8")
         checked["beginner"] += 1
@@ -34,7 +34,7 @@ def check_files(root: Path) -> dict:
             if marker not in text:
                 errors.append(f"{path.relative_to(root)} 缺少 {marker}")
 
-    topic_dir = root / "10-课程" / "专题讲义"
+    topic_dir = root / "10-课程" / "音视频与RTC" / "专题讲义"
     for number in range(1, 17):
         paths = sorted(topic_dir.glob(f"{number:02d} *.md"))
         if len(paths) != 1:
@@ -55,7 +55,7 @@ def check_files(root: Path) -> dict:
         if r"\n\n" in text:
             errors.append(f"{path.relative_to(root)} 含字面 \\n\\n")
 
-    recap = root / "10-课程" / "练习与总结" / "零基础整条链复述.md"
+    recap = root / "10-课程" / "音视频与RTC" / "练习与总结" / "零基础整条链复述.md"
     if not recap.is_file():
         errors.append(f"缺少 {recap.relative_to(root)}")
     else:

@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "description": "音视频与 RTC 交互动图的唯一维护清单。新增动图只需在 lessons/demos/ 放入 HTML 并在本文件登记。",
+  "tracks": [
+    {
+      "id": "core",
+      "label": "音视频底座",
+      "dir": "01-音视频基础"
+    },
+    {
+      "id": "codec",
+      "label": "编解码与画质",
+      "dir": "02-编解码与画质"
+    },
+    {
+      "id": "audio",
+      "label": "音频与 3A",
+      "dir": "03-音频处理与3A"
+    },
+    {
+      "id": "network",
+      "label": "网络与传输",
+      "dir": "05-网络与传输协议"
+    },
+    {
+      "id": "rtc",
+      "label": "RTC 实时通信",
+      "dir": "06-RTC实时通信"
+    },
+    {
+      "id": "client",
+      "label": "客户端与同步",
+      "dir": "08-客户端与跨平台"
+    }
+  ],
+  "demos": [
+    {
+      "id": "pipeline-overview",
+      "track": "core",
+      "stage": "全程总览",
+      "title": "一条声音/画面的全程流水线",
+      "summary": "看数据包从麦克风走到扬声器，点开任意节点看它负责什么、拆掉会出什么怪事。",
+      "concept": "01-音视频基础/实时媒体链路.md",
+      "related_docs": [
+        "06-RTC实时通信/RTC.md",
+        "01-音视频基础/端到端延迟.md",
+        "10-课程/音视频与RTC/零基础课程/02 声音从麦克风到扬声器.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/pipeline-overview.html"
+    },
+    {
+      "id": "ice-stun-turn",
+      "track": "rtc",
+      "stage": "建连选路",
+      "title": "两个设备怎么找到彼此（ICE / STUN / TURN）",
+      "summary": "切换局域网直连、家用路由器打洞、对称 NAT 走中继三种网络，看包流向和代价。",
+      "concept": "06-RTC实时通信/会话与安全/ICE.md",
+      "related_docs": [
+        "06-RTC实时通信/会话与安全/STUN.md",
+        "06-RTC实时通信/会话与安全/TURN.md",
+        "06-RTC实时通信/会话与安全/NAT 映射与过滤行为.md",
+        "06-RTC实时通信/会话与安全/ICE 连通性检查与选路.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/ice-stun-turn.html"
+    },
+    {
+      "id": "sdp-offer-answer",
+      "track": "rtc",
+      "stage": "协商握手",
+      "title": "SDP Offer / Answer 能力协商",
+      "summary": "自由勾选 A 和 B 支持的编码与收发方向，看 Offer / Answer 怎么取交集。",
+      "concept": "06-RTC实时通信/会话与安全/Offer Answer.md",
+      "related_docs": [
+        "06-RTC实时通信/会话与安全/SDP.md",
+        "06-RTC实时通信/会话与安全/WebRTC 会话生命周期.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/sdp-offer-answer.html"
+    },
+    {
+      "id": "dtls-srtp-handshake",
+      "track": "rtc",
+      "stage": "加密保护",
+      "title": "DTLS 握手与 SRTP 加密结构",
+      "summary": "三步看清 SDP 指纹、DTLS 算密钥与 SRTP 包头留明文的工程原因。",
+      "concept": "06-RTC实时通信/会话与安全/DTLS.md",
+      "related_docs": [
+        "06-RTC实时通信/会话与安全/SRTP.md",
+        "06-RTC实时通信/会话与安全/SRTP 与 SRTCP 报文保护.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/dtls-srtp-handshake.html"
+    },
+    {
+      "id": "pacing-and-queue",
+      "track": "rtc",
+      "stage": "发送排队",
+      "title": "发送队列与 Pacing 匀速发包",
+      "summary": "同屏对比“一帧大包瞬间全发”与“拆开匀速送出”，一眼看懂平均码率没超也会卡。",
+      "concept": "06-RTC实时通信/弱网与拥塞控制/Pacing.md",
+      "related_docs": [
+        "06-RTC实时通信/弱网与拥塞控制/编码器与 BWE-Pacing 联动.md",
+        "10-课程/音视频与RTC/零基础课程/06 发送队列怎样增长和减少.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/pacing-and-queue.html"
+    },
+    {
+      "id": "jitter-buffer",
+      "track": "rtc",
+      "stage": "接收缓冲",
+      "title": "抖动缓冲时间轴（Jitter Buffer）",
+      "summary": "拖动缓冲目标滑块，看到达忽快忽慢的包如何排队、哪些错过播放线变红丢弃。",
+      "concept": "06-RTC实时通信/弱网与拥塞控制/抖动缓冲.md",
+      "related_docs": [
+        "01-音视频基础/播放截止时间.md",
+        "10-课程/音视频与RTC/零基础课程/07 接收缓冲怎样安排播放.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/jitter-buffer.html"
+    },
+    {
+      "id": "nack-deadline",
+      "track": "network",
+      "stage": "重传赛跑",
+      "title": "重传 NACK 与播放截止赛跑",
+      "summary": "调节 RTT 和剩余等待时间，看重传请求和补发包能不能在播放前赶回来。",
+      "concept": "05-网络与传输协议/NACK.md",
+      "related_docs": [
+        "06-RTC实时通信/弱网与拥塞控制/RTX.md",
+        "10-课程/音视频与RTC/零基础课程/09 重传能否赶上播放截止.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/nack-deadline.html"
+    },
+    {
+      "id": "fec-plc-compare",
+      "track": "rtc",
+      "stage": "丢包救法",
+      "title": "丢包 3 种救法对照（NACK / 带内 FEC / PLC）",
+      "summary": "同一段声音单包丢失或连丢 3 包，切换三种策略对比完整性、额外码率与延迟。",
+      "concept": "06-RTC实时通信/弱网与拥塞控制/丢包恢复策略.md",
+      "related_docs": [
+        "06-RTC实时通信/弱网与拥塞控制/FEC.md",
+        "06-RTC实时通信/弱网与拥塞控制/弱网对抗.md",
+        "10-课程/音视频与RTC/零基础课程/08 缺包时的 PLC 替代输出.md",
+        "10-课程/音视频与RTC/零基础课程/10 Opus 带内 FEC 的条件和代价.md"
+      ],
+      "minutes": "5",
+      "url": "/lessons/demos/fec-plc-compare.html"
+    },
+    {
+      "id": "rtp-reordering-wrap",
+      "track": "network",
+      "stage": "序号回绕",
+      "title": "RTP 序号乱序与 16 位回绕",
+      "summary": "先分清乱序缺口和真丢包，再用表盘一眼看懂 65535 → 2 为什么不是旧包。",
+      "concept": "05-网络与传输协议/RTP.md",
+      "related_docs": [
+        "05-网络与传输协议/视频 RTP 接收与组帧状态机.md",
+        "10-课程/音视频与RTC/零基础课程/03 序列号、缺口与乱序.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/rtp-reordering-wrap.html"
+    },
+    {
+      "id": "gcc-delay-trend",
+      "track": "rtc",
+      "stage": "拥塞降码",
+      "title": "GCC 延迟趋势与降码率",
+      "summary": "手动制造排队拥堵或偶然抖动，看 GCC 怎么在丢包前提前降码率泄洪。",
+      "concept": "06-RTC实时通信/弱网与拥塞控制/GCC.md",
+      "related_docs": [
+        "06-RTC实时通信/弱网与拥塞控制/延迟趋势与过载检测.md",
+        "06-RTC实时通信/弱网与拥塞控制/GCC 探测与码率控制状态机.md",
+        "06-RTC实时通信/弱网与拥塞控制/拥塞控制.md",
+        "10-课程/音视频与RTC/零基础课程/14 从连续记录判断延迟趋势.md",
+        "10-课程/音视频与RTC/零基础课程/13 用发送间隔和到达间隔比较耗时.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/gcc-delay-trend.html"
+    },
+    {
+      "id": "h264-gop-keyframe",
+      "track": "codec",
+      "stage": "关键帧花屏",
+      "title": "I 帧 / P 帧参考链与 PLI 恢复",
+      "summary": "点丢任意一帧看参考链怎么连锁花屏，再发 PLI 请求关键帧提前救回。",
+      "concept": "02-编解码与画质/GOP 与参考帧.md",
+      "related_docs": [
+        "02-编解码与画质/H264.md",
+        "02-编解码与画质/帧内与帧间预测.md",
+        "05-网络与传输协议/PLI 与 FIR.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/h264-gop-keyframe.html"
+    },
+    {
+      "id": "h264-rtp-fua",
+      "track": "network",
+      "stage": "分片 MTU",
+      "title": "H.264 视频分片（FU-A）与丢片失败",
+      "summary": "拖动帧大小和单包上限看拆片过程，点丢中间一片看为什么整帧拼不出来。",
+      "concept": "05-网络与传输协议/H264 RTP 负载格式.md",
+      "related_docs": [
+        "05-网络与传输协议/UDP IP Socket 与 MTU.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/h264-rtp-fua.html"
+    },
+    {
+      "id": "echo-cancel-aec",
+      "track": "audio",
+      "stage": "回声消除",
+      "title": "AEC 回声消除实时波形对比",
+      "summary": "切换正常对齐、蓝牙参考错位与关闭 AEC，直接看发给对方的声音波形。",
+      "concept": "03-音频处理与3A/回声消除.md",
+      "related_docs": [
+        "03-音频处理与3A/RTC 音频预处理状态机.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/echo-cancel-aec.html"
+    },
+    {
+      "id": "av-sync",
+      "track": "client",
+      "stage": "音画同步",
+      "title": "音画同步与主时钟对齐",
+      "summary": "拖动偏移并制造画面卡晚，看视频怎么追回音频主时钟而不折腾人耳敏感的声音。",
+      "concept": "08-客户端与跨平台/音视频同步.md",
+      "related_docs": [
+        "04-媒体处理与播放器/播放器队列与主时钟.md",
+        "01-音视频基础/时钟与时间戳.md",
+        "01-音视频基础/PTS DTS 与时间基.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/av-sync.html"
+    },
+    {
+      "id": "sfu-simulcast",
+      "track": "rtc",
+      "stage": "多人选层",
+      "title": "SFU 多人转发与 Simulcast 选层",
+      "summary": "切换三层选层、单层 720p 与 MCU 混流，直观对比主播上行、服务器 CPU 与弱网体验。",
+      "concept": "06-RTC实时通信/服务端与转发/SFU.md",
+      "related_docs": [
+        "06-RTC实时通信/服务端与转发/会议媒体路由与订阅.md",
+        "06-RTC实时通信/服务端与转发/SFU RTP 改写与反馈翻译.md",
+        "02-编解码与画质/Simulcast.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/sfu-simulcast.html"
+    },
+    {
+      "id": "audio-3a-pipeline",
+      "track": "audio",
+      "stage": "降噪增益",
+      "title": "音频 3A 预处理链（NS / AGC / VAD）",
+      "summary": "切换咖啡馆噪声、声音太轻、停顿底噪，开关 NS/AGC/业务闭麦看实时波形与 VAD 误报/漏检。",
+      "concept": "03-音频处理与3A/降噪 NS、自动增益 AGC 与静音检测 VAD.md",
+      "related_docs": [
+        "03-音频处理与3A/RTC 音频预处理状态机.md"
+      ],
+      "minutes": "3",
+      "url": "/lessons/demos/audio-3a-pipeline.html"
+    }
+  ]
+}

@@ -44,13 +44,13 @@
   <h2>停止增长，不等于已经清空</h2>
   <div class="callout">总加入量等于实际发出量，只能停止增加积压。要在不丢弃数据的模型里减少已有积压，需要暂时让总加入量小于实际发出量。</div>
   <p>降低编码目标不会把已经排队的旧包自动压小，也不会立刻消除之前积累的等待。代价则是新编码音频可能失去一些声音细节；目标是兼顾可理解的声音和及时交互，不是把码率降得越低越好。</p>
-  <p>实际可用发送能力并不是预先知道的常数，系统需要根据反馈估计，并观察调整后的队列与音质。本课先学习“已知能力不足，怎样调整数据量”；能力如何估计留到后续。相关原笔记：<a href="../05-网络质量/拥塞控制.md">拥塞控制</a>。</p>
+  <p>实际可用发送能力并不是预先知道的常数，系统需要根据反馈估计，并观察调整后的队列与音质。本课先学习“已知能力不足，怎样调整数据量”；能力如何估计留到后续。相关原笔记：<a href="../06-RTC实时通信/弱网与拥塞控制/拥塞控制.md">拥塞控制</a>。</p>
 
   <h2>用自己的话解释</h2>
   <p><strong>为什么降到 32 kbit/s 仍不能清掉已有积压，而降到 24 kbit/s 可以逐步减少积压？降低编码码率可能付出什么声音质量上的代价？</strong></p>
 
 
-<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/11%20%E7%BC%96%E7%A0%81%E7%A0%81%E7%8E%87%E3%80%81%E5%8F%91%E9%80%81%E9%A2%84%E7%AE%97%E4%B8%8E%E7%A7%AF%E5%8E%8B.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>假设同一总发送口径的能力为 40 kbit/s、其他数据为 8 kbit/s，Opus 32 kbit/s 时合计 40，只能维持已有队列；Opus 24 时合计 32，才有 8 kbit/s 余量减少旧积压。降低编码码率还可能损失声音细节，要观察实际效果。</p></details>
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8ERTC/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/11%20%E7%BC%96%E7%A0%81%E7%A0%81%E7%8E%87%E3%80%81%E5%8F%91%E9%80%81%E9%A2%84%E7%AE%97%E4%B8%8E%E7%A7%AF%E5%8E%8B.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>假设同一总发送口径的能力为 40 kbit/s、其他数据为 8 kbit/s，Opus 32 kbit/s 时合计 40，只能维持已有队列；Opus 24 时合计 32，才有 8 kbit/s 余量减少旧积压。降低编码码率还可能损失声音细节，要观察实际效果。</p></details>
 <section hidden class="change-case" data-change="11" id="try-another">
   <h2>换一个条件再试</h2>
   <p data-question></p>
@@ -62,7 +62,7 @@
   <output for="choice" aria-live="polite"></output>
   <p class="read-again">换一项会收起答案。答错时回看<a href="#key">先给编码之外的数据留出空间</a>。</p>
 </section>
-<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0010-audio-bitrate.html">本课速查卡</a> · <a href="../04-编解码与媒体/Opus.md">原笔记：Opus</a>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0010-audio-bitrate.html">本课速查卡</a> · <a href="../02-编解码与画质/Opus.md">原笔记：Opus</a>
 <p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc6716.html#section-2.1.1">RFC 6716 §2.1.1</a>，先理解码率与质量的关系；本课 40、8、32、24 kbit/s 是教学选择，不是推荐配置。</p></aside>
 <nav><a href="index.html">自学课程目录</a> · <a href="0010-opus-fec.html">上一课</a> · <a href="0012-throughput-vs-capacity.html">下一课</a></nav></section>
 </main></body></html>

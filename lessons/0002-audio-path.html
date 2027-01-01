@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>02 · 从麦克风到扬声器</title><link rel="stylesheet" href="../assets/rtc-teach.css"><script src="../assets/rtc-drill.js" defer></script>
 </head><body><main><p class="eyebrow"><a href="index.html">演示目录</a> · 课 2 · 初读约 5 分钟</p><h1>声音中途还需要怎样整理？</h1><p>你说“你好呀”，朋友却听成“你呀好”。先猜一猜，电脑该在声音送出去之前写下什么？收到后要不要立刻播？</p><div class="callout">顺着箭头从你的麦克风读到朋友的扬声器。<br>采集 → 预处理 → 编码 → 打包发送 → 网络 → 接收拆包、重排与缓冲 → 解码 → 输出播放。</div><p>你的电脑把声音记成数字（采集），可以先减轻噪声（预处理），再把数字压缩（编码），分装为一份份可以发送的数据（包）。朋友的手机把收到的数据拆开，暂存并整理顺序，再把压缩数据变回能播放的数字（解码），最后让扬声器出声。图里略去了加密等步骤。</p><h2 id="key">打包：不只发送内容</h2><p>假设你的电脑陆续产生三段声音。接收端不仅要拿到声音内容，还需要知道包的顺序和媒体时间位置。双方约好用一套传声音和画面的规则，叫 RTP。发送端给每包写上发包编号（序列号），再写上它在声音时间轴上的位置（时间戳）。一句话可能拆成许多包。</p><h2>缓冲：收到顺序未必是播放顺序</h2><p>网络可能让包到达得忽快忽慢，甚至顺序颠倒。接收端需要结合包的信息与播放时序安排输出，而不是把先到的声音无条件先播。等待也有延迟代价，不能无限等。</p><p>依据：<a href="https://www.rfc-editor.org/rfc/rfc3550.html#section-2.1">RFC 3550 §2.1</a>；先看音频会议示例，不要求记报头字段。</p><h2>练习：先回答再看提示</h2><p>为方便理解，假设“你”“好”“呀”分别放在三个包里（真实编码并不按汉字分包）。发送顺序为“你 → 好 → 呀”，到达顺序却是“你 → 呀 → 好”。若每收到一个包就立刻解码播放，会出现什么问题？你希望接收端先做什么？</p><details><summary>回答后查看提示</summary><p>按到达顺序直接播，会让示例内容的先后颠倒。若“好”能在播放需要它之前赶到，可以利用顺序信息和有限缓冲安排正确播放；若赶不上，就必须另行处理缺失，不能无限等待。此例只解释顺序，不讨论真实编码依赖。</p></details><p>把手机当成只会按顺序播放的机器，画一下“收到”到“播放”之间暂存了什么。</p>
-<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/02%20%E5%A3%B0%E9%9F%B3%E4%BB%8E%E9%BA%A6%E5%85%8B%E9%A3%8E%E5%88%B0%E6%89%AC%E5%A3%B0%E5%99%A8.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>应先利用顺序信息识别“你、好、呀”的关系，再结合播放计划判断是否还能等。若尚有时间，可短暂等待乱序数据；若已经过了对应播放时刻，不能无限暂停后续声音。中文词序只是帮助理解，实际编码不会按汉字逐字分包。</p></details>
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8ERTC/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/02%20%E5%A3%B0%E9%9F%B3%E4%BB%8E%E9%BA%A6%E5%85%8B%E9%A3%8E%E5%88%B0%E6%89%AC%E5%A3%B0%E5%99%A8.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>应先利用顺序信息识别“你、好、呀”的关系，再结合播放计划判断是否还能等。若尚有时间，可短暂等待乱序数据；若已经过了对应播放时刻，不能无限暂停后续声音。中文词序只是帮助理解，实际编码不会按汉字逐字分包。</p></details>
 <section hidden class="change-case" data-change="2" id="try-another">
   <h2>换一个条件再试</h2>
   <p data-question></p>
@@ -12,6 +12,6 @@
   <output for="choice" aria-live="polite"></output>
   <p class="read-again">换一项会收起答案。答错时回看<a href="#key">打包：不只发送内容</a>。</p>
 </section>
-<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0001-real-time-tradeoff.html">回看延迟取舍卡</a> · <a href="../01-基础/实时媒体链路.md">原笔记</a></aside>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0001-real-time-tradeoff.html">回看延迟取舍卡</a> · <a href="../01-音视频基础/实时媒体链路.md">原笔记</a></aside>
 <nav><a href="index.html">自学课程目录</a> · <a href="0001-why-real-time.html">上一课</a> · <a href="0003-sequence-gap.html">下一课</a></nav></section>
 </main></body></html>

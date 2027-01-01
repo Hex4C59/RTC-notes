@@ -52,7 +52,7 @@
   <p><strong>重传数据会在什么时候到达？能赶上这次播放吗？为什么网络耗时没变，结果却可能改变？</strong></p>
 
 
-<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/09%20%E9%87%8D%E4%BC%A0%E8%83%BD%E5%90%A6%E8%B5%B6%E4%B8%8A%E6%92%AD%E6%94%BE%E6%88%AA%E6%AD%A2.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>请求 15 ms、处理 10 ms、返回 25 ms 时，重传包在 50 ms 到达；还需 5 ms 准备，则 55 ms 可用，能赶上 60 ms。处理变成 30 ms 时，70 ms 才到、75 ms 才可用，已经错过。网络往返没变也可能因发送端处理变慢而失败。</p></details>
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8ERTC/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/09%20%E9%87%8D%E4%BC%A0%E8%83%BD%E5%90%A6%E8%B5%B6%E4%B8%8A%E6%92%AD%E6%94%BE%E6%88%AA%E6%AD%A2.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>请求 15 ms、处理 10 ms、返回 25 ms 时，重传包在 50 ms 到达；还需 5 ms 准备，则 55 ms 可用，能赶上 60 ms。处理变成 30 ms 时，70 ms 才到、75 ms 才可用，已经错过。网络往返没变也可能因发送端处理变慢而失败。</p></details>
 <section hidden class="change-case" data-change="9" id="try-another">
   <h2>换一个条件再试</h2>
   <p data-question></p>
@@ -64,7 +64,7 @@
   <output for="choice" aria-live="polite"></output>
   <p class="read-again">换一项会收起答案。答错时回看<a href="#key">把请求和返回的过程都算进去</a>。</p>
 </section>
-<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0008-retransmission-deadline.html">本课速查卡</a> · <a href="../03-媒体传输/NACK.md">原笔记：NACK</a>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0008-retransmission-deadline.html">本课速查卡</a> · <a href="../05-网络与传输协议/NACK.md">原笔记：NACK</a>
 <p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc4585.html#section-6.2.1">RFC 4585 §6.2.1</a>，先看 Generic NACK 用于标明缺失包的说明；字段布局留到后面学习。</p></aside>
 <nav><a href="index.html">自学课程目录</a> · <a href="0008-audio-concealment.html">上一课</a> · <a href="0010-opus-fec.html">下一课</a></nav></section>
 </main></body></html>

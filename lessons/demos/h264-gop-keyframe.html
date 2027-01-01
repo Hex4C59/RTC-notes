@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关键帧 I/P 帧与参考链花屏 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--violet); color: #fff; border-color: var(--violet); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .frames { display: grid; grid-template-columns: repeat(8, minmax(74px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  @media (max-width: 720px) { .frames { grid-template-columns: repeat(4, 1fr); } }
+  .frame { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all .18s; position: relative; }
+  .frame:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .frame.key { border-color: var(--accent); background: var(--accent-soft); }
+  .frame.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .frame.lost { border-color: var(--bad); background: var(--bad-soft); border-style: dashed; }
+  .frame.broken { border-color: var(--warn); background: var(--warn-soft); }
+  .frame.pli { border-color: var(--violet); background: var(--violet-soft); }
+  .frame .kind { font-family: ui-monospace, Consolas, monospace; font-size: 16px; font-weight: 800; }
+  .frame .sz { font-size: 10.5px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .frame .st { margin-top: 6px; font-size: 10.5px; font-weight: 700; padding: 2px 5px; border-radius: 5px; background: var(--card); display: inline-block; }
+  .frame.lost .st { color: var(--bad); }
+  .frame.broken .st { color: var(--warn); }
+  .frame.pli .st { color: var(--violet); }
+  .frame.ok .st, .frame.key .st { color: var(--ok); }
+  .screen { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .screen { grid-template-columns: 1fr; } }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .box h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">只丢了 1 帧画面，为什么后面好几秒都是花屏或卡住？</h1>
+        <p class="sub">点下面任意一帧模拟它丢失，看参考链怎么被污染，再点「发送 PLI 请求关键帧」立刻救回来。</p>
+      </div>
+      <span class="badge">I 帧 / P 帧 / PLI · 教学假设</span>
+    </div>
+
+    <div class="actions">
+      <button id="btnPli" class="primary" disabled>接收端发送 PLI（请求补发关键帧）</button>
+      <button id="btnDropP2">一键模拟：丢掉 P2</button>
+      <button id="btnReset">恢复全部正常</button>
+    </div>
+
+    <div class="stage">
+      <div class="frames" id="frames"></div>
+      <div class="screen">
+        <div class="box">
+          <h4>解码器与画面状态</h4>
+          <div id="statusText"></div>
+        </div>
+        <div class="box">
+          <h4>为什么 I 帧不能“每一帧都发”？</h4>
+          <div>I 帧是完整底图，体积通常是 P 帧的 5–10 倍。如果全发 I 帧，带宽瞬间暴涨、更容易堵爆网络。</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：新进直播间的观众为什么有时黑屏 1 秒才出画面？</summary>
+      <p>因为观众中途进来时没有之前的完整底图（I 帧），只收到 P 帧（“比上一张改了哪些像素”）根本拼不出画面！所以服务器要么缓存最近一个关键帧发给他，要么立刻发 <strong>PLI</strong> 向主播要一个新的 I 帧。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const BASE = [
+  { id: 0, kind: "I0", isKey: true, size: "80 KB" },
+  { id: 1, kind: "P1", isKey: false, size: "8 KB" },
+  { id: 2, kind: "P2", isKey: false, size: "9 KB" },
+  { id: 3, kind: "P3", isKey: false, size: "7 KB" },
+  { id: 4, kind: "P4", isKey: false, size: "8 KB" },
+  { id: 5, kind: "P5", isKey: false, size: "9 KB" },
+  { id: 6, kind: "P6", isKey: false, size: "8 KB" },
+  { id: 7, kind: "I7", isKey: true, size: "82 KB" },
+];
+let lostIdx = -1;
+let pliIdx = -1;
+
+function render() {
+  const el = document.getElementById("frames");
+  el.innerHTML = "";
+  let corrupted = false;
+  let brokenCount = 0;
+
+  BASE.forEach((f, idx) => {
+    let cls = f.isKey ? "key" : "ok";
+    let st = f.isKey ? "完整底图" : "清晰正常";
+
+    if (idx === pliIdx && pliIdx >= 0) {
+      corrupted = false;
+      cls = "pli";
+      st = "PLI 补发 I 帧";
+    } else if (idx === lostIdx) {
+      corrupted = true;
+      cls = "lost";
+      st = "这一帧丢了";
+    } else if (f.isKey) {
+      corrupted = false;
+    } else if (corrupted) {
+      cls = "broken";
+      st = f.id === 1 && lostIdx === 0 ? "无底图·黑屏" : "参考断·花屏";
+      brokenCount++;
+    }
+
+    const div = document.createElement("div");
+    div.className = `frame ${cls}`;
+    div.innerHTML = `
+      <div class="kind">${idx === pliIdx ? "I*" + idx : f.kind}</div>
+      <div class="sz">${idx === pliIdx ? "80 KB" : f.size}</div>
+      <span class="st">${st}</span>
+    `;
+    div.onclick = () => {
+      lostIdx = idx;
+      pliIdx = -1;
+      render();
+    };
+    el.appendChild(div);
+  });
+
+  const btnPli = document.getElementById("btnPli");
+  btnPli.disabled = lostIdx < 0 || pliIdx >= 0 || lostIdx >= 6;
+
+  const txt = document.getElementById("statusText");
+  if (lostIdx < 0) {
+    txt.textContent = "全部清晰：I0 提供完整底图，P1–P6 只需要写“和上一帧相比改了哪”，直到 I7 重新刷新底图。点任意帧试试把它丢掉！";
+  } else if (pliIdx >= 0) {
+    txt.textContent = `已通过 PLI 请求在 #${pliIdx} 补发新关键帧！不用苦等原本的 I7，画面提前恢复清晰。代价是这一帧体积变大（约 80 KB），发太频繁会加重拥塞。`;
+  } else if (brokenCount === 0) {
+    txt.textContent = `丢了 ${BASE[lostIdx].kind}，但下一帧就是新关键帧 I7，所以马上就恢复了。`;
+  } else {
+    txt.textContent = `丢了 ${BASE[lostIdx].kind} 之后，后面的 ${brokenCount} 个 P 帧因为参考画面不完整，全变成花屏或冻住！点上方紫色按钮发 PLI 可提前救回。`;
+  }
+  reportHeight();
+}
+
+document.getElementById("btnDropP2").onclick = () => { lostIdx = 2; pliIdx = -1; render(); };
+document.getElementById("btnReset").onclick = () => { lostIdx = -1; pliIdx = -1; render(); };
+document.getElementById("btnPli").onclick = () => {
+  if (lostIdx >= 0 && lostIdx < 6) {
+    pliIdx = lostIdx + 2 <= 6 ? lostIdx + 2 : 6;
+    render();
+  }
+};
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

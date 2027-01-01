@@ -46,7 +46,7 @@
   <p><strong>301 丢了，302 带着有效的恢复信息及时到达。电脑能恢复 301 对应的音频，是因为它像 PLC 一样只根据此前声音估计，还是因为发送端提前提供了什么？为什么不必等一次重传？</strong></p>
 
 
-<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/10%20Opus%20%E5%B8%A6%E5%86%85%20FEC%20%E7%9A%84%E6%9D%A1%E4%BB%B6%E5%92%8C%E4%BB%A3%E4%BB%B7.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>PLC 使用已有信号产生替代输出；带内 FEC 利用发送端在后续包中实际携带、针对缺失声音的恢复信息。FEC 不必等 NACK 来回，却要等携带信息的包到达，还需解码时间；协商支持不保证每个包都有可用恢复信息。</p></details>
+<section id="self-study" aria-labelledby="self-study-title"><h2 id="self-study-title">核对刚才的解释</h2><p><a href="../10-%E8%AF%BE%E7%A8%8B/%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8ERTC/%E9%9B%B6%E5%9F%BA%E7%A1%80%E8%AF%BE%E7%A8%8B/10%20Opus%20%E5%B8%A6%E5%86%85%20FEC%20%E7%9A%84%E6%9D%A1%E4%BB%B6%E5%92%8C%E4%BB%A3%E4%BB%B7.md">在完整讲义里看分步推导</a></p><details><summary>本课关键问题的参考答案</summary><p>PLC 使用已有信号产生替代输出；带内 FEC 利用发送端在后续包中实际携带、针对缺失声音的恢复信息。FEC 不必等 NACK 来回，却要等携带信息的包到达，还需解码时间；协商支持不保证每个包都有可用恢复信息。</p></details>
 <section hidden class="change-case" data-change="10" id="try-another">
   <h2>换一个条件再试</h2>
   <p data-question></p>
@@ -58,7 +58,7 @@
   <output for="choice" aria-live="polite"></output>
   <p class="read-again">换一项会收起答案。答错时回看<a href="#key">不用等重传，也要赶上播放</a>。</p>
 </section>
-<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0009-opus-fec.html">本课速查卡</a> · <a href="../03-媒体传输/FEC.md">原笔记：FEC</a>
+<aside class="sources"><p>想再查一步</p><a href="../teaching-cards/0009-opus-fec.html">本课速查卡</a> · <a href="../06-RTC实时通信/弱网与拥塞控制/FEC.md">原笔记：FEC</a>
 <p>原始资料选读：<a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-3.3">RFC 7587 §3.3</a>，重点看当前包携带前一包恢复信息、接收端利用下一包解码的两段。原笔记还介绍其他 FEC 形式，可留待后读。</p></aside>
 <nav><a href="index.html">自学课程目录</a> · <a href="0009-retransmission-deadline.html">上一课</a> · <a href="0011-audio-bitrate.html">下一课</a></nav></section>
 </main></body></html>

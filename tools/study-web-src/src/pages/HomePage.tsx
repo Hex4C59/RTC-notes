@@ -46,10 +46,10 @@ export const HomePage: React.FC<{
   return (
     <div className="space-y-8">
       <section className="rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-7 sm:p-8 shadow-lg">
-        <p className="text-xs font-semibold uppercase tracking-widest text-blue-100">RTC 实时通信知识库</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-100">音视频与 RTC 工程知识库</p>
         <h1 className="text-2xl sm:text-3xl font-bold mt-2">把原理学明白，把代码写扎实</h1>
         <p className="text-blue-50/90 text-sm mt-3 max-w-2xl leading-relaxed">
-          这里收录了 {catalog.counts.all} 篇可查阅笔记，涵盖概念机制、专题讲义、工程实验与算法题解。推荐从“进度看板”查看当前真实进度，或沿零基础路线继续推进。
+          收录 {catalog.counts.all} 篇可查阅笔记，按 9 大音视频工程领域（基础 / 编解码 / 音频 3A / 播放器 / 传输 / RTC / 直播 / 客户端 / 排障）分层组织。
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button
@@ -91,6 +91,30 @@ export const HomePage: React.FC<{
           </div>
         ))}
       </section>
+
+      {catalog.tracks?.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold">9 大音视频工程领域</h2>
+            <button onClick={() => go("#/concepts")} className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
+              按领域浏览全部概念 →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {catalog.tracks.map((tr) => (
+              <button
+                key={tr.id}
+                onClick={() => go(`#/search/${encodeURIComponent(tr.dir)}`)}
+                className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left shadow-soft hover:border-blue-400 transition"
+              >
+                <div className="text-sm font-bold text-slate-900 dark:text-white">{tr.title}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{tr.desc}</div>
+                <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 mt-2">{tr.dir}/</div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="flex items-center justify-between mb-4">

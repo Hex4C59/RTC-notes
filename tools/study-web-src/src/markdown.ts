@@ -141,10 +141,10 @@ function createMarkdownParser(docPath: string, toc: TocItem[]): Marked {
           return `<div class="algo-demo-wrap my-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 overflow-hidden"><div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">动画演示 · 可切换示例、自定义输入或单步查看</span><a href="/lessons/algo-demos/${id}.html" target="_blank" rel="noopener" class="!no-underline text-blue-600 dark:text-blue-400 hover:underline font-medium">新窗口打开 ↗</a></div><iframe src="/lessons/algo-demos/${id}.html" class="algo-demo-frame w-full block border-0 bg-transparent" style="min-height:520px" loading="lazy" title="力扣 ${escapeHtml(id)} 动画演示"></iframe></div>`;
         }
       }
-      if (cleanLang === "rtc-demo") {
+      if (cleanLang === "media-demo") {
         const id = raw.trim().split(/\s+/)[0] || "";
         if (/^[A-Za-z0-9_-]+$/.test(id)) {
-          return `<div class="rtc-demo-wrap my-5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/30 dark:bg-slate-950/50 overflow-hidden"><div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-blue-200/70 dark:border-blue-900/60 text-xs"><span class="font-semibold text-blue-700 dark:text-blue-300">动态图演示 · 可播放、单步或拖动滑块观察变化</span><a href="/lessons/rtc-demos/${id}.html" target="_blank" rel="noopener" class="!no-underline text-blue-600 dark:text-blue-400 hover:underline font-medium">新窗口打开 ↗</a></div><iframe src="/lessons/rtc-demos/${id}.html" class="rtc-demo-frame w-full block border-0 bg-transparent" style="min-height:460px" loading="lazy" title="RTC ${escapeHtml(id)} 动态图演示"></iframe></div>`;
+          return `<div class="media-demo-wrap my-5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/30 dark:bg-slate-950/50 overflow-hidden"><div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-blue-200/70 dark:border-blue-900/60 text-xs"><span class="font-semibold text-blue-700 dark:text-blue-300">动态图演示 · 可播放、单步或拖动滑块观察变化</span><a href="/lessons/demos/${id}.html" target="_blank" rel="noopener" class="!no-underline text-blue-600 dark:text-blue-400 hover:underline font-medium">新窗口打开 ↗</a></div><iframe src="/lessons/demos/${id}.html" class="media-demo-frame w-full block border-0 bg-transparent" style="min-height:460px" loading="lazy" title="${escapeHtml(id)} 动态图演示"></iframe></div>`;
         }
       }
       if (cleanLang === "mermaid") {
@@ -181,16 +181,16 @@ export function renderMarkdown(
   content: string,
   docPath: string,
   demoId?: string | null,
-  rtcDemoId?: string | null
+  mediaDemoId?: string | null
 ): { html: string; toc: TocItem[] } {
   // 页面顶部已渲染 H1 标题，去掉正文首个重复的 H1；支持 Obsidian ![[图片]] 嵌入。
   let body = content
     .replace(/^\uFEFF?\s*#\s+[^\n]+\n+/, "")
     .replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, p: string) => `![](${p})`);
 
-  // 若该概念/课程命中 RTC 动态图且正文未手动写 ```rtc-demo，自动插入到核心机制或文档开头
-  if (rtcDemoId && !body.includes("rtc-demo")) {
-    const fence = "```rtc-demo\n" + rtcDemoId + "\n```";
+  // 若该概念/课程命中交互动图清单且正文未手动写 ```media-demo，自动插入到核心机制或文档开头
+  if (mediaDemoId && !body.includes("media-demo")) {
+    const fence = "```media-demo\n" + mediaDemoId + "\n```";
     const lines = body.split("\n");
     const hi = lines.findIndex((l) => /^##\s+(核心机制|一句话说明|先看场景|工作流程)/.test(l));
     if (hi >= 0) {

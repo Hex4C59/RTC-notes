@@ -8,7 +8,7 @@ from check import HERE, expand
 
 
 ROOT = HERE.parents[2]
-BOOK = ROOT / "10-课程" / "力扣与手撕算法"
+BOOK = ROOT / "10-课程" / "岗位与面试" / "力扣与手撕算法"
 FENCE = chr(96) * 3
 
 

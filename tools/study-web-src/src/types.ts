@@ -48,8 +48,17 @@ export interface ReviewGroup {
   items: DocMeta[];
 }
 
+export interface TrackMeta {
+  id: string;
+  title?: string;
+  label?: string;
+  dir: string;
+  desc?: string;
+}
+
 export interface Catalog {
   title: string;
+  tracks: TrackMeta[];
   documents: DocMeta[];
   beginner_route: DocMeta[];
   first_concepts: DocMeta[];
@@ -129,11 +138,13 @@ export interface DocPayload {
   previous: DocMeta | null;
   next: DocMeta | null;
   demo_id?: string | null;
-  rtc_demo_id?: string | null;
+  media_demo_id?: string | null;
 }
 
-export interface RtcDemoMeta {
+export interface MediaDemoMeta {
   id: string;
+  track: string;
+  track_label: string;
   stage: string;
   title: string;
   summary: string;
@@ -166,7 +177,8 @@ export interface InteractiveLessonMeta {
 }
 
 export interface InteractiveCatalog {
-  rtc_demos: RtcDemoMeta[];
+  tracks: TrackMeta[];
+  demos: MediaDemoMeta[];
   mini_labs: MiniLabMeta[];
   incidents: IncidentMeta[];
   lessons: InteractiveLessonMeta[];

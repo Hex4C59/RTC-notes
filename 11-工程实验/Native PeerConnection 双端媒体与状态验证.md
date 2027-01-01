@@ -175,7 +175,7 @@ DTLS 是两端协商安全传输所使用的握手协议；SRTP 用于保护 RTP
 
 - 上一实验：[[11-工程实验/Native WebRTC 固定源码与线程测试入口]]
 - 回到实验：[[11-工程实验/实验目录]]
-- 接到知识点：[[10-课程/专题讲义/04 WebRTC 应用接入与源码阅读]] · [[Native WebRTC 线程模型]] · [[WebRTC 会话生命周期]] · [[WebRTC Stats]]
+- 接到知识点：[[10-课程/音视频与RTC/专题讲义/04 WebRTC 应用接入与源码阅读]] · [[Native WebRTC 线程模型]] · [[WebRTC 会话生命周期]] · [[WebRTC Stats]]
 - 运行脚本：`labs/native-webrtc/run_study.py`。
 - 固定源码： [PeerConnection 集成测试](https://webrtc.googlesource.com/src/+/9639bc0eecccaae35eeb43f16c3ce3118262a7e0/pc/peer_connection_integrationtest.cc)、[测试辅助实现](https://webrtc.googlesource.com/src/+/9639bc0eecccaae35eeb43f16c3ce3118262a7e0/pc/test/integration_test_helpers.cc)、[媒体期望与辅助声明](https://webrtc.googlesource.com/src/+/9639bc0eecccaae35eeb43f16c3ce3118262a7e0/pc/test/integration_test_helpers.h)、[测试视频源](https://webrtc.googlesource.com/src/+/9639bc0eecccaae35eeb43f16c3ce3118262a7e0/pc/test/fake_periodic_video_source.h)。源码位置与 API 条件均以这个提交为准。
 
@@ -184,7 +184,7 @@ DTLS 是两端协商安全传输所使用的握手协议；SRTP 用于保护 RTP
 <!-- vault-nav:start -->
 - **实验目录：** [[11-工程实验/实验目录]]
 - **前置与顺序：** 核对固定提交、工具与构建条件后按顺序进行。具体条件以本页正文为准。
-- **相关课程：** [[10-课程/专题讲义/04 WebRTC 应用接入与源码阅读|04 WebRTC 应用接入与源码阅读]]
+- **相关课程：** [[10-课程/音视频与RTC/专题讲义/04 WebRTC 应用接入与源码阅读|04 WebRTC 应用接入与源码阅读]]
 - **验证记录：** [[12-验证记录/验证记录索引]]
 - **返回：** [[RTC 知识总览]]
 <!-- vault-nav:end -->

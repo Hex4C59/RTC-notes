@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-BANK = ROOT / "10-课程" / "面试八股文"
+BANK = ROOT / "10-课程" / "岗位与面试" / "面试八股文"
 # One line from the public example. Each program also checks boundary cases.
 CASES = {
     "01": ("cpp", "10"),

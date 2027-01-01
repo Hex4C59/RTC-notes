@@ -5,7 +5,7 @@ from collections import Counter
 import argparse, json, re
 
 ROOT = Path(__file__).resolve().parents[1]
-BANK = ROOT / "10-课程" / "面试八股文"
+BANK = ROOT / "10-课程" / "岗位与面试" / "面试八股文"
 CATS = {
     "01": "C++ 语言基础、面向对象与内存管理",
     "02": "C++ STL、多线程、并发与现代 C++",

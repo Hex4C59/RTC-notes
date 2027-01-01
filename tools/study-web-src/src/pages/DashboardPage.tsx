@@ -71,7 +71,7 @@ export const DashboardPage: React.FC<{
   const dueReviews = useMemo(() => getDueReviews(studyState), [studyState]);
   const upcomingReviews = useMemo(() => getUpcomingReviews(studyState), [studyState]);
   const rtcDemoDoneCount = useMemo(
-    () => (interactive ? interactive.rtc_demos.filter((d) => studyState.demosDone[d.id]).length : 0),
+    () => (interactive ? interactive.demos.filter((d) => studyState.demosDone[d.id]).length : 0),
     [interactive, studyState.demosDone]
   );
   const incidentDoneCount = useMemo(
@@ -325,13 +325,13 @@ export const DashboardPage: React.FC<{
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-4">
               <div className="flex items-center justify-between text-xs font-semibold mb-2.5">
-                <span>{interactive.rtc_demos.length} 个核心动态原理图</span>
+                <span>{interactive.demos.length} 个核心动态原理图</span>
                 <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  {rtcDemoDoneCount} / {interactive.rtc_demos.length}
+                  {rtcDemoDoneCount} / {interactive.demos.length}
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {interactive.rtc_demos.map((d, idx) => {
+                {interactive.demos.map((d, idx) => {
                   const done = Boolean(studyState.demosDone[d.id]);
                   return (
                     <button
@@ -344,7 +344,7 @@ export const DashboardPage: React.FC<{
                       }`}
                     >
                       <span className={`block text-[10px] font-mono ${done ? "text-emerald-50" : "text-slate-400"}`}>
-                        {String(idx + 1).padStart(2, "0")} · {d.minutes}分钟
+                        {String(idx + 1).padStart(2, "0")} · {d.track_label}
                       </span>
                       <span className="font-semibold line-clamp-1 mt-0.5">{d.stage}</span>
                     </button>

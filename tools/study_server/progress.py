@@ -17,7 +17,7 @@ def parse_problem_route(rel: str, by_path: dict[str, dict[str, str]]) -> list[di
     items: list[dict[str, Any]] = []
     seen: set[str] = set()
     group = ""
-    pattern = re.compile(r"^\d+\.\s+\[\[(10-课程/力扣与手撕算法/逐题练习/[^\]|]+)\|([^\]]+)\]\]")
+    pattern = re.compile(r"^\d+\.\s+\[\[(10-课程/岗位与面试/力扣与手撕算法/逐题练习/[^\]|]+)\|([^\]]+)\]\]")
     for raw in text.splitlines():
         head = re.match(r"^##\s+(.+?)\s*$", raw)
         if head:
@@ -155,8 +155,8 @@ def parse_local_progress() -> dict[str, Any]:
         "plan_rows": plan_rows,
         "solved": sorted(solved_map.values(), key=lambda x: (x["date"], int(x["id"]))),
         "solved_ids": list(solved_map.keys()),
-        "route150": annotate(parse_problem_route("10-课程/力扣与手撕算法/面试经典 150 题完整学习路线.md", by_path)),
-        "hot100": annotate(parse_problem_route("10-课程/力扣与手撕算法/Hot 100 完整学习路线.md", by_path)),
+        "route150": annotate(parse_problem_route("10-课程/岗位与面试/力扣与手撕算法/面试经典 150 题完整学习路线.md", by_path)),
+        "hot100": annotate(parse_problem_route("10-课程/岗位与面试/力扣与手撕算法/Hot 100 完整学习路线.md", by_path)),
         "next_lc_id": next_lc_id,
         "next_text": next_text,
         "syntax_summary": syntax_summary,

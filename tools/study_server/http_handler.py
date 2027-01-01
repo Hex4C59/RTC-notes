@@ -17,9 +17,9 @@ from .config import (
     DEMO_DIR,
     HOST,
     LESSONS_DIR,
+    MEDIA_DEMO_DIR,
     PORT,
     ROOT,
-    RTC_DEMO_DIR,
     TEACHING_CARDS_DIR,
     WEB_DIST,
 )
@@ -126,10 +126,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_bytes(b"not found", "text/plain; charset=utf-8", 404)
             return
 
-        if path.startswith("/lessons/rtc-demos/"):
-            fname = path.removeprefix("/lessons/rtc-demos/")
+        if path.startswith("/lessons/demos/"):
+            fname = path.removeprefix("/lessons/demos/")
             if re.fullmatch(r"[A-Za-z0-9_-]+\.html", fname):
-                target = _resolve_within(RTC_DEMO_DIR, fname)
+                target = _resolve_within(MEDIA_DEMO_DIR, fname)
                 if target and target.is_file():
                     self.send_bytes(target.read_bytes(), "text/html; charset=utf-8")
                     return

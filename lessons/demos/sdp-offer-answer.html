@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDP Offer / Answer 协商握手 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 10px; align-items: stretch; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .peer { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .peer h3 { margin: 0; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
+  .group-label { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  button.chip { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+  button.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  select { font: inherit; font-size: 12px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .mid { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .msg { border-radius: 10px; padding: 8px 10px; font-size: 12px; border: 1px solid var(--line); background: var(--stage); }
+  .msg.offer { border-left: 4px solid var(--accent); }
+  .msg.answer { border-left: 4px solid var(--ok); }
+  .msg.fail { border-left: 4px solid var(--bad); background: var(--bad-soft); }
+  .msg strong { display: block; font-size: 12px; margin-bottom: 2px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  .btn-run { font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 9px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  .result { margin-top: 12px; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 600; }
+  .result.ok { background: var(--ok-soft); color: var(--ok); }
+  .result.warn { background: var(--warn-soft); color: var(--warn); }
+  .result.bad { background: var(--bad-soft); color: var(--bad); }
+  .step-hi { box-shadow: 0 0 0 3px var(--accent-soft); transform: scale(1.01); transition: all .2s; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">两端设备都支持好几种编码，怎么“商量”出最终用哪一种？</h1>
+        <p class="sub">切换 A 和 B 支持的视频编码与收发方向，看 Offer / Answer 怎么取交集。</p>
+      </div>
+      <span class="badge">SDP 协商 · 教学假设</span>
+    </div>
+
+    <div class="grid">
+      <div class="peer">
+        <h3><span>发起方 A</span><span style="font-size:11px;color:var(--accent)">发 Offer</span></h3>
+        <div class="group-label">A 支持的视频编码（按优先级）</div>
+        <div class="chips" id="codecsA"></div>
+        <div class="group-label">A 想怎么传输视频</div>
+        <select id="dirA">
+          <option value="sendrecv">sendrecv（既发又收）</option>
+          <option value="sendonly">sendonly（只发不收）</option>
+          <option value="recvonly">recvonly（只收不发）</option>
+        </select>
+      </div>
+
+      <div class="mid">
+        <button id="playBtn" class="btn-run">演示一次握手过程</button>
+        <div class="msg offer" id="boxOffer">
+          <strong>① A → 信令服务器 → B（Offer）</strong>
+          <div class="mono" id="offerText"></div>
+        </div>
+        <div class="msg answer" id="boxAnswer">
+          <strong>② B → 信令服务器 → A（Answer）</strong>
+          <div class="mono" id="answerText"></div>
+        </div>
+      </div>
+
+      <div class="peer">
+        <h3><span>应答方 B</span><span style="font-size:11px;color:var(--ok)">回 Answer</span></h3>
+        <div class="group-label">B 支持的视频编码</div>
+        <div class="chips" id="codecsB"></div>
+        <div class="group-label">B 愿意怎么传输视频</div>
+        <select id="dirB">
+          <option value="sendrecv">sendrecv（既发又收）</option>
+          <option value="recvonly">recvonly（只收不发）</option>
+          <option value="sendonly">sendonly（只发不收）</option>
+          <option value="inactive">inactive（关闭视频）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result ok" id="resultBox"></div>
+
+    <details class="guess">
+      <summary>先猜再点开：SDP 协商里双方都写了自己支持的格式，音视频数据是走信令服务器传的吗？</summary>
+      <p><strong>不是。</strong>信令服务器只负责递这两张“菜单纸条”（Offer 和 Answer）。等双方对好“用 H.264、A 只发不收 / B 只收不发”，真正的音视频包还是走后面 ICE 选出来的点对点或 TURN/SFU 媒体通道。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const ALL_CODECS = ["VP9", "H264", "VP8", "AV1"];
+let setA = new Set(["VP9", "H264", "VP8"]);
+let setB = new Set(["H264", "VP8"]);
+let timers = [];
+
+function renderChips(elId, setObj) {
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  ALL_CODECS.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (setObj.has(c) ? " on" : "");
+    b.textContent = c;
+    b.onclick = () => {
+      if (setObj.has(c)) setObj.delete(c); else setObj.add(c);
+      renderAll();
+    };
+    el.appendChild(b);
+  });
+}
+
+function negotiateDir(a, b) {
+  if (b === "inactive" || a === "inactive") return { ans: "inactive", desc: "视频已暂停（双方都不发）", cls: "warn" };
+  if (a === "sendrecv") {
+    if (b === "sendrecv") return { ans: "sendrecv", desc: "双向视频（A 和 B 互发互收）", cls: "ok" };
+    if (b === "recvonly") return { ans: "recvonly", desc: "单向视频（A → B，B 只看画面）", cls: "ok" };
+    if (b === "sendonly") return { ans: "sendonly", desc: "单向视频（B → A，A 只看画面）", cls: "ok" };
+  }
+  if (a === "sendonly") {
+    if (b === "sendrecv" || b === "recvonly") return { ans: "recvonly", desc: "单向视频（A → B）", cls: "ok" };
+    return { ans: "inactive", desc: "方向冲突（双方都只想发不愿收 → 最终 inactive）", cls: "bad" };
+  }
+  if (a === "recvonly") {
+    if (b === "sendrecv" || b === "sendonly") return { ans: "sendonly", desc: "单向视频（B → A）", cls: "ok" };
+    return { ans: "inactive", desc: "方向冲突（双方都只想收没人发 → 最终 inactive）", cls: "bad" };
+  }
+  return { ans: "inactive", desc: "无可用方向", cls: "bad" };
+}
+
+function renderAll() {
+  renderChips("codecsA", setA);
+  renderChips("codecsB", setB);
+  const listA = ALL_CODECS.filter((c) => setA.has(c));
+  const listB = ALL_CODECS.filter((c) => setB.has(c));
+  const dirA = document.getElementById("dirA").value;
+  const dirB = document.getElementById("dirB").value;
+  const common = listA.filter((c) => setB.has(c));
+  const dirRes = negotiateDir(dirA, dirB);
+
+  document.getElementById("offerText").textContent =
+    `m=video  codecs=[${listA.join(", ") || "无"}]  dir=${dirA}`;
+
+  const ansBox = document.getElementById("boxAnswer");
+  const resBox = document.getElementById("resultBox");
+
+  if (common.length === 0) {
+    ansBox.className = "msg fail";
+    document.getElementById("answerText").textContent = "m=video 0 (port=0 拒绝) — 没有共同编码！";
+    resBox.className = "result bad";
+    resBox.textContent = "协商失败：A 和 B 支持的视频编码没有交集，这一路视频无法建立（典型“同样是 720p 却播不了”）。";
+  } else {
+    ansBox.className = dirRes.cls === "bad" ? "msg fail" : "msg answer";
+    document.getElementById("answerText").textContent =
+      `m=video  picked=${common[0]} (交集:[${common.join(", ")}])  dir=${dirRes.ans}`;
+    resBox.className = `result ${dirRes.cls}`;
+    resBox.textContent = dirRes.ans === "inactive"
+      ? `编码谈妥了（${common[0]}），但${dirRes.desc}。`
+      : `协商成功！选中优先交集「${common[0]}」，方向为：${dirRes.desc}。`;
+  }
+  reportHeight();
+}
+
+document.getElementById("dirA").onchange = renderAll;
+document.getElementById("dirB").onchange = renderAll;
+document.getElementById("playBtn").onclick = () => {
+  while (timers.length) clearTimeout(timers.pop());
+  const o = document.getElementById("boxOffer");
+  const a = document.getElementById("boxAnswer");
+  const r = document.getElementById("resultBox");
+  [o, a, r].forEach((x) => x.classList.remove("step-hi"));
+  o.classList.add("step-hi");
+  timers.push(setTimeout(() => { o.classList.remove("step-hi"); a.classList.add("step-hi"); }, 550));
+  timers.push(setTimeout(() => { a.classList.remove("step-hi"); r.classList.add("step-hi"); }, 1100));
+  timers.push(setTimeout(() => { r.classList.remove("step-hi"); }, 1750));
+};
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+renderAll();
+</script>
+</body>
+</html>

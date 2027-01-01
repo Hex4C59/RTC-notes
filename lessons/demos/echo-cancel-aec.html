@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回声消除 AEC 动态原理 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .waves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 680px) { .waves { grid-template-columns: 1fr; } }
+  .wcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .wcard h4 { margin: 0 0 6px; font-size: 12px; display: flex; justify-content: space-between; }
+  canvas { width: 100%; height: 82px; display: block; border-radius: 8px; background: var(--stage); }
+  .verdict { margin-top: 12px; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+  .verdict.ok { background: var(--ok-soft); color: var(--ok); }
+  .verdict.warn { background: var(--warn-soft); color: var(--warn); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">免提通话时，麦克风把“对方声音+你声音”全录进去了，怎么只留下你的声音？</h1>
+        <p class="sub">切换 3 种状态，直接看 AEC 减掉“播放参考波形”后发给对方的声音波形。</p>
+      </div>
+      <span class="badge">回声消除 AEC · 动态波形</span>
+    </div>
+
+    <div class="tabs">
+      <button data-mode="aligned" class="active">正常：开启 AEC 且时间对齐</button>
+      <button data-mode="misaligned">异常：切蓝牙耳机导致参考没对齐</button>
+      <button data-mode="off">关闭 AEC（原样全发过去）</button>
+    </div>
+
+    <div class="stage">
+      <div class="waves">
+        <div class="wcard">
+          <h4><span>① 远端播放参考</span><span style="color:var(--warn)">扬声器声音</span></h4>
+          <canvas id="cRef" width="280" height="82"></canvas>
+        </div>
+        <div class="wcard">
+          <h4><span>② 麦克风混合采集</span><span style="color:var(--accent)">你 + 空气回声</span></h4>
+          <canvas id="cMic" width="280" height="82"></canvas>
+        </div>
+        <div class="wcard">
+          <h4><span>③ AEC 输出（发给对方）</span><span id="outTag" style="color:var(--ok)">只剩你的声音</span></h4>
+          <canvas id="cOut" width="280" height="82"></canvas>
+        </div>
+      </div>
+      <div class="verdict ok" id="verdict"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：AEC 是在“把扬声器关掉”吗？</summary>
+      <p><strong>不是。</strong>如果把扬声器关掉，你就听不见对方说话了。AEC 的思路是：<strong>拿着“我刚才播了什么”的参考波形，预测它经过空气弹回麦克风后长啥样，然后从混合录音里把这一部分减掉</strong>，尽量完整保留你说的话。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+let mode = "aligned";
+let phase = 0;
+
+function nearVoice(x) {
+  return Math.sin(x * 3.1) * 0.42 * (Math.sin(x * 0.35) > 0.1 ? 1 : 0.08);
+}
+function farEcho(x) {
+  return Math.sin(x * 1.45 + 0.4) * 0.55;
+}
+
+function drawWave(canvasId, fn, color) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height, mid = h / 2;
+  ctx.clearRect(0, 0, w, h);
+
+  // center line
+  ctx.strokeStyle = "rgba(148,163,184,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= w; i += 2) {
+    const x = phase + i * 0.075;
+    const y = mid - fn(x) * (h * 0.4);
+    if (i === 0) ctx.moveTo(i, y); else ctx.lineTo(i, y);
+  }
+  ctx.stroke();
+}
+
+function updateUI() {
+  document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  const v = document.getElementById("verdict");
+  const tag = document.getElementById("outTag");
+  if (mode === "aligned") {
+    v.className = "verdict ok";
+    v.textContent = "正常消除：AEC 的播放参考与麦克风里的空气回声精准对齐，减法几乎抵消干净，对方只听见清晰的人声。";
+    tag.textContent = "只剩你的声音";
+    tag.style.color = "var(--ok)";
+  } else if (mode === "misaligned") {
+    v.className = "verdict warn";
+    v.textContent = "没对齐（常见于刚切蓝牙耳机/改音量）：参考波形和实际回声错开了几毫秒，相减不仅没消干净，反而残留明显回声甚至把你说话的声音削弱！";
+    tag.textContent = "残留回声 + 失真";
+    tag.style.color = "var(--warn)";
+  } else {
+    v.className = "verdict bad";
+    v.textContent = "关闭 AEC：对方刚才说的话被你的扬声器播出来、又被麦克风原样录回去发还给他，对方会听到刺耳的自己回声！";
+    tag.textContent = "全是回声！";
+    tag.style.color = "var(--bad)";
+  }
+  reportHeight();
+}
+
+function tick() {
+  phase += 0.08;
+  const dark = document.documentElement.classList.contains("dark");
+  const cWarn = dark ? "#fbbf24" : "#d97706";
+  const cAcc = dark ? "#60a5fa" : "#2563eb";
+  const cOut = mode === "aligned" ? (dark ? "#34d399" : "#059669") : mode === "misaligned" ? cWarn : (dark ? "#f87171" : "#dc2626");
+
+  drawWave("cRef", (x) => farEcho(x), cWarn);
+  drawWave("cMic", (x) => nearVoice(x) + farEcho(x), cAcc);
+  drawWave("cOut", (x) => {
+    const mic = nearVoice(x) + farEcho(x);
+    if (mode === "aligned") return mic - farEcho(x) * 0.96;
+    if (mode === "misaligned") return mic - farEcho(x - 1.1) * 0.72;
+    return mic;
+  }, cOut);
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll("[data-mode]").forEach((b) => {
+  b.onclick = () => { mode = b.dataset.mode; updateUI(); };
+});
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+updateUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

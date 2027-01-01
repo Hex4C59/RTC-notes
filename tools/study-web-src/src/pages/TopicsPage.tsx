@@ -17,7 +17,7 @@ export const TopicsPage: React.FC<{ catalog: Catalog; onOpenDoc: (p: string) => 
               </p>
             </div>
             <button
-              onClick={() => onOpenDoc("10-课程/开发基础/语言语法与 RTC 代码路线.md")}
+              onClick={() => onOpenDoc("10-课程/工程基础/开发基础/语言语法与 RTC 代码路线.md")}
               className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
             >
               语言语法与 RTC 代码路线 →
@@ -221,7 +221,7 @@ export const LanguageTopicDetailPage: React.FC<{
             </div>
             <div className="space-y-2.5">
               {m.items.map((d, i) => {
-                const isCoreLesson = d.path.startsWith("10-课程/语言语法专题/");
+                const isCoreLesson = d.path.startsWith("10-课程/工程基础/语言语法专题/");
                 return (
                   <div
                     key={d.path}

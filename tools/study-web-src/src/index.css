@@ -38,7 +38,7 @@ body {
 .callout-box { @apply my-4 rounded-xl border p-4 text-sm not-italic; }
 .callout-box summary { @apply marker:text-slate-400; }
 .callout-box .algo-demo-wrap { @apply shadow-none; }
-.prose-body .algo-demo-wrap a, .prose-body .rtc-demo-wrap a { text-decoration: none; }
+.prose-body .algo-demo-wrap a, .prose-body .media-demo-wrap a { text-decoration: none; }
 .mermaid-canvas svg { height: auto; margin: 0 auto; display: block; max-width: none !important; }
 .callout-tip, .callout-info, .callout-example { @apply bg-blue-50/80 border-blue-200 dark:bg-blue-950/30 dark:border-blue-900; }
 .callout-warning, .callout-danger, .callout-bug { @apply bg-amber-50/90 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900; }

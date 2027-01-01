@@ -17,5 +17,5 @@
   <div class="callout">判断故障位置：内容听起来失真，先查采集、处理与编码；序号不连续，先查打包后的发送与接收路径。单一现象不能直接证明根因。</div>
   <p>边界：这里说的是 <a href="https://www.rfc-editor.org/rfc/rfc7587.html#section-4">RFC 7587 §4</a> 定义的 Opus RTP 负载格式。一个 Opus packet 可含多个 Opus frame；一个 RTP payload 恰好承载一个完整 Opus packet。继续发出时还可能加上媒体保护、端口和地址所需的字节。</p>
   <section class="card-recall" data-card-recall><h2>合上讲义试一次</h2><p>每次编码输出 55 字节，只有 12 字节的 RTP 头，没有填充。10 包一共多少 RTP 字节？</p><details><summary>看看理由</summary><p>每包 55 + 12 = 67 字节，10 包 670 字节。其中编码数据只有 550 字节。更外层的传输开销还没算。</p></details></section>
-<nav><a href="../lessons/0004-encode-then-packetize.html">返回第四课</a> · <a href="../01-%E5%9F%BA%E7%A1%80/%E5%AE%9E%E6%97%B6%E5%AA%92%E4%BD%93%E9%93%BE%E8%B7%AF.md">知识库：实时媒体链路</a></nav>
+<nav><a href="../lessons/0004-encode-then-packetize.html">返回第四课</a> · <a href="../01-%E9%9F%B3%E8%A7%86%E9%A2%91%E5%9F%BA%E7%A1%80/%E5%AE%9E%E6%97%B6%E5%AA%92%E4%BD%93%E9%93%BE%E8%B7%AF.md">知识库：实时媒体链路</a></nav>
 </main></body></html>

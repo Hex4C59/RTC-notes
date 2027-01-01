@@ -11,194 +11,38 @@ from .config import (
     ASSETS_DIR,
     DEMO_DIR,
     LESSONS_DIR,
+    MEDIA_DEMO_DIR,
+    MEDIA_DEMO_MANIFEST,
     PRIVATE_FILES,
     PRIVATE_PARTS,
     PUBLIC_ROOTS,
     ROOT,
     ROUTE_FILE,
-    RTC_DEMO_DIR,
     TEACHING_CARDS_DIR,
 )
 
-RTC_DEMO_MAP: dict[str, str] = {
-    "01-基础/实时媒体链路.md": "pipeline-overview",
-    "01-基础/RTC.md": "pipeline-overview",
-    "01-基础/端到端延迟.md": "pipeline-overview",
-    "10-课程/零基础课程/02 声音从麦克风到扬声器.md": "pipeline-overview",
-    "03-媒体传输/抖动缓冲.md": "jitter-buffer",
-    "01-基础/播放截止时间.md": "jitter-buffer",
-    "10-课程/零基础课程/07 接收缓冲怎样安排播放.md": "jitter-buffer",
-    "03-媒体传输/NACK.md": "nack-deadline",
-    "03-媒体传输/RTX.md": "nack-deadline",
-    "10-课程/零基础课程/09 重传能否赶上播放截止.md": "nack-deadline",
-    "03-媒体传输/丢包恢复策略.md": "fec-plc-compare",
-    "03-媒体传输/FEC.md": "fec-plc-compare",
-    "05-网络质量/弱网对抗.md": "fec-plc-compare",
-    "10-课程/零基础课程/08 缺包时的 PLC 替代输出.md": "fec-plc-compare",
-    "10-课程/零基础课程/10 Opus 带内 FEC 的条件和代价.md": "fec-plc-compare",
-    "05-网络质量/Pacing.md": "pacing-and-queue",
-    "05-网络质量/编码器与 BWE-Pacing 联动.md": "pacing-and-queue",
-    "10-课程/零基础课程/06 发送队列怎样增长和减少.md": "pacing-and-queue",
-    "02-会话与连接/ICE.md": "ice-stun-turn",
-    "02-会话与连接/STUN.md": "ice-stun-turn",
-    "02-会话与连接/TURN.md": "ice-stun-turn",
-    "02-会话与连接/NAT 映射与过滤行为.md": "ice-stun-turn",
-    "02-会话与连接/ICE 连通性检查与选路.md": "ice-stun-turn",
-    "03-媒体传输/RTP.md": "rtp-reordering-wrap",
-    "03-媒体传输/视频 RTP 接收与组帧状态机.md": "rtp-reordering-wrap",
-    "10-课程/零基础课程/03 序列号、缺口与乱序.md": "rtp-reordering-wrap",
-    "05-网络质量/GCC.md": "gcc-delay-trend",
-    "05-网络质量/延迟趋势与过载检测.md": "gcc-delay-trend",
-    "05-网络质量/GCC 探测与码率控制状态机.md": "gcc-delay-trend",
-    "05-网络质量/拥塞控制.md": "gcc-delay-trend",
-    "10-课程/零基础课程/14 从连续记录判断延迟趋势.md": "gcc-delay-trend",
-    "10-课程/零基础课程/13 用发送间隔和到达间隔比较耗时.md": "gcc-delay-trend",
-    "07-客户端/音视频同步.md": "av-sync",
-    "04-编解码与媒体/播放器队列与主时钟.md": "av-sync",
-    "01-基础/时钟与时间戳.md": "av-sync",
-    "04-编解码与媒体/PTS DTS 与时间基.md": "av-sync",
-    "06-服务端/SFU.md": "sfu-simulcast",
-    "06-服务端/会议媒体路由与订阅.md": "sfu-simulcast",
-    "06-服务端/SFU RTP 改写与反馈翻译.md": "sfu-simulcast",
-    "04-编解码与媒体/Simulcast.md": "sfu-simulcast",
-    "02-会话与连接/Offer Answer.md": "sdp-offer-answer",
-    "02-会话与连接/SDP.md": "sdp-offer-answer",
-    "02-会话与连接/WebRTC 会话生命周期.md": "sdp-offer-answer",
-    "04-编解码与媒体/GOP 与参考帧.md": "h264-gop-keyframe",
-    "04-编解码与媒体/H264.md": "h264-gop-keyframe",
-    "04-编解码与媒体/帧内与帧间预测.md": "h264-gop-keyframe",
-    "03-媒体传输/PLI 与 FIR.md": "h264-gop-keyframe",
-    "03-媒体传输/H264 RTP 负载格式.md": "h264-rtp-fua",
-    "03-媒体传输/UDP IP Socket 与 MTU.md": "h264-rtp-fua",
-    "02-会话与连接/DTLS.md": "dtls-srtp-handshake",
-    "02-会话与连接/SRTP.md": "dtls-srtp-handshake",
-    "02-会话与连接/SRTP 与 SRTCP 报文保护.md": "dtls-srtp-handshake",
-    "04-编解码与媒体/回声消除.md": "echo-cancel-aec",
-    "04-编解码与媒体/RTC 音频预处理状态机.md": "echo-cancel-aec",
-}
 
-RTC_DEMO_META: list[dict[str, str]] = [
-    {
-        "id": "pipeline-overview",
-        "stage": "全程总览",
-        "title": "一条声音/画面的全程流水线",
-        "summary": "看数据包从麦克风走到扬声器，点开任意节点看它负责什么、拆掉会出什么怪事。",
-        "concept": "01-基础/实时媒体链路.md",
-        "minutes": "3",
-    },
-    {
-        "id": "ice-stun-turn",
-        "stage": "建连选路",
-        "title": "两个设备怎么找到彼此（ICE / STUN / TURN）",
-        "summary": "切换局域网直连、家用路由器打洞、对称 NAT 走中继三种网络，看包流向和代价。",
-        "concept": "02-会话与连接/ICE.md",
-        "minutes": "4",
-    },
-    {
-        "id": "pacing-and-queue",
-        "stage": "发送排队",
-        "title": "发送队列与 Pacing 匀速发包",
-        "summary": "同屏对比“一帧大包瞬间全发”与“拆开匀速送出”，一眼看懂平均码率没超也会卡。",
-        "concept": "05-网络质量/Pacing.md",
-        "minutes": "4",
-    },
-    {
-        "id": "jitter-buffer",
-        "stage": "接收缓冲",
-        "title": "抖动缓冲时间轴（Jitter Buffer）",
-        "summary": "拖动缓冲目标滑块，看到达忽快忽慢的包如何排队、哪些错过播放线变红丢弃。",
-        "concept": "03-媒体传输/抖动缓冲.md",
-        "minutes": "4",
-    },
-    {
-        "id": "nack-deadline",
-        "stage": "重传赛跑",
-        "title": "重传 NACK 与播放截止赛跑",
-        "summary": "调节 RTT 和剩余等待时间，看重传请求和补发包能不能在播放前赶回来。",
-        "concept": "03-媒体传输/NACK.md",
-        "minutes": "4",
-    },
-    {
-        "id": "fec-plc-compare",
-        "stage": "丢包救法",
-        "title": "丢包 3 种救法对照（NACK / 带内 FEC / PLC）",
-        "summary": "同一段声音单包丢失或连丢 3 包，切换三种策略对比完整性、额外码率与延迟。",
-        "concept": "03-媒体传输/丢包恢复策略.md",
-        "minutes": "5",
-    },
-    {
-        "id": "rtp-reordering-wrap",
-        "stage": "序号回绕",
-        "title": "RTP 序号乱序与 16 位回绕",
-        "summary": "先分清乱序缺口和真丢包，再用表盘一眼看懂 65535 → 2 为什么不是旧包。",
-        "concept": "03-媒体传输/RTP.md",
-        "minutes": "4",
-    },
-    {
-        "id": "gcc-delay-trend",
-        "stage": "拥塞降码",
-        "title": "GCC 延迟趋势与降码率",
-        "summary": "手动制造排队拥堵或偶然抖动，看 GCC 怎么在丢包前提前降码率泄洪。",
-        "concept": "05-网络质量/GCC.md",
-        "minutes": "4",
-    },
-    {
-        "id": "av-sync",
-        "stage": "音画同步",
-        "title": "音画同步与主时钟对齐",
-        "summary": "拖动偏移并制造画面卡晚，看视频怎么追回音频主时钟而不折腾人耳敏感的声音。",
-        "concept": "07-客户端/音视频同步.md",
-        "minutes": "4",
-    },
-    {
-        "id": "sfu-simulcast",
-        "stage": "多人选层",
-        "title": "SFU 多人转发与 Simulcast 选层",
-        "summary": "切换三层选层、单层 720p 与 MCU 混流，直观对比主播上行、服务器 CPU 与弱网体验。",
-        "concept": "06-服务端/SFU.md",
-        "minutes": "4",
-    },
-    {
-        "id": "sdp-offer-answer",
-        "stage": "协商握手",
-        "title": "SDP Offer / Answer 能力协商",
-        "summary": "自由勾选 A 和 B 支持的编码与收发方向，看 Offer / Answer 怎么取交集。",
-        "concept": "02-会话与连接/Offer Answer.md",
-        "minutes": "3",
-    },
-    {
-        "id": "h264-gop-keyframe",
-        "stage": "关键帧花屏",
-        "title": "I 帧 / P 帧参考链与 PLI 恢复",
-        "summary": "点丢任意一帧看参考链怎么连锁花屏，再发 PLI 请求关键帧提前救回。",
-        "concept": "04-编解码与媒体/GOP 与参考帧.md",
-        "minutes": "3",
-    },
-    {
-        "id": "h264-rtp-fua",
-        "stage": "分片 MTU",
-        "title": "H.264 视频分片（FU-A）与丢片失败",
-        "summary": "拖动帧大小和单包上限看拆片过程，点丢中间一片看为什么整帧拼不出来。",
-        "concept": "03-媒体传输/H264 RTP 负载格式.md",
-        "minutes": "3",
-    },
-    {
-        "id": "dtls-srtp-handshake",
-        "stage": "加密保护",
-        "title": "DTLS 握手与 SRTP 加密结构",
-        "summary": "三步看清 SDP 指纹、DTLS 算密钥与 SRTP 包头留明文的工程原因。",
-        "concept": "02-会话与连接/DTLS.md",
-        "minutes": "3",
-    },
-    {
-        "id": "echo-cancel-aec",
-        "stage": "回声消除",
-        "title": "AEC 回声消除实时波形对比",
-        "summary": "切换正常对齐、蓝牙参考错位与关闭 AEC，直接看发给对方的声音波形。",
-        "concept": "04-编解码与媒体/回声消除.md",
-        "minutes": "3",
-    },
-]
+def load_demo_manifest() -> dict[str, Any]:
+    try:
+        data = json.loads(MEDIA_DEMO_MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"tracks": [], "demos": []}
+    return data if isinstance(data, dict) else {"tracks": [], "demos": []}
+
+
+def _build_demo_map(manifest: dict[str, Any]) -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    for demo in manifest.get("demos", []):
+        demo_id = demo.get("id", "")
+        if not demo_id:
+            continue
+        concept = demo.get("concept", "")
+        if concept:
+            mapping.setdefault(normalize(concept), demo_id)
+        for rel in demo.get("related_docs", []):
+            if rel:
+                mapping.setdefault(normalize(rel), demo_id)
+    return mapping
 
 
 def normalize(path: str) -> str:
@@ -273,15 +117,15 @@ def snippet_of(body: str) -> str:
 
 
 def classify(rel: str, meta: dict[str, str]) -> str:
-    if rel.startswith("10-课程/力扣与手撕算法"):
+    if rel.startswith("10-课程/岗位与面试/力扣与手撕算法"):
         return "algorithm"
     if rel.startswith("11-工程实验"):
         return "experiment"
     if rel.startswith("00-知识地图"):
         return "map"
-    if rel.startswith("10-课程/专题讲义"):
+    if rel.startswith("10-课程/音视频与RTC/专题讲义"):
         return "lesson"
-    if meta.get("type") == "concept" or re.match(r"0[1-8]-", rel):
+    if meta.get("type") == "concept" or re.match(r"0[1-9]-", rel):
         return "concept"
     return "course"
 
@@ -348,7 +192,7 @@ def build_catalog() -> dict[str, Any]:
             "items": entries(m.get("items", [])),
         } for m in lt.get("modules", [])]
         all_items = {d["path"] for m in modules for d in m["items"]}
-        lesson_items = {p for p in all_items if p.startswith("10-课程/语言语法专题/")}
+        lesson_items = {p for p in all_items if p.startswith("10-课程/工程基础/语言语法专题/")}
         language_topics.append({
             "id": lt.get("id", ""),
             "lang": lt.get("lang", ""),
@@ -378,8 +222,9 @@ def build_catalog() -> dict[str, Any]:
         })
 
     return {
-        "title": "RTC 实时通信知识库学习台",
+        "title": "音视频与 RTC 工程知识库学习台",
         "documents": docs,
+        "tracks": route.get("tracks", []),
         "beginner_route": entries(route.get("beginner_route", [])),
         "first_concepts": entries(route.get("first_concepts", [])),
         "concept_order": entries(route.get("concept_order", [])),
@@ -462,9 +307,11 @@ def document_payload(rel: str) -> dict[str, Any] | None:
         cand = str(int(m_demo.group(1)))
         if (DEMO_DIR / f"{cand}.html").is_file():
             demo_id = cand
-    rtc_demo_id = RTC_DEMO_MAP.get(rel)
-    if rtc_demo_id and not (RTC_DEMO_DIR / f"{rtc_demo_id}.html").is_file():
-        rtc_demo_id = None
+    manifest = load_demo_manifest()
+    demo_map = _build_demo_map(manifest)
+    media_demo_id = demo_map.get(rel) or meta.get("demo") or None
+    if media_demo_id and not (MEDIA_DEMO_DIR / f"{media_demo_id}.html").is_file():
+        media_demo_id = None
     return {
         "path": rel,
         "title": title_of(rel, body),
@@ -473,7 +320,7 @@ def document_payload(rel: str) -> dict[str, Any] | None:
         "previous": chain[index - 1] if index > 0 else None,
         "next": chain[index + 1] if 0 <= index < len(chain) - 1 else None,
         "demo_id": demo_id,
-        "rtc_demo_id": rtc_demo_id,
+        "media_demo_id": media_demo_id,
     }
 
 
@@ -514,11 +361,26 @@ def _load_incident_cases() -> list[dict[str, str]]:
 
 
 def build_interactive_catalog() -> dict[str, Any]:
-    rtc_demos = []
-    for meta in RTC_DEMO_META:
-        fpath = RTC_DEMO_DIR / f"{meta['id']}.html"
-        if fpath.is_file():
-            rtc_demos.append({**meta, "url": f"/lessons/rtc-demos/{meta['id']}.html"})
+    manifest = load_demo_manifest()
+    tracks = manifest.get("tracks", [])
+    track_labels = {t.get("id", ""): t.get("label", "") for t in tracks if isinstance(t, dict)}
+    demos = []
+    for meta in manifest.get("demos", []):
+        demo_id = meta.get("id", "")
+        fpath = MEDIA_DEMO_DIR / f"{demo_id}.html"
+        if demo_id and fpath.is_file():
+            track_id = meta.get("track", "core")
+            demos.append({
+                "id": demo_id,
+                "track": track_id,
+                "track_label": track_labels.get(track_id, track_id),
+                "stage": meta.get("stage", ""),
+                "title": meta.get("title", demo_id),
+                "summary": meta.get("summary", ""),
+                "concept": meta.get("concept", ""),
+                "minutes": str(meta.get("minutes", "3")),
+                "url": meta.get("url", f"/lessons/demos/{demo_id}.html"),
+            })
 
     lessons_interactive = []
     if LESSONS_DIR.is_dir():
@@ -560,7 +422,8 @@ def build_interactive_catalog() -> dict[str, Any]:
             })
 
     return {
-        "rtc_demos": rtc_demos,
+        "tracks": tracks,
+        "demos": demos,
         "mini_labs": mini_labs,
         "incidents": _load_incident_cases(),
         "lessons": lessons_interactive,

@@ -197,7 +197,7 @@ PCM用小端16位整数读取，再除以32768转换成Web Audio样本。AudioBu
 2026-10-13：FFmpeg8.1、匹配开发库、Apple Clang21.0.0；C导出YUV与命令行解码结果逐字节一致，YUV与PCM长度符合表中数值。浏览器接入结果见本轮验证记录。本例没有原生设备采集、跨设备网络或Native MiniRTC运行证据。
 
 - 下一站：[[11-工程实验/本机 TURN 强制中继与失败对照]]
-- 关联：[[04-编解码与媒体/PCM 与采样|PCM]] · [[YCbCr 与色度抽样]] · [[AVPacket 与 AVFrame]] · [[PTS DTS 与时间基]] · [[采集与渲染]]
+- 关联：[[01-音视频基础/PCM 与采样|PCM]] · [[YCbCr 与色度抽样]] · [[AVPacket 与 AVFrame]] · [[PTS DTS 与时间基]] · [[采集与渲染]]
 - [FFmpeg图像复制API](https://ffmpeg.org/doxygen/8.0/group__lavu__picture.html)、[Web Audio](https://www.w3.org/TR/webaudio/)、[Media Capture from DOM Elements](https://www.w3.org/TR/mediacapture-fromelement/)。
 
 ## 阅读导航
@@ -205,7 +205,7 @@ PCM用小端16位整数读取，再除以32768转换成Web Audio样本。AudioBu
 <!-- vault-nav:start -->
 - **实验目录：** [[11-工程实验/实验目录]]
 - **前置与顺序：** 先完成课前准备；首次使用终端从第一项进入。具体条件以本页正文为准。
-- **相关课程：** [[10-课程/专题讲义/05 音视频数据、采集与播放|05 音视频数据、采集与播放]] · [[10-课程/专题讲义/13 RTC 媒体处理与 FFmpeg|13 RTC 媒体处理与 FFmpeg]]
+- **相关课程：** [[10-课程/音视频与RTC/专题讲义/05 音视频数据、采集与播放|05 音视频数据、采集与播放]] · [[10-课程/音视频与RTC/专题讲义/13 RTC 媒体处理与 FFmpeg|13 RTC 媒体处理与 FFmpeg]]
 - **验证记录：** [[12-验证记录/验证记录索引]]
 - **返回：** [[RTC 知识总览]]
 <!-- vault-nav:end -->

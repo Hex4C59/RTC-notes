@@ -59,7 +59,7 @@ printf '%s\n' "$work/report"
 
 ## 面试题库检查
 
-题库正文在 10-课程/面试八股文/，题号、追问、独立题、公开措辞和四条路线可用下面的标准库检查：
+题库正文在 10-课程/岗位与面试/面试八股文/，题号、追问、独立题、公开措辞和四条路线可用下面的标准库检查：
 
 命令：python3 tools/vault_interview.py --json E:/Cache/TestResults/RtcInterview/interview-check.json
 

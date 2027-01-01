@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音频 3A 预处理链（NS / AGC / VAD） · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.toggle-on { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  button.toggle-off { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+  .slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--stage); border: 1px solid var(--line); margin-bottom: 12px; font-size: 12px; }
+  .slider-row input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .waves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .waves { grid-template-columns: 1fr; } }
+  .wcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .wcard h4 { margin: 0 0 6px; font-size: 12px; display: flex; justify-content: space-between; }
+  canvas { width: 100%; height: 92px; display: block; border-radius: 8px; background: var(--stage); }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  @media (max-width: 600px) { .meters { grid-template-columns: 1fr; } }
+  .m { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+  .m .k { font-size: 11px; color: var(--muted); }
+  .m .v { font-size: 14px; font-weight: 700; margin-top: 3px; font-family: ui-monospace, Consolas, monospace; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+  .pill.voice { background: var(--ok-soft); color: var(--ok); }
+  .pill.silent { background: var(--stage); color: var(--muted); border: 1px solid var(--line); }
+  .pill.muted { background: var(--bad-soft); color: var(--bad); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .verdict { margin-top: 10px; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; background: var(--card); border: 1px solid var(--line); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">声音送进编码器前，NS、AGC 和 VAD 各自改了什么？</h1>
+        <p class="sub">切换不同输入场景，再开关 NS（降噪）/ AGC（自动增益）/ 业务静音，观察波形与 VAD 判定。</p>
+      </div>
+      <span class="badge">音频 3A · 实时波形</span>
+    </div>
+
+    <div class="bar" id="sceneBar">
+      <button data-scene="noisy" class="active">场景 1：咖啡馆（人声 + 空调声）</button>
+      <button data-scene="quiet">场景 2：坐远了（说话声音太小）</button>
+      <button data-scene="pause">场景 3：停顿没说话（只有底噪）</button>
+    </div>
+
+    <div class="bar">
+      <button id="btnNs" class="toggle-on">NS 降噪：开</button>
+      <button id="btnAgc" class="toggle-on">AGC 自动增益：开</button>
+      <button id="btnMute" class="toggle-off" style="background:var(--card);color:var(--text);border-color:var(--line)">业务闭麦：关</button>
+    </div>
+
+    <div class="slider-row">
+      <label for="vadSlider"><strong>VAD 灵敏度阈值（越低越容易判成有声）：</strong></label>
+      <input id="vadSlider" type="range" min="0.08" max="0.55" step="0.02" value="0.22">
+      <span id="vadVal" style="font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--accent)">0.22</span>
+    </div>
+
+    <div class="stage">
+      <div class="waves">
+        <div class="wcard">
+          <h4><span>① 输入信号（AEC 后）</span><span id="inLabel" style="color:var(--muted)">人声 + 空调噪声</span></h4>
+          <canvas id="cIn" width="380" height="92"></canvas>
+        </div>
+        <div class="wcard">
+          <h4><span>② 处理后输出（送编码器）</span><span id="outLabel" style="color:var(--ok)">干净且音量适中</span></h4>
+          <canvas id="cOut" width="380" height="92"></canvas>
+        </div>
+      </div>
+
+      <div class="meters">
+        <div class="m">
+          <div class="k">输出能量电平</div>
+          <div class="v" id="levelText">0.00</div>
+        </div>
+        <div class="m">
+          <div class="k">VAD 静音检测结果</div>
+          <div class="v"><span id="vadBadge" class="pill voice">检测到人声</span></div>
+        </div>
+        <div class="m">
+          <div class="k">业务静音状态（用户按钮）</div>
+          <div class="v"><span id="muteBadge" class="pill silent">未闭麦</span></div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：切到“场景 3（只有底噪）”并关掉 NS、打开 AGC，会发生什么？</summary>
+      <p>如果 AGC 没配合 VAD 冻结增益，它可能会把原本很小的空调底噪放大，导致听起来“呼呼”作响，甚至把底噪抬过 VAD 阈值——误判成“你正在说话”！这就是为什么实际系统里 NS、AGC 和 VAD 要联动。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+let scene = "noisy"; // noisy | quiet | pause
+let nsOn = true;
+let agcOn = true;
+let bizMuted = false;
+let phase = 0;
+const vadSlider = document.getElementById("vadSlider");
+
+function rawVoice(x) {
+  if (scene === "pause") return 0;
+  const env = Math.sin(x * 0.25) > -0.35 ? 1 : 0.15;
+  const amp = scene === "quiet" ? 0.18 : 0.45;
+  return Math.sin(x * 2.8) * amp * env + Math.sin(x * 5.1) * (amp * 0.35) * env;
+}
+function rawNoise(x) {
+  const amp = scene === "noisy" ? 0.24 : 0.12;
+  return (Math.sin(x * 11.7) * 0.5 + Math.cos(x * 17.3) * 0.5) * amp;
+}
+function processed(x) {
+  if (bizMuted) return 0;
+  let v = rawVoice(x);
+  let n = rawNoise(x) * (nsOn ? 0.16 : 1.0);
+  let sig = v + n;
+  if (agcOn) {
+    let gain = scene === "quiet" ? 2.4 : scene === "pause" ? (nsOn ? 1.0 : 2.1) : 1.25;
+    sig = Math.max(-0.92, Math.min(0.92, sig * gain));
+  }
+  return sig;
+}
+
+function draw(canvasId, fn, color) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height, mid = h / 2;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(148,163,184,0.32)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i <= w; i += 2) {
+    const y = mid - fn(phase + i * 0.08) * (h * 0.44);
+    if (i === 0) ctx.moveTo(i, y); else ctx.lineTo(i, y);
+  }
+  ctx.stroke();
+}
+
+function updateText(rms) {
+  const thr = Number(vadSlider.value);
+  document.getElementById("vadVal").textContent = thr.toFixed(2);
+  document.getElementById("levelText").textContent = rms.toFixed(2) + (rms > 0.72 ? "（接近满幅）" : "");
+
+  const inMap = { noisy: "人声 + 空调噪声", quiet: "说话太轻 + 轻微底噪", pause: "停顿无人说话（底噪）" };
+  document.getElementById("inLabel").textContent = inMap[scene];
+
+  const vadBadge = document.getElementById("vadBadge");
+  const muteBadge = document.getElementById("muteBadge");
+  const outLabel = document.getElementById("outLabel");
+  const verdict = document.getElementById("verdict");
+
+  if (bizMuted) {
+    muteBadge.className = "pill muted";
+    muteBadge.textContent = "已闭麦（强制静音）";
+    vadBadge.className = "pill silent";
+    vadBadge.textContent = "无输入";
+    outLabel.textContent = "强制归零（不发人声）";
+    outLabel.style.color = "var(--bad)";
+    verdict.textContent = "业务静音优先于 VAD：不管你现在说不说、环境吵不吵，系统都按你的闭麦开关输出静音。";
+    return;
+  }
+
+  muteBadge.className = "pill silent";
+  muteBadge.textContent = "未闭麦";
+
+  const hasVoice = rms >= thr;
+  if (scene === "pause" && hasVoice) {
+    vadBadge.className = "pill warn";
+    vadBadge.textContent = "误报成有声！";
+    outLabel.textContent = "底噪被放大/过阈值";
+    outLabel.style.color = "var(--warn)";
+    verdict.textContent = "发生误报：其实没人说话，但因为噪声没压住（或 AGC 把底噪拉大了），VAD 阈值被顶破了！试着开 NS 或调高阈值。";
+  } else if (scene !== "pause" && !hasVoice) {
+    vadBadge.className = "pill warn";
+    vadBadge.textContent = "漏检（吞字风险）";
+    outLabel.textContent = "音量过小被当静音";
+    outLabel.style.color = "var(--warn)";
+    verdict.textContent = "发生漏检：你其实在说话，但信号能量低于 VAD 阈值，容易把话头吃掉！试着开 AGC 或调低阈值。";
+  } else if (hasVoice) {
+    vadBadge.className = "pill voice";
+    vadBadge.textContent = "检测到人声";
+    outLabel.textContent = nsOn ? "清晰且音量稳" : "人声带明显噪声";
+    outLabel.style.color = nsOn ? "var(--ok)" : "var(--warn)";
+    verdict.textContent = nsOn
+      ? (agcOn ? "最佳状态：NS 压住噪声，AGC 把人声拉到合适音量，VAD 准确判定有人说话。" : "已降噪，但未开 AGC；若说话人坐远会偏小声。")
+      : "未开 NS：虽然 VAD 能识别有人说话，但环境噪声会原样传给对方。";
+  } else {
+    vadBadge.className = "pill silent";
+    vadBadge.textContent = "判定为静音";
+    outLabel.textContent = "安静（可启用 DTX 省流量）";
+    outLabel.style.color = "var(--ok)";
+    verdict.textContent = "准确识别停顿：当前无有效人声，编码器可少发包省流量（注意这不是“业务闭麦”，你一开口就会立刻恢复）。";
+  }
+}
+
+function tick() {
+  phase += 0.09;
+  const dark = document.documentElement.classList.contains("dark");
+  const cIn = dark ? "#94a3b8" : "#64748b";
+  const cOut = bizMuted ? (dark ? "#f87171" : "#dc2626") : (nsOn ? (dark ? "#34d399" : "#059669") : (dark ? "#fbbf24" : "#d97706"));
+
+  draw("cIn", (x) => rawVoice(x) + rawNoise(x), cIn);
+  draw("cOut", processed, cOut);
+
+  let sum = 0, cnt = 0;
+  for (let i = 0; i < 64; i++) {
+    const s = processed(phase + i * 0.14);
+    sum += s * s; cnt++;
+  }
+  const rms = Math.sqrt(sum / cnt);
+  updateText(rms);
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll("[data-scene]").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-scene]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    scene = b.dataset.scene;
+    reportHeight();
+  };
+});
+document.getElementById("btnNs").onclick = (e) => {
+  nsOn = !nsOn;
+  e.target.textContent = `NS 降噪：${nsOn ? "开" : "关"}`;
+  e.target.className = nsOn ? "toggle-on" : "toggle-off";
+};
+document.getElementById("btnAgc").onclick = (e) => {
+  agcOn = !agcOn;
+  e.target.textContent = `AGC 自动增益：${agcOn ? "开" : "关"}`;
+  e.target.className = agcOn ? "toggle-on" : "toggle-off";
+};
+document.getElementById("btnMute").onclick = (e) => {
+  bizMuted = !bizMuted;
+  e.target.textContent = `业务闭麦：${bizMuted ? "开" : "关"}`;
+  e.target.style.background = bizMuted ? "var(--bad-soft)" : "var(--card)";
+  e.target.style.color = bizMuted ? "var(--bad)" : "var(--text)";
+  e.target.style.borderColor = bizMuted ? "var(--bad)" : "var(--line)";
+};
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+reportHeight();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

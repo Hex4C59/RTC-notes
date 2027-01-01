@@ -99,5 +99,5 @@ PeerConnection 测试运行实际 Native WebRTC 媒体处理，但使用测试�
 
 - 操作起点：[[11-工程实验/Native WebRTC 固定源码与线程测试入口]]
 - 媒体流程：[[11-工程实验/Native PeerConnection 双端媒体与状态验证]]
-- 回到入口：[[11-工程实验/实验目录]] · [[10-课程/专题学习入口]]
+- 回到入口：[[11-工程实验/实验目录]] · [[10-课程/音视频与RTC/专题学习入口]]
 - 相关机制：[[Native WebRTC 线程模型]] · [[WebRTC Stats]] · [[ICE Restart]] · [[WebRTC 会话生命周期]]

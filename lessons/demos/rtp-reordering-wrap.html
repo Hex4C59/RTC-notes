@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTP 序号乱序与 16 位回绕 · RTC 动态图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2; --violet: #7c3aed; --violet-soft: #f5f3ff;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16); --violet: #a78bfa; --violet-soft: rgba(124,58,237,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; transition: all .15s; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  @media (max-width: 600px) { .slots { grid-template-columns: repeat(3, 1fr); } }
+  .slot { background: var(--card); border: 2px dashed var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; transition: all .2s; }
+  .slot.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+  .slot.wait { border-style: solid; border-color: var(--warn); background: var(--warn-soft); }
+  .slot.lost { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+  .slot .num { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 700; }
+  .slot .st { font-size: 11px; margin-top: 3px; font-weight: 600; color: var(--muted); }
+  .slot.ok .st { color: var(--ok); }
+  .slot.wait .st { color: var(--warn); }
+  .slot.lost .st { color: var(--bad); }
+  .log { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .wrap-grid { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: center; }
+  @media (max-width: 640px) { .wrap-grid { grid-template-columns: 1fr; } }
+  .dial { width: 220px; height: 220px; margin: 0 auto; display: block; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 560px) { .cmp { grid-template-columns: 1fr; } }
+  .cmp-box { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; }
+  .cmp-box.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .cmp-box.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .cmp-box h4 { margin: 0 0 4px; font-size: 12px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+  .ctrl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 560px) { .ctrl-pair { grid-template-columns: 1fr; } }
+  .field { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .field label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .field input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+  .foot { margin-top: 10px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">收到包号 102 再收到 101，甚至从 65535 变成 2，怎么办？</h1>
+        <p class="sub">切换两个视图：先看“乱序与真丢包怎么分”，再看“16 位包号转完一圈怎么比大小”。</p>
+      </div>
+      <span class="badge">RTP 序号 · 教学假设</span>
+    </div>
+
+    <div class="tabs">
+      <button id="tabOrder" class="active">视图 1：乱序、缺口与真丢包</button>
+      <button id="tabWrap">视图 2：65535 → 0 回绕表盘</button>
+    </div>
+
+    <!-- View 1: Reordering -->
+    <div id="viewOrder" class="stage">
+      <div class="row-actions">
+        <button data-sc="reorder" class="active">场景：乱序补齐</button>
+        <button data-sc="loss">场景：真丢包</button>
+        <button id="nextStep" class="primary">收下一包</button>
+        <button id="autoPlay">自动播放</button>
+        <button id="resetOrder">重置</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted)" id="orderHint">按播放顺序（100 → 105）排好槽位，点击“收下一包”观察接收端怎么判断。</div>
+      <div class="slots" id="slots"></div>
+      <div class="log" id="orderLog"></div>
+    </div>
+
+    <!-- View 2: 16-bit wraparound -->
+    <div id="viewWrap" class="stage" hidden>
+      <div class="row-actions">
+        <button data-preset="wrap">跨圈前进（65535 → 2）</button>
+        <button data-preset="late">跨圈迟到旧包（10 → 65534）</button>
+        <button data-preset="normal">普通前进（100 → 105）</button>
+      </div>
+      <div class="wrap-grid">
+        <svg class="dial" viewBox="0 0 220 220" aria-label="16位序号表盘">
+          <circle cx="110" cy="110" r="84" fill="none" stroke="var(--line)" stroke-width="14"/>
+          <path id="arcFwd" fill="none" stroke="var(--ok)" stroke-width="14" stroke-linecap="round"/>
+          <line x1="110" y1="16" x2="110" y2="34" stroke="var(--muted)" stroke-width="2"/>
+          <text x="110" y="13" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="ui-monospace,Consolas,monospace">0 / 65536</text>
+          <text x="110" y="213" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="ui-monospace,Consolas,monospace">32768（半圈界线）</text>
+          <circle id="dotLast" r="8" fill="var(--accent)"/>
+          <circle id="dotCurr" r="8" fill="var(--violet)"/>
+          <text x="110" y="106" text-anchor="middle" font-size="12" fill="var(--muted)">最短方向差值</text>
+          <text id="dialDiff" x="110" y="128" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)" font-family="ui-monospace,Consolas,monospace">+3</text>
+        </svg>
+        <div>
+          <div class="ctrl-pair">
+            <div class="field">
+              <label><span>上一个收到的最大号（蓝点）</span><span class="mono" id="lastVal">65535</span></label>
+              <input id="lastSlider" type="range" min="0" max="65535" step="1" value="65535">
+            </div>
+            <div class="field">
+              <label><span>刚到的新包号（紫点）</span><span class="mono" id="currVal">2</span></label>
+              <input id="currSlider" type="range" min="0" max="65535" step="1" value="2">
+            </div>
+          </div>
+          <div class="cmp">
+            <div class="cmp-box bad">
+              <h4>直接用普通大小比较（错法）</h4>
+              <div id="naiveRes"></div>
+            </div>
+            <div class="cmp-box ok">
+              <h4>用“半圈差值法”比较（正解）</h4>
+              <div id="smartRes"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：刚发现 102 到了但缺 101，能不能马上当“丢包”上报统计？</summary>
+      <p><strong>不能。</strong>网络里的不同路由可能让后发的 102 先到、101 晚几毫秒才到。接收端必须先标成“缺口等待”，只有等超过缓冲/重传截止时间还没来，才算真正丢失。</p>
+    </details>
+
+    <div class="foot">教学假设：RTP 包头里的序列号是 16 位无符号整数（0–65535），发到 65535 后下一包会自然回到 0。半圈差值按 RFC 3550 / 16 位有符号差值理解（差值落在 -32768..+32767）。</div>
+  </div>
+</div>
+
+<script>
+// Tabs
+const tabOrder = document.getElementById("tabOrder");
+const tabWrap = document.getElementById("tabWrap");
+const viewOrder = document.getElementById("viewOrder");
+const viewWrap = document.getElementById("viewWrap");
+tabOrder.onclick = () => {
+  tabOrder.classList.add("active"); tabWrap.classList.remove("active");
+  viewOrder.hidden = false; viewWrap.hidden = true; reportHeight();
+};
+tabWrap.onclick = () => {
+  stopAuto();
+  tabWrap.classList.add("active"); tabOrder.classList.remove("active");
+  viewWrap.hidden = false; viewOrder.hidden = true; updateWrap(); reportHeight();
+};
+
+// View 1: Reordering
+const SCENARIOS = {
+  reorder: [
+    { arrive: 100, msg: "收到 #100，连续正常，直接入队。" },
+    { arrive: 102, gap: 101, msg: "收到 #102！发现中间跳过了 #101——先别急着判丢包，标为「等待缺口」。" },
+    { arrive: 101, fill: 101, msg: "迟到的 #101 终于到了！缺口被补齐，按 100 → 101 → 102 顺序排队播放。" },
+    { arrive: 103, msg: "收到 #103，顺序恢复正常。" },
+    { arrive: 105, gap: 104, msg: "收到 #105！中间 #104 暂时空着，标为「等待缺口」。" },
+    { arrive: 104, fill: 104, msg: "#104 在截止时间前赶到了，全序列 100–105 完整凑齐！" }
+  ],
+  loss: [
+    { arrive: 100, msg: "收到 #100，连续正常。" },
+    { arrive: 102, gap: 101, msg: "收到 #102，暂时把 #101 标为「等待缺口」，看看它会不会晚到。" },
+    { arrive: 103, msg: "收到 #103，#101 还没露面，继续等。" },
+    { arrive: 104, msg: "收到 #104，播放时间越来越近，#101 仍未到。" },
+    { expire: 101, arrive: 105, msg: "收到 #105，已经超过 #101 的播放截止时间——这时才确认 #101 真正丢失（变红），后面用 PLC 或跳过。" }
+  ]
+};
+let curSc = "reorder";
+let stepIdx = 0;
+let slotState = {};
+let autoTimer = null;
+
+function resetOrder() {
+  stopAuto();
+  stepIdx = 0;
+  slotState = {};
+  for (let n = 100; n <= 105; n++) slotState[n] = "empty";
+  renderOrder("点击「收下一包」，看接收端怎么一步步区分“晚到乱序”和“真正丢包”。");
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.getElementById("autoPlay").textContent = "自动播放";
+}
+function stepOrder() {
+  const list = SCENARIOS[curSc];
+  if (stepIdx >= list.length) { stopAuto(); return; }
+  const ev = list[stepIdx++];
+  if (ev.arrive) slotState[ev.arrive] = "ok";
+  if (ev.gap) slotState[ev.gap] = "wait";
+  if (ev.fill) slotState[ev.fill] = "ok";
+  if (ev.expire) slotState[ev.expire] = "lost";
+  renderOrder(ev.msg);
+  if (stepIdx >= list.length) stopAuto();
+}
+function renderOrder(msg) {
+  const el = document.getElementById("slots");
+  el.innerHTML = "";
+  const labels = { empty: "未到达", ok: "已收齐", wait: "等一等", lost: "确认丢失" };
+  for (let n = 100; n <= 105; n++) {
+    const s = slotState[n];
+    const div = document.createElement("div");
+    div.className = "slot " + (s === "empty" ? "" : s);
+    div.innerHTML = `<div class="num">#${n}</div><div class="st">${labels[s]}</div>`;
+    el.appendChild(div);
+  }
+  document.getElementById("orderLog").textContent = msg;
+  document.getElementById("nextStep").disabled = stepIdx >= SCENARIOS[curSc].length;
+  reportHeight();
+}
+document.querySelectorAll("[data-sc]").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-sc]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    curSc = b.dataset.sc;
+    resetOrder();
+  };
+});
+document.getElementById("nextStep").onclick = stepOrder;
+document.getElementById("resetOrder").onclick = resetOrder;
+document.getElementById("autoPlay").onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  if (stepIdx >= SCENARIOS[curSc].length) resetOrder();
+  document.getElementById("autoPlay").textContent = "暂停";
+  stepOrder();
+  autoTimer = setInterval(stepOrder, 1050);
+};
+
+// View 2: Wraparound dial
+const lastSlider = document.getElementById("lastSlider");
+const currSlider = document.getElementById("currSlider");
+function polar(seq) {
+  const ang = (seq / 65536) * Math.PI * 2 - Math.PI / 2;
+  return { x: 110 + 84 * Math.cos(ang), y: 110 + 84 * Math.sin(ang) };
+}
+function signedDiff16(curr, last) {
+  let d = (curr - last + 65536) % 65536;
+  if (d >= 32768) d -= 65536;
+  return d;
+}
+function updateWrap() {
+  const last = Number(lastSlider.value);
+  const curr = Number(currSlider.value);
+  document.getElementById("lastVal").textContent = String(last);
+  document.getElementById("currVal").textContent = String(curr);
+
+  const p1 = polar(last);
+  const p2 = polar(curr);
+  document.getElementById("dotLast").setAttribute("cx", p1.x);
+  document.getElementById("dotLast").setAttribute("cy", p1.y);
+  document.getElementById("dotCurr").setAttribute("cx", p2.x);
+  document.getElementById("dotCurr").setAttribute("cy", p2.y);
+
+  const diff = signedDiff16(curr, last);
+  document.getElementById("dialDiff").textContent = diff > 0 ? `+${diff}` : String(diff);
+
+  // Arc along shorter path
+  const sweep = diff >= 0 ? 1 : 0;
+  const arc = Math.abs(diff) === 0 ? "" : `M ${p1.x} ${p1.y} A 84 84 0 0 ${sweep} ${p2.x} ${p2.y}`;
+  const arcEl = document.getElementById("arcFwd");
+  arcEl.setAttribute("d", arc);
+  arcEl.setAttribute("stroke", diff > 0 ? "var(--ok)" : diff < 0 ? "var(--warn)" : "var(--muted)");
+
+  const naive = curr > last
+    ? `${curr} > ${last} → 当作新包`
+    : curr < last
+    ? `${curr} < ${last} → 当作旧包丢掉！（若发生跨圈回绕就判错了）`
+    : `${curr} == ${last} → 重复包`;
+  document.getElementById("naiveRes").textContent = naive;
+
+  const smart = diff > 0
+    ? `有符号差值 = +${diff}（小于半圈 32768）→ 确认是更靠后的新包！`
+    : diff < 0
+    ? `有符号差值 = ${diff} → 确认是迟到的旧包（填补缺口或判定太晚）`
+    : `有符号差值 = 0 → 重复包`;
+  document.getElementById("smartRes").textContent = smart;
+  reportHeight();
+}
+lastSlider.oninput = updateWrap;
+currSlider.oninput = updateWrap;
+document.querySelectorAll("[data-preset]").forEach((b) => {
+  b.onclick = () => {
+    const p = b.dataset.preset;
+    if (p === "wrap") { lastSlider.value = 65535; currSlider.value = 2; }
+    else if (p === "late") { lastSlider.value = 10; currSlider.value = 65534; }
+    else { lastSlider.value = 100; currSlider.value = 105; }
+    updateWrap();
+  };
+});
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+resetOrder();
+updateWrap();
+</script>
+</body>
+</html>

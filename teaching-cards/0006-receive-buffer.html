@@ -27,5 +27,5 @@
   <p>等待时间不等于内存容量，也不代表每个包收到后都等待同样长的时间。真实播放截止还要考虑解码和设备输出余量；实际系统可以调整缓冲目标，本例不是默认配置或完整实现。</p>
   <p>依据：<a href="https://www.rfc-editor.org/rfc/rfc3550.html#section-2.1">RFC 3550 §2.1</a>（网络延迟变化与音频播放时序重建）。</p>
   <section class="card-recall" data-card-recall><h2>合上讲义试一次</h2><p>第 35 毫秒到达，第 50 毫秒播放。还需 16 毫秒准备，赶得上吗？</p><details><summary>看看理由</summary><p>35 + 16 = 51 毫秒，晚 1 毫秒。只比较到达和播放时刻会漏算准备。</p></details></section>
-<nav><a href="../lessons/0007-receive-buffer.html">返回第七课</a> · <a href="0005-send-queue.html">回看发送端队列</a> · <a href="../03-%E5%AA%92%E4%BD%93%E4%BC%A0%E8%BE%93/%E6%8A%96%E5%8A%A8%E7%BC%93%E5%86%B2.md">原笔记：抖动缓冲</a></nav>
+<nav><a href="../lessons/0007-receive-buffer.html">返回第七课</a> · <a href="0005-send-queue.html">回看发送端队列</a> · <a href="../06-RTC%E5%AE%9E%E6%97%B6%E9%80%9A%E4%BF%A1/%E5%BC%B1%E7%BD%91%E4%B8%8E%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6/%E6%8A%96%E5%8A%A8%E7%BC%93%E5%86%B2.md">原笔记：抖动缓冲</a></nav>
 </main></body></html>
