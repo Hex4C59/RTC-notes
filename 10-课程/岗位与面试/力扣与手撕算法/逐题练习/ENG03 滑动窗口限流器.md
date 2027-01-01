@@ -18,7 +18,7 @@ status: growing
 
 ## 独立思考
 
-把每次“通过”的时间放进递增队列。窗口定义为 `[now-window, now)`，左端点包含，恰好等于 `now-window` 的记录已经离开窗口，所以代码使用 `>=` 清理。
+把每次“通过”的时间放进递增队列。窗口定义为 `(now-window, now]`，右端点包含，恰好等于 `now-window` 的记录已经离开窗口（`now - front >= window`），所以代码使用 `>=` 清理。
 
 ```algo-demo
 ENG03
