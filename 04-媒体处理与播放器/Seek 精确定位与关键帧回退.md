@@ -5,7 +5,7 @@ domain: player
 tracks: [player, codec]
 demo: player-seek
 type: concept
-status: growing
+status: stable
 ---
 
 # Seek 精确定位与关键帧回退
@@ -66,6 +66,7 @@ flowchart LR
 
 - 对比一段 `GOP = 10s` 与 `GOP = 2s` 的视频：记录从发出 Seek 到渲染出目标帧的耗时（分解为：网络请求耗时 + 解码追帧耗时 + 首次上屏耗时）。
 - 对照 [[FFmpeg 解码状态机]] 确认 `flush` 调用时机，确保不会遗漏重排队列里的旧帧。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 3]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：GOP=60（2 s）的 4 s 测试片从 `1.5 s` 截取 `1.0 s`：`-ss 1.5 -i src.mp4 -t 1.0 -c copy` 输出 **75 包**（首包 `pts_time=-1.500000`，含需丢弃的 `0 s` 关键帧前缀）；`-i src.mp4 -ss 1.5 -t 1.0` 精确重编码输出 **30 帧**、`pts_time=0.000000` 起算。
 
 ## 阅读导航
 

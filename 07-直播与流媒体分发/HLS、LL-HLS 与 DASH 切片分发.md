@@ -5,7 +5,7 @@ domain: live
 tracks: [live, player, network]
 demo: hls-gop-startup
 type: concept
-status: growing
+status: stable
 ---
 
 # HLS、LL-HLS 与 DASH 切片分发
@@ -67,6 +67,7 @@ flowchart LR
   ffmpeg -i input.mp4 -c copy -hls_time 4 -hls_list_size 5 -f hls out.m3u8
   ```
 - 打开 `out.m3u8` 检查 `#EXT-X-TARGETDURATION`、`#EXTINF` 实际时长是否紧贴 GOP 关键帧间隔。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 4]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：对 GOP=2 s 的 4 s 源文件执行 `-hls_time 1 -c copy`，因无重编码不能在非关键帧切分，实际产出 `#EXT-X-TARGETDURATION:2` 和两片 `#EXTINF:2.000000,`。
 
 ## 阅读导航
 

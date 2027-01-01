@@ -4,7 +4,7 @@ tags: [live/concept, codec/container, ffmpeg]
 domain: live
 tracks: [live, player, codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # 直播录制与转封装 FLV、MP4 与 TS
@@ -68,6 +68,7 @@ flowchart LR
   ffmpeg -i record.ts -c copy -movflags +faststart vod.mp4
   ```
 - 用 `ffprobe` 检查 `vod.mp4` 的视频流编码未变化、文件时长与音视频轨起点一致。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 4]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：同一份 4 s / 120 视频包源文件 `-c copy` 转封装后，`mp4` 473,787 B、`flv` 475,024 B、`mpegts` 513,428 B（TS 约多 **8.4%** 包头开销），三者视频包数均为 120，单次耗时均约 28 ms。
 
 ## 阅读导航
 

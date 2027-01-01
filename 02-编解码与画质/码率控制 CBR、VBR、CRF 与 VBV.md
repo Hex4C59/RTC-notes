@@ -4,7 +4,7 @@ tags: [codec/concept, live/video, rtc/video]
 domain: codec
 tracks: [codec, live, rtc, player]
 type: concept
-status: growing
+status: stable
 ---
 
 # 码率控制 CBR、VBR、CRF 与 VBV
@@ -81,6 +81,7 @@ flowchart LR
   ffmpeg -i input.mp4 -c:v libx264 -crf 23 -preset medium out_crf.mp4
   ```
 - 用 `ffprobe` 对比输出每秒码率峰值与均值，观察 `bufsize` 变化对突发尖峰的抑制效果。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 1]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：同一 3 s 合成源（`bf=2`）下，`crf=23` 产 281,612 B（PSNR 42.29 dB / SSIM 0.9933 / VMAF 95.75）；`b:v=600k, maxrate=600k, bufsize=1200k` 产 265,193 B（PSNR 41.77 dB / SSIM 0.9926 / VMAF 95.38）。
 
 ## 阅读导航
 

@@ -5,7 +5,7 @@ domain: codec
 tracks: [codec, player, live, rtc]
 demo: bframe-dts-pts
 type: concept
-status: growing
+status: stable
 ---
 
 # B 帧与 DTS-PTS 重排序队列
@@ -80,6 +80,7 @@ flowchart LR
   ffprobe -v error -select_streams v:0 -show_entries frame=pict_type,pts_time,dts_time -of csv=p=0 input.mp4 | head -n 10
   ```
 - 若看到 `pict_type` 里有 `B`，同时 `pts_time` 和 `dts_time` 不相等，即说明存在重排序。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 1]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：同一 3 s `640×360@30fps` 合成源下，`bf=0` 全部 90 包 `dts == pts`（313,463 B）；`bf=2` 全部 90 包 `dts != pts`（281,612 B，体积减少约 10.2%），前 6 包 `(dts, pts)` 为 `(-0.067, 0.0), (-0.033, 0.1), (0.0, 0.033), (0.033, 0.067), (0.067, 0.2), (0.1, 0.133)`。
 
 ## 阅读导航
 

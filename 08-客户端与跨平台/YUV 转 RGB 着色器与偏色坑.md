@@ -5,7 +5,7 @@ domain: client
 tracks: [client, codec, player, render]
 demo: yuv-color-range
 type: concept
-status: growing
+status: stable
 ---
 
 # YUV 转 RGB 着色器与偏色坑
@@ -75,6 +75,7 @@ flowchart LR
   ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries input.mp4
   ```
 - 用同目录的 `lessons/demos/yuv-color-range.html` 交互动图直观切换 `Range` 与 `Matrix`，亲眼对比发灰、死黑与红绿偏色。
+- **本机 FFmpeg 8.1.1 实测**（详见 [[11-工程实验/编解码、3A、播放器与直播分发 FFmpeg 实测实验|实验 5]] 与 [[12-验证记录/2027-01-01 编解码、3A、播放器、直播与色彩 FFmpeg 实测记录|实测记录]]）：纯黑/纯白测试帧导出 `yuv420p` 原始字节，`limited(tv)` 为黑 `(16, 128, 128)` / 白 `(235, 128, 128)`，`full(pc)` 为黑 `(0, 128, 128)` / 白 `(255, 128, 128)`。
 
 ## 阅读导航
 

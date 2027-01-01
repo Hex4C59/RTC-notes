@@ -2,7 +2,7 @@
 aliases: [GCC probing and rate control, Probe Controller, ALR]
 tags: [rtc/concept, rtc/network, rtc/congestion-control]
 type: concept
-status: growing
+status: stable
 ---
 
 # GCC 探测与码率控制状态机
@@ -90,6 +90,20 @@ WaitingForResult
 当应用或编码器没有足够数据填满当前网络目标时，实际发送低于目标，这称为应用受限。此时低 acknowledged bitrate 不能直接证明网络容量下降。例如摄像头静止、视频暂停、编码器 CPU 受限或仅发送音频都会形成低发送量。
 
 ALR 检测通常比较一段窗口内的实际发送量与目标预算，并设置进入/退出滞回。退出 ALR 后可能需要受控探测重新验证容量，不能沿用长期空闲前的高速估计无限发送。
+
+## 数值走查示例（教学假设）
+
+用两条简短时间线把 `Hold / Increase / Decrease / ALR / Probing` 串起来（数值仅作理解用，不代表某版 WebRTC 固定默认参数）：
+
+| 时刻 | 事件 / 观测 | 状态变化 | 关键数值与动作 |
+| --- | --- | --- | --- |
+| `t=0 s` | 通话刚建连，首轮探测完成 | `Uninit → Hold` | 起始估计 `1200 kbps`，稳定发包 |
+| `t=4 s` | 链路无排队、无丢包，反馈稳定 | `Hold → Increase` | 缓慢有界上调至 `2000 kbps` |
+| `t=10 s` | 画面静止，编码仅产 `400 kbps` | `Increase → Hold (ALR)` | 确认吞吐虽低，但属应用受限，不把 `400 kbps` 当容量上限 |
+| `t=18 s` | 画面恢复运动，退出 ALR | `Probing` | 经 Pacer 受控短突发探测（验证能否回到 `1800–2000 kbps`） |
+| `t=25 s` | 突发限速至 `800 kbps`，延迟梯度持续升高 | `Increase → Decrease` | 快速降至约 `700–800 kbps` 泄洪排队，随后回 `Hold` |
+
+看这张表时抓住两个反直觉点：`t=10 s` 低吞吐不降估计（防 ALR 误判），`t=25 s` 在丢包还没爆前就因延迟趋势先降码率（防缓冲膨胀）。
 
 
 ---
