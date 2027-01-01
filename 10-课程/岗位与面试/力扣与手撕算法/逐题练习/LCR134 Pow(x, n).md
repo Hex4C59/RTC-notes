@@ -69,6 +69,10 @@ x = 2.00000, n = -2
 
 先把“平方”和“二进制最低位”解释清楚。`base` 表示当前要考虑的幂，`exponent & 1LL` 只看 `exponent` 的最低一位，结果为 1 说明这一位需要把 `base` 乘进答案。每处理一位，就把 `base` 平方，把 `exponent` 右移一位。
 
+```algo-demo
+LCR134
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/LCR134.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么

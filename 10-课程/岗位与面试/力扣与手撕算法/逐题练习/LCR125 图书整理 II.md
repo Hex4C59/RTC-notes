@@ -55,6 +55,10 @@ myQueue.pop(); // return 1, queue is [2]
 
 先只看前两本。第一辆车底下是 4，上面是 8。只能从顶端拿书，怎样把 4 变成另一辆车的顶端？做完这一步之后，有没有必要立即把书全部搬回去？
 
+```algo-demo
+LCR125
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/LCR125.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么

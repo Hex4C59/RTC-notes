@@ -51,6 +51,10 @@ actions = [12, 1, 6, 12, 6, 12, 6]
 
 观察每个二进制位的总次数对 3 取余。
 
+```algo-demo
+LCR178
+```
+
 先在纸上写出结果，再打开[空白练习](../../../../labs/algorithms/leetcode-cpp/practice/LCR178.hpp)。每次只看一条提示，试着写下一步。
 
 > [!hint]- 提示一　先观察什么
