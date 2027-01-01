@@ -2,7 +2,7 @@
 aliases: [Traversal Using Relays around NAT, NAT 中继穿越]
 tags: [rtc/concept, rtc/connectivity, rtc/server]
 type: concept
-status: growing
+status: stable
 ---
 
 # TURN

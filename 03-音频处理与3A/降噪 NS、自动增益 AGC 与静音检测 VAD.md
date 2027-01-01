@@ -5,7 +5,7 @@ domain: audio
 tracks: [audio, rtc, client]
 demo: audio-3a-pipeline
 type: concept
-status: growing
+status: stable
 ---
 
 # 降噪 NS、自动增益 AGC 与静音检测 VAD

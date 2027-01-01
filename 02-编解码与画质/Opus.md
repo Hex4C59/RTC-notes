@@ -1,7 +1,7 @@
 ---
 tags: [rtc/concept, rtc/audio, rtc/codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # Opus

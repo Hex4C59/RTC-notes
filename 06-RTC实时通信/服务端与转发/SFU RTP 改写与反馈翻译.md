@@ -2,7 +2,7 @@
 aliases: [SFU RTP rewriting, RTP translation]
 tags: [rtc/concept, rtc/server, rtc/transport]
 type: concept
-status: growing
+status: stable
 ---
 
 # SFU RTP 改写与反馈翻译

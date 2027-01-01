@@ -2,7 +2,7 @@
 aliases: [PTS, DTS, time_base, 时间戳]
 tags: [rtc/concept, rtc/media, rtc/time]
 type: concept
-status: growing
+status: stable
 ---
 
 # PTS DTS 与时间基

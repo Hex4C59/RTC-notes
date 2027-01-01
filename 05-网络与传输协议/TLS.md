@@ -2,7 +2,7 @@
 aliases: [TLS, Transport Layer Security, 传输层安全, SSL/TLS]
 tags: [rtc/concept, rtc/security, rtc/transport]
 type: concept
-status: growing
+status: stable
 ---
 
 # TLS：握手、证书、密钥与加密记录

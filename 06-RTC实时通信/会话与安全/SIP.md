@@ -2,7 +2,7 @@
 aliases: [Session Initiation Protocol, 会话初始协议]
 tags: [rtc/concept, rtc/signaling]
 type: concept
-status: growing
+status: stable
 ---
 
 # SIP

@@ -2,7 +2,7 @@
 aliases: [AVPacket, AVFrame]
 tags: [rtc/concept, rtc/media, rtc/ffmpeg]
 type: concept
-status: growing
+status: stable
 ---
 
 # AVPacket 与 AVFrame

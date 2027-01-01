@@ -2,7 +2,7 @@
 aliases: [PeerConnection State Diagnosis, 状态机排障]
 tags: [rtc/concept, rtc/troubleshooting, rtc/webrtc]
 type: concept
-status: growing
+status: stable
 ---
 
 # WebRTC 状态机诊断

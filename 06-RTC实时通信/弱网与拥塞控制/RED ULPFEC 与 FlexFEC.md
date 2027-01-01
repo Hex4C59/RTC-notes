@@ -2,7 +2,7 @@
 aliases: [RED, ULPFEC, FlexFEC]
 tags: [rtc/concept, rtc/transport, rtc/resilience]
 type: concept
-status: growing
+status: stable
 ---
 
 # RED ULPFEC 与 FlexFEC

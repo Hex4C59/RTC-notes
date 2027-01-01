@@ -2,7 +2,7 @@
 aliases: [ICE Candidate, ICE Candidate Pair]
 tags: [rtc/concept, rtc/connectivity]
 type: concept
-status: growing
+status: stable
 ---
 
 # ICE 候选与候选对

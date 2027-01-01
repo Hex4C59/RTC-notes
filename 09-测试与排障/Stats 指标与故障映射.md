@@ -2,7 +2,8 @@
 aliases: [Stats Fault Mapping, 指标故障映射]
 tags: [rtc/concept, rtc/troubleshooting, rtc/observability]
 type: concept
-status: growing
+demo: stats-metrics-lab
+status: stable
 ---
 
 # Stats 指标与故障映射

@@ -2,7 +2,7 @@
 aliases: [RTP Control Protocol, RTCP, 控制协议]
 tags: [rtc/concept, rtc/transport, rtc/feedback]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTCP

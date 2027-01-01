@@ -2,7 +2,7 @@
 aliases: [SRTP/SRTCP Packet Protection, SRTP 报文保护, SRTCP 报文保护]
 tags: [rtc/concept, rtc/security, rtc/transport, rtc/deep-dive]
 type: concept
-status: growing
+status: stable
 ---
 
 # SRTP 与 SRTCP 报文保护

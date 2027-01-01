@@ -2,7 +2,7 @@
 aliases: [Multipoint Control Unit]
 tags: [rtc/concept, rtc/server]
 type: concept
-status: growing
+status: stable
 ---
 
 # MCU

@@ -2,7 +2,7 @@
 aliases: [Negative Acknowledgement, NACK, 否定确认]
 tags: [rtc/concept, rtc/transport, rtc/resilience]
 type: concept
-status: growing
+status: stable
 ---
 
 # NACK

@@ -2,7 +2,7 @@
 aliases: [FFmpeg 解码, send/receive API]
 tags: [rtc/concept, rtc/media, rtc/ffmpeg]
 type: concept
-status: growing
+status: stable
 ---
 
 # FFmpeg 解码状态机

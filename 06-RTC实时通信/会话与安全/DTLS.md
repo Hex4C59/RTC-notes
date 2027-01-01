@@ -2,7 +2,7 @@
 aliases: [Datagram Transport Layer Security, 数据报传输层安全]
 tags: [rtc/concept, rtc/security]
 type: concept
-status: growing
+status: stable
 ---
 
 # DTLS

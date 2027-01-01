@@ -2,7 +2,7 @@
 aliases: [UDP, IP, Socket, MTU, RTC传输基础]
 tags: [rtc/concept, rtc/transport, rtc/network]
 type: concept
-status: growing
+status: stable
 ---
 
 # UDP、IP、Socket 与 MTU

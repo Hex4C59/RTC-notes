@@ -2,7 +2,7 @@
 aliases: [PCM, 脉冲编码调制]
 tags: [rtc/concept, rtc/audio, rtc/media]
 type: concept
-status: growing
+status: stable
 ---
 
 # PCM 与采样

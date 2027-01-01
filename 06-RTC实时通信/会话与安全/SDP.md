@@ -2,7 +2,7 @@
 aliases: [Session Description Protocol, 会话描述协议]
 tags: [rtc/concept, rtc/signaling]
 type: concept
-status: growing
+status: stable
 ---
 
 # SDP

@@ -2,7 +2,7 @@
 aliases: [Secure Real-time Transport Protocol, 安全实时传输协议]
 tags: [rtc/concept, rtc/security, rtc/transport]
 type: concept
-status: growing
+status: stable
 ---
 
 # SRTP

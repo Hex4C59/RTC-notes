@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTC 故障树互动排查台 · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary { background: var(--ok); color: #fff; border-color: var(--ok); }
+  button.warn-btn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  button.bad-btn { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+  button.ok-btn { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .layers { display: grid; grid-template-columns: repeat(7, minmax(78px, 1fr)); gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .layers { grid-template-columns: repeat(4, minmax(76px, 1fr)); } }
+  .layer { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; transition: all .15s; }
+  .layer .idx { font-size: 10px; font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+  .layer .name { font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .layer .st { font-size: 10px; font-weight: 700; margin-top: 3px; min-height: 15px; }
+  .layer.pending { opacity: 0.72; }
+  .layer.current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .layer.pass { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .layer.fail { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .layer.skip { border-style: dashed; opacity: 0.55; }
+  .ctx-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ctx-chip { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .ctx-chip strong { color: var(--text); }
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .box h3 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ev-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--stage); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; margin: 8px 0; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .history { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .h-item { font-size: 12px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--stage); }
+  .h-item.pass { border-left: 3px solid var(--ok); }
+  .h-item.fail { border-left: 3px solid var(--bad); }
+  .verdict { margin-top: 12px; border: 2px solid var(--bad); background: var(--bad-soft); border-radius: 12px; padding: 12px; }
+  .verdict.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .verdict h4 { margin: 0 0 6px; font-size: 13.5px; }
+  .ticket { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; white-space: pre-wrap; margin-top: 8px; }
+  .trap { margin-top: 8px; font-size: 12px; padding: 7px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .wrong-msg { margin-top: 8px; font-size: 12px; color: var(--bad); font-weight: 600; }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">用户报「黑屏/没声音」，沿故障树怎么逐层缩小范围？</h1>
+        <p class="sub">先固定五项上下文，再逐层看证据判断「这一层是否通过」。答错会提示为什么不能跳步。</p>
+      </div>
+      <span class="badge">09 测试与排障 · 教学假设</span>
+    </div>
+
+    <div class="bar" id="scenarioBar"></div>
+
+    <div class="stage">
+      <div class="ctx-row" id="ctxRow"></div>
+      <div class="layers" id="layersRow"></div>
+
+      <div class="grid2">
+        <div class="box">
+          <h3>
+            <span id="stepTitle">当前检查节点</span>
+            <span class="badge" id="stepTag">证据判断</span>
+          </h3>
+          <p id="stepQuestion" style="margin:0;font-size:13px;"></p>
+          <div class="ev-code" id="stepEvidence"></div>
+          <div class="choice-row" id="choiceRow"></div>
+          <div class="wrong-msg" id="wrongMsg" style="display:none;"></div>
+        </div>
+
+        <div class="box">
+          <h3>
+            <span>已核实证据记录</span>
+            <button id="btnReset" style="padding:3px 8px;font-size:11px;">重置本案</button>
+          </h3>
+          <div class="history" id="historyList">
+            <div style="font-size:12px;color:var(--muted);">点击左侧「有证据通过」或「这一层异常」，每一步都会记录下来。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdictBox" style="display:none;"></div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：为什么“ICE 状态已经是 connected”，还是不能排除“黑屏/无声”？</summary>
+      <p>因为 <strong>ICE connected 只证明至少有一对候选地址连通</strong>（第 4 层）。它既不证明 DTLS/SRTP 握手完成（第 5 层），也不证明对端真的发送了 RTP 包、SFU 转发了流（第 6 层），更不证明播放器解出了关键帧并画在屏幕上（第 7 层）。排障时必须把每个“是”都钉在具体计数或状态证据上。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const LAYERS = [
+  { id: 0, name: "业务/信令" },
+  { id: 1, name: "本地采集" },
+  { id: 2, name: "SDP协商" },
+  { id: 3, name: "ICE选路" },
+  { id: 4, name: "DTLS/SRTP" },
+  { id: 5, name: "RTP/路由" },
+  { id: 6, name: "解码/呈现" },
+];
+
+const SCENARIOS = [
+  {
+    id: "black-screen",
+    label: "有声黑屏（缺关键帧）",
+    ctx: { time: "2027-01-01 14:20+08", room: "rm-8042", dir: "A→B video", ver: "Web 132 / SFU v2.4", net: "家庭 Wi-Fi" },
+    faultLayer: 6,
+    steps: [
+      { layer: 0, q: "业务与信令是否允许 B 进入房间并订阅 A 的视频？", ev: "room.join=200 OK | subscribe(A, video)=acked\nsignalingState=stable (gen=2)", ans: "pass", why: "房间鉴权与订阅信令都已确认，可以继续往下查。" },
+      { layer: 1, q: "发送端 A 本地摄像头是否正常产生画面？", ev: "A inbound? 无，看 A outbound:\nvideo framesEncoded: 120 → 150 (+30/s)", ans: "pass", why: "A 端正在稳定采集和编码视频帧，本地采集正常。" },
+      { layer: 2, q: "Offer/Answer 协商方向与视频编码是否匹配？", ev: "transceiver.mid=1 direction=recvonly\nnegotiated codec: H264 (PT=102, 90000Hz)", ans: "pass", why: "方向为 recvonly，双方对 H.264 负载类型达成一致。" },
+      { layer: 3, q: "ICE 是否已选中候选对并保持连通？", ev: "iceConnectionState=connected\nselectedPair: host→srflx (consent ok, RTT=38ms)", ans: "pass", why: "至少有一对候选正在工作且 consent 新鲜。" },
+      { layer: 4, q: "DTLS 握手与 SRTP 密钥是否已就绪？", ev: "connectionState=connected | dtlsState=connected\nsrtpCipher=AES_CM_128_HMAC_SHA1_80", ans: "pass", why: "传输层加密通道已建立。" },
+      { layer: 5, q: "B 端视频 RTP 包是否持续增长？", ev: "B inbound-rtp(video):\npacketsReceived: 420 → 565 (+145)\nbytesReceived: 480KB → 640KB", ans: "pass", why: "视频包已经到 B 端了！不要再回头改 ICE 或 SFU 订阅。" },
+      { layer: 6, q: "B 端能否解码关键帧并实际呈现到页面？", ev: "B inbound-rtp(video):\nkeyFramesDecoded: 0 (一直为 0)\nframesDecoded: 0 | pliCount: 0 → 6", ans: "fail", why: "包在收却一帧都解不出，同时不断发 PLI 请求关键帧——问题卡在解码/参考帧阶段。" },
+    ],
+    verdict: {
+      title: "定位到第 7 层：解码 / 关键帧缺失",
+      node: "RTP 持续到达，但 keyFramesDecoded=0、framesDecoded=0",
+      hypo: "B 在中途切入订阅后没拿到 SPS/PPS/IDR 关键帧（或 SFU 未向 A 透传 PLI），导致无法开始解码。",
+      disconfirm: "抓包核对 SFU→B 是否有 IDR/SPS/PPS，以及 A 端是否收到并响应了 PLI（观察 keyFramesEncoded 是否增长）。",
+      trap: "最常见误区：看到黑屏就去重启 TURN 或改 ICE 策略——但 packetsReceived 都在涨，说明路早通了。",
+    },
+  },
+  {
+    id: "ice-stuck",
+    label: "一直连接中（TURN 鉴权）",
+    ctx: { time: "2027-01-01 15:02+08", room: "rm-9910", dir: "A↔B audio/video", ver: "Native 124 / coturn 4.6", net: "企业网(禁 UDP)" },
+    faultLayer: 3,
+    steps: [
+      { layer: 0, q: "双方是否成功进入房间并交换了信令消息？", ev: "join=200 OK | offer/answer delivered via WSS:443\nsignalingState=stable (gen=1)", ans: "pass", why: "信令通道正常，Offer/Answer 已送达。" },
+      { layer: 1, q: "本地音视频 Track 是否已创建并采集？", ev: "localTracks: audio(live), video(live)\ncapture callbacks active", ans: "pass", why: "本地设备权限与轨道状态正常。" },
+      { layer: 2, q: "SDP 中是否包含正确的音视频媒体行和 ufrag/pwd？", ev: "m=audio sendrecv | m=video sendrecv\nice-ufrag 双方一致 (gen=1)", ans: "pass", why: "协商合法，代次未错乱。" },
+      { layer: 3, q: "ICE 候选收集与连通性检查是否选中了候选对？", ev: "candidates: host(udp) 2条, srflx 0条, relay 0条\niceConnectionState=checking → failed (15s)\ncoturn log: 401 Unauthorized (HMAC expired)", ans: "fail", why: "企业网挡了 UDP，本应回退到 turns:443 中继，但临时凭据过期导致 TURN allocation 返回 401，没有任何 relay 候选！" },
+    ],
+    verdict: {
+      title: "定位到第 4 层：ICE 选路 / TURN 鉴权失败",
+      node: "有 host 无 srflx/relay，TURN Allocate 返回 401",
+      hypo: "客户端时钟偏差或下发的临时凭据已过期，导致 TURN/TLS(443) 分配失败；企业网同时禁用了直连 UDP。",
+      disconfirm: "使用 `iceTransportPolicy: 'relay'` 单独复现，抓包/看 coturn 日志确认刷新凭据后是否出现 relay 候选并进入 connected。",
+      trap: "最常见误区：只写一句“ICE failed”或“直连测试没问题就以为 TURN 没问题”——必须强制 relay 单独验证。",
+    },
+  },
+  {
+    id: "one-way-audio",
+    label: "单向无声（SFU 路由）",
+    ctx: { time: "2027-01-01 16:10+08", room: "rm-3007", dir: "A→B audio", ver: "Web 132 / SFU v2.4", net: "4G ↔ Wi-Fi" },
+    faultLayer: 5,
+    steps: [
+      { layer: 0, q: "房间与 A/B 发言权限状态是否正常？", ev: "A.role=speaker | B.role=listener\nroom.state=active (B→A 声音正常)", ans: "pass", why: "注意题目是单向 A→B 无声，权限和进房状态正常。" },
+      { layer: 1, q: "A 端麦克风是否真的采到了人声电平？", ev: "A media-source(audio):\naudioLevel: 0.28 | totalAudioEnergy 持续上升", ans: "pass", why: "A 端没有静音也没有坏麦克风。" },
+      { layer: 2, q: "A→SFU 和 SFU→B 的音频方向是否协商正确？", ev: "A m=audio sendrecv | B m=audio sendrecv\nopus/48000/2 (PT=111)", ans: "pass", why: "双方编码与收发方向一致。" },
+      { layer: 3, q: "A 和 B 各自的 ICE 候选对是否连通？", ev: "A pair=connected | B pair=connected\n(且 B→A 音频正在正常通话)", ans: "pass", why: "连接层两侧均正常。" },
+      { layer: 4, q: "DTLS/SRTP 是否建立成功？", ev: "A/B dtlsState=connected | 双向 SRTP 解密无告警", ans: "pass", why: "密钥与加密层正常。" },
+      { layer: 5, q: "音频 RTP 是否从 A → SFU → B 逐段增长？", ev: "A outbound packetsSent: 500 → 550 (+50/s)\nSFU ingress(A): +50/s | SFU egress(to B): +0/s\nB inbound packetsReceived: 0 (不变)", ans: "fail", why: "相邻两段首次停止增长就在「SFU 入站 → B 出站」，说明服务端路由/订阅映射漏了！" },
+    ],
+    verdict: {
+      title: "定位到第 6 层：SFU 转发路由 / 订阅映射异常",
+      node: "A→SFU 音频 +50 pps，但 SFU→B 出站 +0 pps",
+      hypo: "B 的订阅表未正确绑定 A 新发布的 audio track（可能是重连或换轨后的旧代次残留）。",
+      disconfirm: "核对 SFU 内部 `pub_id / track_id` 与 B 的订阅列表；重新触发订阅后观察 `egress(to B)` 是否立刻从 0 涨到 +50/s。",
+      trap: "最常见误区：听到“房间没声音”就让全员查耳机，没先拆出方向（谁→谁）和逐段计数。",
+    },
+  },
+  {
+    id: "delay-grow",
+    label: "延迟越攒越大（排队）",
+    ctx: { time: "2027-01-01 16:45+08", room: "rm-5512", dir: "A→B video", ver: "Web 132 / SFU v2.4", net: "上行限速 600kbps" },
+    faultLayer: 5,
+    steps: [
+      { layer: 0, q: "房间与信令状态是否稳定（未反复重连）？", ev: "signalingState=stable (连续 8 分钟无重协商)", ans: "pass", why: "没有信令震荡。" },
+      { layer: 1, q: "本地采集是否稳定？", ev: "framesPerSecond=30 | 无设备热插拔事件", ans: "pass", why: "采集输入正常。" },
+      { layer: 2, q: "协商参数是否允许动态码率与反馈？", ev: "TWCC ext=on | RTX=on | NACK=on", ans: "pass", why: "拥塞反馈扩展已正常协商。" },
+      { layer: 3, q: "ICE 路径是否稳定（没有频繁切到绕远中继）？", ev: "selectedPair 未变化 (srflx→host)\n基线 RTT=32ms → 现 RTT=290ms", ans: "pass", why: "路径没换，但 RTT 涨了 9 倍——典型排队膨胀信号，继续往下查 RTP/队列！" },
+      { layer: 4, q: "DTLS/SRTP 是否保持正常？", ev: "connectionState=connected | 无重新握手", ans: "pass", why: "加密层没断。" },
+      { layer: 5, q: "发送队列、目标码率与网络吞吐是否匹配？", ev: "encoder output: 1.4 Mbps | availableOutgoingBitrate: 0.55 Mbps\nretransmittedPacketsSent 飙升 | pacerDelay: 12ms → 640ms", ans: "fail", why: "编码产出长期高于可用带宽，包堵在发送 Pacer 和瓶颈路由器队列里，延迟和 RTT 一起越攒越大！" },
+    ],
+    verdict: {
+      title: "定位到第 6 层：上行发送排队 / 目标码率超容量",
+      node: "encoder 1.4 Mbps > BWE 0.55 Mbps，pacerDelay 与 RTT 同涨",
+      hypo: "编码器未及时响应 BWE 降码率目标（或业务强锁了高最低码率），造成发送端队列和网络瓶颈双双积压。",
+      disconfirm: "检查应用日志里 BWE target 下发时间 vs 编码器实际产出回落时间；放开最小码率限制后观察 pacerDelay 与 RTT 是否回落。",
+      trap: "最常见误区：延迟一高就去盲目调大接收端 Jitter Buffer——反而把端到端延迟越垫越高。",
+    },
+  },
+  {
+    id: "join-fail",
+    label: "无法进房（信令/鉴权）",
+    ctx: { time: "2027-01-01 17:05+08", room: "rm-1102", dir: "Client→Server", ver: "iOS 3.1 / Auth v5", net: "蜂窝 5G" },
+    faultLayer: 0,
+    steps: [
+      { layer: 0, q: "业务鉴权与信令消息是否成功进入房间？", ev: "WSS connect=101 OK\njoin_room → 403 TokenExpired (server_ts - client_ts = 420s)\n尚未创建 PeerConnection", ans: "fail", why: "连房间门都没进去（PeerConnection 还没建），直接停在业务/信令层！" },
+    ],
+    verdict: {
+      title: "定位到第 1 层：业务鉴权 / 信令被拒",
+      node: "join_room 返回 403 TokenExpired",
+      hypo: "客户端系统时间比服务端慢 7 分钟，或复用缓存的旧进房令牌，导致进房直接被业务信令拒绝。",
+      disconfirm: "对比客户端 `Date.now()` 与服务端响应头 `Date`，刷新 Token 后重试 `join_room` 是否返回 200 并开始创建 PC。",
+      trap: "最常见误区：用户说“视频会议连不上”，还没看业务日志就去抓 RTP 包或排查 STUN。",
+    },
+  },
+];
+
+let curScen = SCENARIOS[0];
+let stepIdx = 0;
+let history = [];
+let done = false;
+
+function renderScenarioBar() {
+  const bar = document.getElementById("scenarioBar");
+  bar.innerHTML = "";
+  SCENARIOS.forEach((s) => {
+    const b = document.createElement("button");
+    b.textContent = s.label;
+    if (s.id === curScen.id) b.className = "active";
+    b.onclick = () => selectScenario(s.id);
+    bar.appendChild(b);
+  });
+  const randBtn = document.createElement("button");
+  randBtn.textContent = "随机抽一案";
+  randBtn.onclick = () => {
+    const others = SCENARIOS.filter((x) => x.id !== curScen.id);
+    selectScenario(others[Math.floor(Math.random() * others.length)].id);
+  };
+  bar.appendChild(randBtn);
+}
+
+function selectScenario(id) {
+  curScen = SCENARIOS.find((s) => s.id === id) || SCENARIOS[0];
+  stepIdx = 0;
+  history = [];
+  done = false;
+  document.getElementById("wrongMsg").style.display = "none";
+  render();
+}
+
+function renderCtx() {
+  const c = curScen.ctx;
+  document.getElementById("ctxRow").innerHTML = `
+    <span class="ctx-chip"><strong>时间:</strong> ${c.time}</span>
+    <span class="ctx-chip"><strong>会话:</strong> ${c.room}</span>
+    <span class="ctx-chip"><strong>方向:</strong> ${c.dir}</span>
+    <span class="ctx-chip"><strong>版本:</strong> ${c.ver}</span>
+    <span class="ctx-chip"><strong>环境:</strong> ${c.net}</span>
+  `;
+}
+
+function renderLayers() {
+  const row = document.getElementById("layersRow");
+  row.innerHTML = "";
+  LAYERS.forEach((l) => {
+    const div = document.createElement("div");
+    let cls = "pending";
+    let st = "未查";
+    const h = history.find((x) => x.layer === l.id);
+    if (h) {
+      cls = h.res === "pass" ? "pass" : "fail";
+      st = h.res === "pass" ? "通过" : "卡在这里";
+    } else if (done && l.id > curScen.faultLayer) {
+      cls = "skip";
+      st = "未到达";
+    } else if (!done && curScen.steps[stepIdx] && curScen.steps[stepIdx].layer === l.id) {
+      cls = "current";
+      st = "核查中";
+    }
+    div.className = `layer ${cls}`;
+    div.innerHTML = `<div class="idx">L${l.id + 1}</div><div class="name">${l.name}</div><div class="st">${st}</div>`;
+    row.appendChild(div);
+  });
+}
+
+function renderStep() {
+  const titleEl = document.getElementById("stepTitle");
+  const tagEl = document.getElementById("stepTag");
+  const qEl = document.getElementById("stepQuestion");
+  const evEl = document.getElementById("stepEvidence");
+  const chEl = document.getElementById("choiceRow");
+  const vBox = document.getElementById("verdictBox");
+
+  if (done) {
+    const last = curScen.steps[curScen.steps.length - 1];
+    titleEl.textContent = `已完成排查：L${last.layer + 1} ${LAYERS[last.layer].name}`;
+    tagEl.textContent = "已闭合假设";
+    qEl.textContent = "你已沿着故障树逐层用证据锁定了最小故障范围，可查看下方最小工单字段或切换其他案例继续练。";
+    evEl.textContent = last.ev;
+    chEl.innerHTML = `<button class="primary" onclick="selectScenario(curScen.id)">重新演练本案</button>`;
+
+    const v = curScen.verdict;
+    vBox.style.display = "block";
+    vBox.innerHTML = `
+      <h4>${v.title}</h4>
+      <div style="font-size:12.5px;"><strong>最小工单记录（可直接复制给协作方）：</strong></div>
+      <div class="ticket">time_tz: ${curScen.ctx.time}
+session_ids: ${curScen.ctx.room}
+direction: ${curScen.ctx.dir}
+versions: ${curScen.ctx.ver}
+network_device: ${curScen.ctx.net}
+tree_node_reached: ${v.node}
+hypothesis: ${v.hypo}
+disconfirm_test: ${v.disconfirm}</div>
+      <div class="trap"><strong>避坑提醒：</strong>${v.trap}</div>
+    `;
+    return;
+  }
+
+  vBox.style.display = "none";
+  const st = curScen.steps[stepIdx];
+  titleEl.textContent = `第 ${st.layer + 1} 层：${LAYERS[st.layer].name}`;
+  tagEl.textContent = `步骤 ${stepIdx + 1} / ${curScen.steps.length}`;
+  qEl.textContent = st.q;
+  evEl.textContent = st.ev;
+  chEl.innerHTML = "";
+
+  const btnPass = document.createElement("button");
+  btnPass.className = "ok-btn";
+  btnPass.textContent = "是：有证据通过，继续下一层";
+  btnPass.onclick = () => answer("pass");
+
+  const btnFail = document.createElement("button");
+  btnFail.className = "bad-btn";
+  btnFail.textContent = "否：这一层就是异常卡点";
+  btnFail.onclick = () => answer("fail");
+
+  chEl.appendChild(btnPass);
+  chEl.appendChild(btnFail);
+}
+
+function answer(choice) {
+  const st = curScen.steps[stepIdx];
+  const wrongEl = document.getElementById("wrongMsg");
+  if (choice !== st.ans) {
+    wrongEl.style.display = "block";
+    wrongEl.textContent = st.ans === "pass"
+      ? `再核对一下证据：${LAYERS[st.layer].name} 的关键计数/状态其实已经满足条件，不能在这里停下，应判「通过」继续往下钻。`
+      : `再核对一下证据：这一层已经出现明确失败/断流信号（${st.why}），不应跳过它继续往后查。`;
+    reportHeight();
+    return;
+  }
+  wrongEl.style.display = "none";
+  history.push({ layer: st.layer, name: LAYERS[st.layer].name, res: st.ans, why: st.why });
+  if (st.ans === "fail" || stepIdx === curScen.steps.length - 1) {
+    done = true;
+  } else {
+    stepIdx++;
+  }
+  render();
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  if (!history.length) {
+    list.innerHTML = `<div style="font-size:12px;color:var(--muted);">点击左侧「有证据通过」或「这一层异常」，每一步都会记录下来。</div>`;
+    return;
+  }
+  list.innerHTML = history.map((h) => `
+    <div class="h-item ${h.res}">
+      <strong>L${h.layer + 1} ${h.name} · ${h.res === "pass" ? "通过" : "异常卡点"}</strong><br>
+      <span style="color:var(--muted);">${h.why}</span>
+    </div>
+  `).join("");
+}
+
+function render() {
+  renderScenarioBar();
+  renderCtx();
+  renderLayers();
+  renderStep();
+  renderHistory();
+  reportHeight();
+}
+
+document.getElementById("btnReset").onclick = () => selectScenario(curScen.id);
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

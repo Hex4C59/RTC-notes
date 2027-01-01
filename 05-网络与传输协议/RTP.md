@@ -2,7 +2,7 @@
 aliases: [Real-time Transport Protocol]
 tags: [rtc/concept, rtc/transport]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTP

@@ -2,7 +2,7 @@
 aliases: [Interactive Connectivity Establishment, 交互式连接建立]
 tags: [rtc/concept, rtc/connectivity]
 type: concept
-status: growing
+status: stable
 ---
 
 # ICE

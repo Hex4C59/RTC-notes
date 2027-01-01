@@ -2,7 +2,7 @@
 aliases: [Video RTP receive pipeline, 视频组帧, Packet Buffer]
 tags: [rtc/concept, rtc/transport, rtc/video]
 type: concept
-status: growing
+status: stable
 ---
 
 # 视频 RTP 接收与组帧状态机

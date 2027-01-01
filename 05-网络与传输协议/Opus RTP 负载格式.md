@@ -2,7 +2,7 @@
 aliases: [Opus over RTP, RFC 7587]
 tags: [rtc/concept, rtc/transport, rtc/audio, rtc/protocol]
 type: concept
-status: growing
+status: stable
 ---
 
 # Opus RTP 负载格式

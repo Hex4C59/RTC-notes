@@ -4,7 +4,7 @@ tags: [client/concept, ios, macos, cross-platform]
 domain: client
 tracks: [client, player, rtc, live]
 type: concept
-status: growing
+status: stable
 ---
 
 # iOS 与 macOS 音视频框架

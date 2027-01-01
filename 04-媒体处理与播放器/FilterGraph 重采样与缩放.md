@@ -2,7 +2,7 @@
 aliases: [FFmpeg FilterGraph, 重采样, 缩放]
 tags: [rtc/concept, rtc/media, rtc/ffmpeg]
 type: concept
-status: growing
+status: stable
 ---
 
 # FilterGraph 重采样与缩放

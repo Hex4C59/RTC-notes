@@ -2,7 +2,7 @@
 aliases: [QoS, QoE, 服务质量与体验质量]
 tags: [rtc/concept, rtc/qoe]
 type: concept
-status: growing
+status: stable
 ---
 
 # QoS 与 QoE

@@ -2,7 +2,7 @@
 aliases: [RTMP, Real-Time Messaging Protocol, RTMP 推流, RTMP 拉流]
 tags: [rtc/concept, rtc/transport, rtc/live-streaming]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTMP 推流与拉流

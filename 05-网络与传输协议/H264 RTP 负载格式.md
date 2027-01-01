@@ -2,7 +2,7 @@
 aliases: [H.264 over RTP, RFC 6184, AVC RTP payload]
 tags: [rtc/concept, rtc/transport, rtc/video, rtc/protocol]
 type: concept
-status: growing
+status: stable
 ---
 
 # H264 RTP 负载格式

@@ -2,7 +2,7 @@
 aliases: [RTP Header Extensions, RFC 8285, MID, RID]
 tags: [rtc/concept, rtc/transport, rtc/protocol, rtc/feedback]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTP 头扩展

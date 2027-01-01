@@ -2,7 +2,7 @@
 aliases: [chrome webrtc-internals, WebRTC Internals]
 tags: [rtc/concept, rtc/troubleshooting, rtc/observability]
 type: concept
-status: growing
+status: stable
 ---
 
 # webrtc-internals

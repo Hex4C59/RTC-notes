@@ -2,7 +2,7 @@
 aliases: [RTCPeerConnection 会话生命周期, WebRTC 建连流程]
 tags: [rtc/concept, rtc/session, rtc/signaling]
 type: concept
-status: growing
+status: stable
 ---
 
 # WebRTC 会话生命周期

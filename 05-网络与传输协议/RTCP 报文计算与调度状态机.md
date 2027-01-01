@@ -2,7 +2,7 @@
 aliases: [RTCP packet calculation and scheduling, RTCP 接收报告与接收状态机]
 tags: [rtc/concept, rtc/transport, rtc/feedback]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTCP 报文计算与调度状态机

@@ -2,7 +2,7 @@
 aliases: [ICE Connectivity Checks, ICE Candidate Selection]
 tags: [rtc/concept, rtc/connectivity]
 type: concept
-status: growing
+status: stable
 ---
 
 # ICE 连通性检查与选路

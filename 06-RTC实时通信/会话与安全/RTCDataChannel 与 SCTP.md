@@ -2,7 +2,7 @@
 aliases: [RTCDataChannel, WebRTC 数据通道]
 tags: [rtc/concept, rtc/data-channel, rtc/transport]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTCDataChannel 与 SCTP

@@ -2,7 +2,7 @@
 aliases: [Session Traversal Utilities for NAT, NAT 会话穿越实用工具]
 tags: [rtc/concept, rtc/connectivity]
 type: concept
-status: growing
+status: stable
 ---
 
 # STUN

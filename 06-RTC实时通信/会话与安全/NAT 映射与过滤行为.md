@@ -2,7 +2,7 @@
 aliases: [NAT Mapping and Filtering, NAT 行为]
 tags: [rtc/concept, rtc/connectivity, network]
 type: concept
-status: growing
+status: stable
 ---
 
 # NAT 映射与过滤行为

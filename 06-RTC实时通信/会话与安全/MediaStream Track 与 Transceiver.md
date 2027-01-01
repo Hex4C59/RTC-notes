@@ -2,7 +2,7 @@
 aliases: [MediaStreamTrack, RTCRtpTransceiver]
 tags: [rtc/concept, rtc/media, rtc/signaling]
 type: concept
-status: growing
+status: stable
 ---
 
 # MediaStream Track 与 Transceiver

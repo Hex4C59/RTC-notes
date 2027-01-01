@@ -2,7 +2,7 @@
 aliases: [ICE Agent State Machine, ICE gathering/connection state, ICE 连接状态机]
 tags: [rtc/concept, rtc/connectivity, rtc/state-machine]
 type: concept
-status: growing
+status: stable
 ---
 
 # ICE 状态机

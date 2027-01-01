@@ -41,6 +41,11 @@
       "id": "client",
       "label": "客户端与同步",
       "dir": "08-客户端与跨平台"
+    },
+    {
+      "id": "testing",
+      "label": "测试与排障",
+      "dir": "09-测试与排障"
     }
   ],
   "demos": [
@@ -323,6 +328,37 @@
       ],
       "minutes": "3",
       "url": "/lessons/demos/yuv-color-range.html"
+    },
+    {
+      "id": "rtc-fault-tree",
+      "track": "testing",
+      "stage": "故障树排查",
+      "title": "RTC 故障树互动排查台（五上下文与逐层取证）",
+      "summary": "从黑屏、TURN 鉴权失败、单向无声、延迟膨胀、无法进房 5 个案件出发，按 L1→L7 逐层核验证据并生成最小工单。",
+      "concept": "09-测试与排障/RTC 故障树.md",
+      "related_docs": [
+        "09-测试与排障/WebRTC 状态机诊断.md",
+        "09-测试与排障/ICE 与 TURN 诊断.md",
+        "09-测试与排障/webrtc-internals.md",
+        "09-测试与排障/抓包分析.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/rtc-fault-tree.html"
+    },
+    {
+      "id": "stats-metrics-lab",
+      "track": "testing",
+      "stage": "Stats 诊断",
+      "title": "Stats 增量（Δ/Δt）计算与故障阶段映射",
+      "summary": "切换正常基线、断流、缺关键帧、弱网抖动与渲染停滞 5 组快照，练习用 Δ/Δt 和重置断点锁定故障阶段。",
+      "concept": "09-测试与排障/Stats 指标与故障映射.md",
+      "related_docs": [
+        "09-测试与排障/RTC Event Log.md",
+        "09-测试与排障/网络仿真.md",
+        "08-客户端与跨平台/WebRTC Stats.md"
+      ],
+      "minutes": "4",
+      "url": "/lessons/demos/stats-metrics-lab.html"
     }
   ]
 }

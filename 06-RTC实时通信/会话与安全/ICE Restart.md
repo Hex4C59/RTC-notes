@@ -2,7 +2,7 @@
 aliases: [ICE Restart, ICE 重启]
 tags: [rtc/concept, rtc/connectivity, rtc/signaling]
 type: concept
-status: growing
+status: stable
 ---
 
 # ICE Restart

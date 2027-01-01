@@ -2,7 +2,8 @@
 aliases: [RTC Fault Tree, 排障决策树]
 tags: [rtc/moc, rtc/troubleshooting]
 type: moc
-status: growing
+demo: rtc-fault-tree
+status: stable
 ---
 
 # RTC 故障树

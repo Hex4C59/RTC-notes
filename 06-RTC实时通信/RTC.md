@@ -2,7 +2,7 @@
 aliases: [Real-Time Communication, 实时通信]
 tags: [rtc/concept, rtc/foundation]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTC

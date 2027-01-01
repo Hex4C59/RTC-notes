@@ -2,7 +2,7 @@
 aliases: [Selective Forwarding Unit]
 tags: [rtc/concept, rtc/server]
 type: concept
-status: growing
+status: stable
 ---
 
 # SFU

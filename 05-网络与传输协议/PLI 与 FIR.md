@@ -2,7 +2,7 @@
 aliases: [PLI, FIR, 关键帧请求, Picture Loss Indication, Full Intra Request]
 tags: [rtc/concept, rtc/transport, rtc/video]
 type: concept
-status: growing
+status: stable
 ---
 
 # PLI 与 FIR

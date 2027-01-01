@@ -2,7 +2,7 @@
 aliases: [ICE Diagnostics, TURN Diagnostics, Connectivity Debug]
 tags: [rtc/concept, rtc/troubleshooting, rtc/connectivity]
 type: concept
-status: growing
+status: stable
 ---
 
 # ICE 与 TURN 诊断

@@ -2,7 +2,7 @@
 aliases: [多流编码]
 tags: [rtc/concept, rtc/video, rtc/codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # Simulcast

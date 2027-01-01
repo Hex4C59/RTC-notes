@@ -2,7 +2,7 @@
 aliases: [NetEq, Network Equalizer]
 tags: [rtc/concept, rtc/client, rtc/audio, rtc/jitter-buffer]
 type: concept
-status: growing
+status: stable
 ---
 
 # NetEQ

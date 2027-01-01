@@ -2,7 +2,7 @@
 aliases: [GOP, Group of Pictures, 参考帧]
 tags: [rtc/concept, rtc/video, rtc/codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # GOP 与参考帧

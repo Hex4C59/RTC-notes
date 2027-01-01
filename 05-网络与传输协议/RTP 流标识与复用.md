@@ -2,7 +2,7 @@
 aliases: [RTP stream identification, SSRC, MID, RID]
 tags: [rtc/concept, rtc/transport, rtc/protocol]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTP 流标识与复用

@@ -2,7 +2,7 @@
 aliases: [Audio Processing Module, APM, NS AGC VAD]
 tags: [rtc/concept, rtc/audio, rtc/client]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTC 音频预处理状态机

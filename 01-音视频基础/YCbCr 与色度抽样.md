@@ -2,7 +2,7 @@
 aliases: [YUV, YCbCr, 色度抽样]
 tags: [rtc/concept, rtc/video, rtc/media]
 type: concept
-status: growing
+status: stable
 ---
 
 # YCbCr 与色度抽样

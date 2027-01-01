@@ -2,7 +2,7 @@
 aliases: [WebRTC Thread Model, TaskQueue, SequenceChecker]
 tags: [rtc/concept, rtc/client, rtc/native, rtc/concurrency]
 type: concept
-status: growing
+status: stable
 ---
 
 # Native WebRTC 线程模型

@@ -2,7 +2,7 @@
 aliases: [Advanced Audio Coding]
 tags: [rtc/concept, rtc/audio, rtc/codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # AAC

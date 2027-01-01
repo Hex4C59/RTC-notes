@@ -2,7 +2,7 @@
 aliases: [H.265, High Efficiency Video Coding]
 tags: [rtc/concept, rtc/video, rtc/codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # HEVC

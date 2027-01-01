@@ -2,7 +2,7 @@
 aliases: [PeerConnection State Machine, signalingState, PC 状态机, connectionState]
 tags: [rtc/concept, rtc/signaling, rtc/state-machine]
 type: concept
-status: growing
+status: stable
 ---
 
 # 信令与 PeerConnection 状态机

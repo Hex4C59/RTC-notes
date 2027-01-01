@@ -2,7 +2,7 @@
 aliases: [Mesh SFU MCU, 多方拓扑]
 tags: [rtc/concept, rtc/server, rtc/architecture]
 type: concept
-status: growing
+status: stable
 ---
 
 # WebRTC 拓扑选择

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stats 增量计算与故障阶段映射 · 交互动图</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --stage: #f1f5f9; --text: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #059669; --ok-soft: #ecfdf5; --warn: #d97706; --warn-soft: #fffbeb;
+    --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  html.dark {
+    --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+    --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+    --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) {
+      --bg: #0b1120; --card: #0f172a; --stage: #172033; --text: #e2e8f0; --muted: #94a3b8;
+      --line: #263349; --accent: #60a5fa; --accent-soft: rgba(37,99,235,0.2);
+      --ok: #34d399; --ok-soft: rgba(16,185,129,0.16); --warn: #fbbf24; --warn-soft: rgba(245,158,11,0.16);
+      --bad: #f87171; --bad-soft: rgba(239,68,68,0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.toggle-on { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; font-size: 12px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .ctrl input[type=range] { accent-color: var(--accent); }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--line); font-size: 12px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: var(--stage); font-weight: 700; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .delta-ok { color: var(--ok); font-weight: 700; }
+  .delta-warn { color: var(--warn); font-weight: 700; }
+  .delta-bad { color: var(--bad); font-weight: 700; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .kpi .k { font-size: 10.5px; color: var(--muted); }
+  .kpi .v { font-size: 15px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .kpi .f { font-size: 10px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+  @media (max-width: 640px) { .pipe { grid-template-columns: repeat(2, 1fr); } }
+  .pnode { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; }
+  .pnode.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .pnode.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .pnode.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .pnode .nm { font-weight: 700; }
+  .pnode .ds { font-size: 10.5px; margin-top: 2px; }
+  .quiz { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+  .quiz h4 { margin: 0 0 6px; font-size: 13px; }
+  .quiz-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quiz-ans { margin-top: 8px; font-size: 12.5px; padding: 8px 10px; border-radius: 8px; }
+  .quiz-ans.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  .quiz-ans.bad { background: var(--bad-soft); color: var(--bad); border: 1px solid var(--bad); }
+  .guess { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+  .guess summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+  .guess p { margin: 6px 0 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1 class="title">看两次 getStats() 原始计数，怎么算出真实故障阶段？</h1>
+        <p class="sub">切换故障样本并对照 t₁ → t₂ 增量（Δ/Δt）。试着开启「模拟对象重置/重连」，看为什么不能直接相减！</p>
+      </div>
+      <span class="badge">Stats 增量诊断 · 教学假设</span>
+    </div>
+
+    <div class="bar" id="scenBar"></div>
+
+    <div class="stage">
+      <div class="controls">
+        <label class="ctrl">
+          <span>采样间隔 Δt：</span>
+          <input type="range" id="dtRange" min="1" max="5" step="1" value="2">
+          <span class="mono" id="dtVal">2 s</span>
+        </label>
+        <button id="btnResetSim">模拟重连/计数重置（SSRC 更换）</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>原始 Stats 字段（B 端 inbound-rtp）</th>
+              <th style="text-align:right;">t₁ 快照</th>
+              <th style="text-align:right;">t₂ 快照</th>
+              <th style="text-align:right;">增量 Δ</th>
+              <th>语义提醒</th>
+            </tr>
+          </thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="kpis" id="kpiRow"></div>
+      <div class="pipe" id="pipeRow"></div>
+
+      <div class="quiz">
+        <h4>先判再看：只看上面这组 Δ/Δt 窗口数据，最该先查哪一段？</h4>
+        <div class="quiz-btns" id="quizBtns"></div>
+        <div class="quiz-ans" id="quizAns" style="display:none;"></div>
+      </div>
+    </div>
+
+    <details class="guess">
+      <summary>先猜再点开：如果 t₁ 时 packetsLost=100、t₂ 时 packetsLost=98（变小了），一定是计数重置了吗？</summary>
+      <p>不一定！对于 <code>packetsLost</code> 这类累计字段，<strong>迟到包补到后可以让累计丢包数小幅回退</strong>，不能一律当成对象重置处理。真正判断是否要打断点、暂停求差，要结合 <strong>SSRC / 对象 ID / 代次是否变化</strong>，以及单调递增计数（如 <code>bytesReceived</code>）是否突然归零。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+// 基准值以 Δt=2s 为参照，拖动 Δt 会按速率线性缩放增量（教学简化）
+const SCENS = [
+  {
+    id: "healthy",
+    label: "① 正常基线",
+    answer: "ok",
+    baseT1: { bytes: 2400000, recv: 2200, lost: 40, decoded: 600, kf: 6, dropped: 2, jbMs: 4200, decMs: 3600 },
+    ratePerSec: { bytes: 180000, recv: 165, lost: 0, decoded: 30, kf: 0.5, dropped: 0, jbMs: 30, decMs: 180 },
+    pipe: ["ok", "ok", "ok", "ok", "ok"],
+    pipeNote: ["正常", "正常 +165pps", "正常 30fps", "平稳 30ms", "正常显示"],
+    explain: "注意陷阱！t₁ 时累计 packetsLost 已有 40 个（历史遗留），但本窗口 Δlost=0，窗口丢包率是 0%——一切正常！这就是为什么不能看累计丢包判断当前网络。",
+  },
+  {
+    id: "no-packets",
+    label: "② 远端停发/断流",
+    answer: "net",
+    baseT1: { bytes: 2400000, recv: 2200, lost: 40, decoded: 600, kf: 6, dropped: 2, jbMs: 4200, decMs: 3600 },
+    ratePerSec: { bytes: 0, recv: 0, lost: 0, decoded: 0, kf: 0, dropped: 0, jbMs: 0, decMs: 0 },
+    pipe: ["warn", "bad", "bad", "ok", "bad"],
+    pipeNote: ["查发送/SFU", "增量 +0", "无输入", "无新包", "停滞"],
+    explain: "ΔpacketsReceived = 0、ΔbytesReceived = 0：包压根没到 B 端，应立即回查发送端采集/编码、SFU 订阅路由或网络路径，而不是去查解码器。",
+  },
+  {
+    id: "no-keyframe",
+    label: "③ 收包但解码卡死",
+    answer: "decode",
+    baseT1: { bytes: 120000, recv: 110, lost: 0, decoded: 0, kf: 0, dropped: 0, jbMs: 120, decMs: 0 },
+    ratePerSec: { bytes: 160000, recv: 150, lost: 0, decoded: 0, kf: 0, dropped: 0, jbMs: 15, decMs: 0 },
+    pipe: ["ok", "ok", "bad", "ok", "bad"],
+    pipeNote: ["远端在发", "+150pps", "0 帧 / 0 KF", "未积压", "黑屏"],
+    explain: "Δbytes 与 Δpackets 都在稳定增长，但 ΔframesDecoded = 0、ΔkeyFramesDecoded = 0：典型缺关键帧 / SPS-PPS / 负载类型不匹配，查解码与 PLI。",
+  },
+  {
+    id: "loss-congestion",
+    label: "④ 弱网丢包 + 抖动",
+    answer: "net",
+    baseT1: { bytes: 2400000, recv: 2200, lost: 40, decoded: 600, kf: 6, dropped: 2, jbMs: 4200, decMs: 3600 },
+    ratePerSec: { bytes: 125000, recv: 118, lost: 14, decoded: 21, kf: 1, dropped: 3, jbMs: 140, decMs: 147 },
+    pipe: ["ok", "bad", "warn", "bad", "warn"],
+    pipeNote: ["在发", "丢包 ~10.6%", "偶发花/冻", "膨胀 140ms", "掉帧"],
+    explain: "窗口丢包率 ≈ Δlost/(Δrecv+Δlost) ≈ 10.6%，同时抖动缓冲增量飙升到 140ms/s（相比正常 30ms/s）：网络丢包与排队抖动已同时进入接收端恢复。",
+  },
+  {
+    id: "render-stall",
+    label: "⑤ 解码正常却看不见",
+    answer: "render",
+    baseT1: { bytes: 2400000, recv: 2200, lost: 40, decoded: 600, kf: 6, dropped: 2, jbMs: 4200, decMs: 3600 },
+    ratePerSec: { bytes: 178000, recv: 162, lost: 0, decoded: 30, kf: 0.5, dropped: 18, jbMs: 32, decMs: 195 },
+    pipe: ["ok", "ok", "ok", "ok", "bad"],
+    pipeNote: ["正常", "+162pps", "30fps 正常", "平稳", "framesDropped↑"],
+    explain: "收包 162pps、解码 30fps、单帧解码仅 6.5ms 都正常，但 ΔframesDropped 暴涨：问题在渲染/呈现/页面暂停/视图遮挡，而不是网络或解码器。",
+  },
+];
+
+const QUIZ_OPTS = [
+  { id: "ok", text: "本窗口其实正常（历史累计而已）" },
+  { id: "net", text: "发送 / SFU 路由 / 网络路径" },
+  { id: "decode", text: "解码器 / 关键帧 / 参数集" },
+  { id: "render", text: "呈现 / 渲染 / UI 暂停" },
+];
+
+let curScen = SCENS[0];
+let dt = 2;
+let resetSim = false;
+let pickedQuiz = null;
+
+function fmt(n) {
+  return Math.round(n).toLocaleString("zh-CN");
+}
+
+function render() {
+  const bar = document.getElementById("scenBar");
+  bar.innerHTML = "";
+  SCENS.forEach((s) => {
+    const b = document.createElement("button");
+    b.textContent = s.label;
+    if (s.id === curScen.id) b.className = "active";
+    b.onclick = () => { curScen = s; pickedQuiz = null; render(); };
+    bar.appendChild(b);
+  });
+
+  const btnR = document.getElementById("btnResetSim");
+  btnR.classList.toggle("toggle-on", resetSim);
+  btnR.textContent = resetSim ? "已开启：模拟 SSRC 重置断点" : "模拟重连/计数重置（SSRC 更换）";
+
+  document.getElementById("dtVal").textContent = `${dt} s`;
+
+  const t1 = curScen.baseT1;
+  const d = {};
+  const t2 = {};
+  Object.keys(t1).forEach((k) => {
+    d[k] = Math.round(curScen.ratePerSec[k] * dt);
+    t2[k] = resetSim ? Math.round(d[k] * 0.6) : t1[k] + d[k];
+  });
+
+  const rows = [
+    ["bytesReceived (B)", t1.bytes, t2.bytes, resetSim ? "断点" : d.bytes, "算码率: 8·Δbytes/Δt"],
+    ["packetsReceived", t1.recv, t2.recv, resetSim ? "断点" : d.recv, "是否持续收包"],
+    ["packetsLost", t1.lost, t2.lost, resetSim ? "断点" : d.lost, "累计值，不能当当前丢包率"],
+    ["framesDecoded", t1.decoded, t2.decoded, resetSim ? "断点" : d.decoded, "算帧率: Δframes/Δt"],
+    ["keyFramesDecoded", t1.kf, t2.kf, resetSim ? "断点" : d.kf, "首帧/黑屏必看"],
+    ["framesDropped", t1.dropped, t2.dropped, resetSim ? "断点" : d.dropped, "渲染/截止丢弃"],
+    ["totalDecodeTime (ms)", t1.decMs, t2.decMs, resetSim ? "断点" : d.decMs, "累计耗时（W3C 原字段单位为秒）"],
+    ["jitterBufferDelay (ms)", t1.jbMs, t2.jbMs, resetSim ? "断点" : d.jbMs, "教学简化（W3C 实需除以 ΔemittedCount）"],
+  ];
+
+  const body = document.getElementById("statsBody");
+  body.innerHTML = rows.map(([name, v1, v2, dv, note]) => {
+    const cls = dv === "断点" ? "delta-bad" : (name.includes("Lost") && dv > 0) || (name.includes("Dropped") && dv > 2) ? "delta-bad" : "delta-ok";
+    return `<tr>
+      <td class="mono">${name}</td>
+      <td class="num">${fmt(v1)}</td>
+      <td class="num">${fmt(v2)}</td>
+      <td class="num ${cls}">${dv === "断点" ? "⚠ 不可相减" : "+" + fmt(dv)}</td>
+      <td style="color:var(--muted);">${note}</td>
+    </tr>`;
+  }).join("");
+
+  const kpiEl = document.getElementById("kpiRow");
+  if (resetSim) {
+    kpiEl.innerHTML = `<div class="kpi" style="grid-column:1/-1;border-color:var(--warn);background:var(--warn-soft);">
+      <div class="k">代次 / 对象 ID 变化保护已触发</div>
+      <div class="v" style="color:var(--warn);">跳过本窗口 Δ/Δt 输出（不制造“负码率 / -100% 丢包”假告警）</div>
+      <div class="f">必须先按 PeerConnection + 对象 ID 配对相邻样本；重连换新 SSRC 时丢弃跨代次差值。</div>
+    </div>`;
+  } else {
+    const bitrateKbps = (8 * d.bytes) / dt / 1000;
+    const lossRatio = (d.recv + d.lost) > 0 ? (100 * d.lost / (d.recv + d.lost)) : null;
+    const fps = d.decoded / dt;
+    const meanDec = d.decoded > 0 ? (d.decMs / d.decoded) : null;
+    const jbPerSec = d.jbMs / dt;
+    kpiEl.innerHTML = `
+      <div class="kpi"><div class="k">接收码率</div><div class="v">${bitrateKbps.toFixed(0)} kbps</div><div class="f">8·Δbytes/Δt</div></div>
+      <div class="kpi"><div class="k">窗口丢包率</div><div class="v" style="color:${lossRatio > 2 ? "var(--bad)" : "var(--ok)"};">${lossRatio === null ? "N/A(分母0)" : lossRatio.toFixed(1) + "%"}</div><div class="f">Δlost/(Δrecv+Δlost)</div></div>
+      <div class="kpi"><div class="k">解码帧率</div><div class="v">${fps.toFixed(1)} fps</div><div class="f">Δdecoded/Δt</div></div>
+      <div class="kpi"><div class="k">单帧解码均值</div><div class="v">${meanDec === null ? "N/A(分母0)" : meanDec.toFixed(1) + " ms"}</div><div class="f">ΔdecTime/Δdecoded</div></div>
+      <div class="kpi"><div class="k">缓冲等待增量</div><div class="v" style="color:${jbPerSec > 80 ? "var(--warn)" : "var(--text)"};">${jbPerSec.toFixed(0)} ms/s</div><div class="f">ΔjbDelay/Δt</div></div>
+    `;
+  }
+
+  const pipeNames = ["发送/路由", "网络收包", "解码输出", "抖动缓冲", "渲染呈现"];
+  document.getElementById("pipeRow").innerHTML = pipeNames.map((nm, i) => `
+    <div class="pnode ${resetSim ? "" : curScen.pipe[i]}">
+      <div class="nm">${nm}</div>
+      <div class="ds">${resetSim ? "等待同代次样本" : curScen.pipeNote[i]}</div>
+    </div>
+  `).join("");
+
+  const qBtns = document.getElementById("quizBtns");
+  qBtns.innerHTML = "";
+  QUIZ_OPTS.forEach((o) => {
+    const b = document.createElement("button");
+    b.textContent = o.text;
+    if (pickedQuiz === o.id) b.className = o.id === curScen.answer ? "active" : "";
+    b.onclick = () => { pickedQuiz = o.id; render(); };
+    qBtns.appendChild(b);
+  });
+
+  const qAns = document.getElementById("quizAns");
+  if (pickedQuiz) {
+    const right = pickedQuiz === curScen.answer;
+    qAns.style.display = "block";
+    qAns.className = `quiz-ans ${right ? "ok" : "bad"}`;
+    qAns.innerHTML = `<strong>${right ? "判断正确！" : "再看一眼 Δ 列："}</strong> ${curScen.explain}`;
+  } else {
+    qAns.style.display = "none";
+  }
+
+  reportHeight();
+}
+
+document.getElementById("dtRange").oninput = (e) => { dt = Number(e.target.value); render(); };
+document.getElementById("btnResetSim").onclick = () => { resetSim = !resetSim; render(); };
+
+function reportHeight() {
+  try { parent.postMessage({ type: "media-demo-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "media-demo-theme") {
+    document.documentElement.classList.toggle("dark", Boolean(ev.data.dark));
+    document.documentElement.classList.toggle("light", !ev.data.dark);
+  }
+});
+new ResizeObserver(reportHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 aliases: [Pacer, Paced sending, 发送平滑]
 tags: [rtc/concept, rtc/network, rtc/scheduling]
 type: concept
-status: growing
+status: stable
 ---
 
 # Pacing

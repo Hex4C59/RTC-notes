@@ -2,7 +2,7 @@
 aliases: [编码器与 BWE/Pacing 联动, Encoder Rate Control Coupling, 码率联动, 编码器与 BWE Pacing 联动]
 tags: [rtc/concept, rtc/network, rtc/codec]
 type: concept
-status: growing
+status: stable
 ---
 
 # 编码器与 BWE-Pacing 联动

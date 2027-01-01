@@ -2,7 +2,7 @@
 aliases: [Google Congestion Control, GCC 拥塞控制]
 tags: [rtc/concept, rtc/network, rtc/congestion-control]
 type: concept
-status: growing
+status: stable
 ---
 
 # GCC

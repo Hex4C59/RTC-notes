@@ -2,7 +2,7 @@
 aliases: [Offer/Answer, 提议应答模型]
 tags: [rtc/concept, rtc/signaling]
 type: concept
-status: growing
+status: stable
 ---
 
 # Offer Answer

@@ -2,7 +2,7 @@
 aliases: [getStats, WebRTC 统计]
 tags: [rtc/concept, rtc/client, rtc/observability]
 type: concept
-status: growing
+status: stable
 ---
 
 # WebRTC Stats

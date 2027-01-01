@@ -2,7 +2,7 @@
 aliases: [RTP Retransmission, RTX, 重传封装]
 tags: [rtc/concept, rtc/transport, rtc/resilience]
 type: concept
-status: growing
+status: stable
 ---
 
 # RTX
